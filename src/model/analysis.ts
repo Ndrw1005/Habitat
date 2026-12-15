@@ -1,78 +1,165 @@
-import {walls,wallHeight,openings,type Project,type Level,type P,type Item} from './schema'
-import {length,geometry,totalArea,union,rad,box,dot,sub,unit,perp,footprint,intersect,dist,project,lerp} from './geometry'
+import { walls, wallHeight, openings, type Project, type Level, type P, type Item } from './schema'
+import {
+  length,
+  geometry,
+  totalArea,
+  union,
+  rad,
+  box,
+  dot,
+  sub,
+  unit,
+  perp,
+  footprint,
+  intersect,
+  dist,
+  project,
+  lerp,
+} from './geometry'
 import pc from 'polygon-clipping'
 // Approximate solar declination; hour angle measured from apparent solar noon.
-export function solar(p:Project,time=p.sun.time,day=p.sun.day){
- const phi=p.site.latitude*rad,delta=23.45*rad*Math.sin(2*Math.PI*(284+day)/365),a=(time-12)*15*rad
- const up=Math.sin(phi)*Math.sin(delta)+Math.cos(phi)*Math.cos(delta)*Math.cos(a)
- const east=-Math.cos(delta)*Math.sin(a),north=Math.cos(phi)*Math.sin(delta)-Math.sin(phi)*Math.cos(delta)*Math.cos(a)
- const azimuth=(Math.atan2(east,north)/rad+360)%360,altitude=Math.asin(Math.max(-1,Math.min(up,1)))/rad
- const theta=(azimuth+p.site.north)*rad
- const vector=[Math.sin(theta)*Math.cos(altitude*rad),up,-Math.cos(theta)*Math.cos(altitude*rad)] as [number,number,number]
- return {altitude,azimuth,vector}
+export function solar(p: Project, time = p.sun.time, day = p.sun.day) {
+  const phi = p.site.latitude * rad,
+    delta = 23.45 * rad * Math.sin((2 * Math.PI * (284 + day)) / 365),
+    a = (time - 12) * 15 * rad
+  const up = Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.cos(a)
+  const east = -Math.cos(delta) * Math.sin(a),
+    north = Math.cos(phi) * Math.sin(delta) - Math.sin(phi) * Math.cos(delta) * Math.cos(a)
+  const azimuth = (Math.atan2(east, north) / rad + 360) % 360,
+    altitude = Math.asin(Math.max(-1, Math.min(up, 1))) / rad
+  const theta = (azimuth + p.site.north) * rad
+  const vector = [
+    Math.sin(theta) * Math.cos(altitude * rad),
+    up,
+    -Math.cos(theta) * Math.cos(altitude * rad),
+  ] as [number, number, number]
+  return { altitude, azimuth, vector }
 }
-export function interior(l:Level){return geometry(l).rooms.filter(r=>!r.tag||r.tag.usage==='Interior')}
-export function metrics(p:Project){
- let net=0,volume=0,gross=0,glazing=0,wall=0
- const quantities=new Map<string,number>()
- function count(mat:string,n:number){quantities.set(mat,(quantities.get(mat)||0)+n)}
- for(const l of p.levels){
- const geo=geometry(l)
- gross+=totalArea(geo.slab)
- for(const room of interior(l)){net+=room.area;volume+=room.area*l.height;count(room.mat,room.area)}
- for(const w of walls(l)){const a=length(w)*wallHeight(l,w);wall+=a
- let holes=0
- for(const o of openings(l,w.id)){holes+=o.h*o.w;if(o.type==='window')glazing+=o.h*o.w}
- count(w.mat,2*(a-holes))
- }}
- const footprint=totalArea(union(p.levels.flatMap(l=>geometry(l).slab)))
- const site=p.site.d*p.site.w
- return {net,volume,gross,footprint,coverage:footprint/site,far:gross/site,wall,glazing,wwr:wall?glazing/wall:0,quantities}
+export function interior(l: Level) {
+  return geometry(l).rooms.filter((r) => !r.tag || r.tag.usage === 'Interior')
 }
-export function issues(p:Project){
- const list:{id:string,index:number,text:string}[]=[]
- p.levels.forEach((l,index)=>{
- function warn(id:string,text:string){list.push({id,index,text})}
- const ws=walls(l)
- for(const w of ws){
- if([w.a,w.b].some(pt=>!ws.some(o=>o!==w&&dist(pt,lerp(o.a,o.b,project(pt,o)))<.005)))warn(w.id,'Free wall end')
- for(const o of openings(l,w.id)){
- if(ws.some(b=>{const hit=b!==w&&intersect(w.a,w.b,b.a,b.b);return hit&&dist(hit,lerp(w.a,w.b,o.u))<o.w/2+b.t/2-.001}))warn(o.id,'Opening meets another wall')
- }}
- const items=l.entities.filter((e):e is Item=>e.type==='item')
- for(const e of items)if(e.kind==='stair'){
- if(e.h/e.count>.21||e.d/e.count<.22)warn(e.id,'Steep or shallow steps')
- if(Math.abs(e.h+e.z-l.height)>.02)warn(e.id,'Stair does not meet next level')
- const above=p.levels[index+1]
- if(above&&totalArea(pc.intersection(geometry(above).slab,[footprint(e,l)]))>.2)warn(e.id,'Check slab above stair')
- }
- const furniture=items.filter(e=>['sofa','bed','chair','desk','table','island','fridge','shelf','bath','wc'].includes(e.kind))
- for(const [i,e] of furniture.entries()){
- const a=box(e.p,e.w,e.d,e.r)
- for(const q of furniture.slice(i+1))if(Math.min(e.z+e.h,q.z+q.h)>Math.max(e.z,q.z)&&dist(e.p,q.p)<Math.max(e.w,e.d)+Math.max(q.w,q.d)&&totalArea(pc.intersection([a],[footprint(q,l)]))>.025)warn(e.id,e.name+' overlaps '+q.name)
- }
- })
- return list
+export function metrics(p: Project) {
+  let net = 0,
+    volume = 0,
+    gross = 0,
+    glazing = 0,
+    wall = 0
+  const quantities = new Map<string, number>()
+  function count(mat: string, n: number) {
+    quantities.set(mat, (quantities.get(mat) || 0) + n)
+  }
+  for (const l of p.levels) {
+    const geo = geometry(l)
+    gross += totalArea(geo.slab)
+    for (const room of interior(l)) {
+      net += room.area
+      volume += room.area * l.height
+      count(room.mat, room.area)
+    }
+    for (const w of walls(l)) {
+      const a = length(w) * wallHeight(l, w)
+      wall += a
+      let holes = 0
+      for (const o of openings(l, w.id)) {
+        holes += o.h * o.w
+        if (o.type === 'window') glazing += o.h * o.w
+      }
+      count(w.mat, 2 * (a - holes))
+    }
+  }
+  const footprint = totalArea(union(p.levels.flatMap((l) => geometry(l).slab)))
+  const site = p.site.d * p.site.w
+  return {
+    net,
+    volume,
+    gross,
+    footprint,
+    coverage: footprint / site,
+    far: gross / site,
+    wall,
+    glazing,
+    wwr: wall ? glazing / wall : 0,
+    quantities,
+  }
 }
-export function sunHours(p:Project,l:Level,day:number){
- const hours=new Map<string,number>()
- for(const w of walls(l)){
- const n=perp(unit(sub(w.b,w.a)))
- for(const o of openings(l,w.id).filter(o=>o.type==='window')){
- let nHours=0
- const from=lerp(w.a,w.b,o.u)
- for(let t=.25;t<24;t+=.5){
- const {vector:[x,h,z]}=solar(p,t,day)
- const v:P=[x,z]
- if(h<=0||Math.abs(dot(v,n))<.01)continue
- const end:P=[from[0]+x*10000,from[1]+z*10000]
- if(!walls(l).some(other=>{
- if(other===w)return false
- const hit=intersect(from,end,other.a,other.b)
- return !!hit&&wallHeight(l,other)>o.z+o.h/2+dist(hit,from)*h/Math.hypot(x,z)
- }))nHours+=.5
- }
- hours.set(o.id,nHours)
- }}
- return hours
+export function issues(p: Project) {
+  const list: { id: string; index: number; text: string }[] = []
+  p.levels.forEach((l, index) => {
+    function warn(id: string, text: string) {
+      list.push({ id, index, text })
+    }
+    const ws = walls(l)
+    for (const w of ws) {
+      if (
+        [w.a, w.b].some(
+          (pt) => !ws.some((o) => o !== w && dist(pt, lerp(o.a, o.b, project(pt, o))) < 0.005),
+        )
+      )
+        warn(w.id, 'Free wall end')
+      for (const o of openings(l, w.id)) {
+        if (
+          ws.some((b) => {
+            const hit = b !== w && intersect(w.a, w.b, b.a, b.b)
+            return hit && dist(hit, lerp(w.a, w.b, o.u)) < o.w / 2 + b.t / 2 - 0.001
+          })
+        )
+          warn(o.id, 'Opening meets another wall')
+      }
+    }
+    const items = l.entities.filter((e): e is Item => e.type === 'item')
+    for (const e of items)
+      if (e.kind === 'stair') {
+        if (e.h / e.count > 0.21 || e.d / e.count < 0.22) warn(e.id, 'Steep or shallow steps')
+        if (Math.abs(e.h + e.z - l.height) > 0.02) warn(e.id, 'Stair does not meet next level')
+        const above = p.levels[index + 1]
+        if (above && totalArea(pc.intersection(geometry(above).slab, [footprint(e, l)])) > 0.2)
+          warn(e.id, 'Check slab above stair')
+      }
+    const furniture = items.filter((e) =>
+      ['sofa', 'bed', 'chair', 'desk', 'table', 'island', 'fridge', 'shelf', 'bath', 'wc'].includes(
+        e.kind,
+      ),
+    )
+    for (const [i, e] of furniture.entries()) {
+      const a = box(e.p, e.w, e.d, e.r)
+      for (const q of furniture.slice(i + 1))
+        if (
+          Math.min(e.z + e.h, q.z + q.h) > Math.max(e.z, q.z) &&
+          dist(e.p, q.p) < Math.max(e.w, e.d) + Math.max(q.w, q.d) &&
+          totalArea(pc.intersection([a], [footprint(q, l)])) > 0.025
+        )
+          warn(e.id, e.name + ' overlaps ' + q.name)
+    }
+  })
+  return list
+}
+export function sunHours(p: Project, l: Level, day: number) {
+  const hours = new Map<string, number>()
+  for (const w of walls(l)) {
+    const n = perp(unit(sub(w.b, w.a)))
+    for (const o of openings(l, w.id).filter((o) => o.type === 'window')) {
+      let nHours = 0
+      const from = lerp(w.a, w.b, o.u)
+      for (let t = 0.25; t < 24; t += 0.5) {
+        const {
+          vector: [x, h, z],
+        } = solar(p, t, day)
+        const v: P = [x, z]
+        if (h <= 0 || Math.abs(dot(v, n)) < 0.01) continue
+        const end: P = [from[0] + x * 10000, from[1] + z * 10000]
+        if (
+          !walls(l).some((other) => {
+            if (other === w) return false
+            const hit = intersect(from, end, other.a, other.b)
+            return (
+              !!hit && wallHeight(l, other) > o.z + o.h / 2 + (dist(hit, from) * h) / Math.hypot(x, z)
+            )
+          })
+        )
+          nHours += 0.5
+      }
+      hours.set(o.id, nHours)
+    }
+  }
+  return hours
 }

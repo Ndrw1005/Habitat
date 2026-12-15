@@ -1,187 +1,1091 @@
-import {SunPath} from './SunPath'
-import {useState,type ReactNode} from 'react'
-import {Pentagon,Spline,MousePointer2,Hand,BrickWall,SquareDashed,DoorOpen,PanelsTopLeft,House,Type,MoveHorizontal,Armchair,Layers,PenTool,Plus,Copy,Trash2,Eye,EyeOff,Lock,LockOpen,ChevronDown,ChartNoAxesCombined,Settings2,Sun,RotateCw,Columns2,Box,ScanLine,ArrowUpRight,Group,Ungroup,AlignHorizontalSpaceAround,AlignVerticalSpaceAround,Split,Merge,SquareStack} from 'lucide-react'
-import {useStore,set,get,select,choose,level,layers,layer,erase,duplicate,commit,update,rotate,patch,notify,addEntities,type Tool,type Layer} from '../store'
-import {catalog,makeItem,makeRoof} from '../model/catalog'
-import {fmt,elevation,round,uid,kinds,roofTypes,styles,walls,type Entity,type Kind,type P,type Level,type Project,type Item} from '../model/schema'
-import {angle,rad,length,add,rot,sub,geometry,bounds,footprint,wallRing,box,dist} from '../model/geometry'
-import {metrics,issues,solar,interior,sunHours} from '../model/analysis'
-import {newLevel,split,merge,changed,shift} from '../model/operations'
-import {active} from '../scene/viewport'
-import {Symbol2D} from './Drawing'
-export const tools=[
- ['select','Select',MousePointer2,'V'],['pan','Pan',Hand,'H'],['wall','Wall',BrickWall,'W'],['room','Room',SquareDashed,'B'],['door','Door',DoorOpen,'D'],['window','Window',PanelsTopLeft,'N'],['roof','Roof',House,''],['stair','Stair',SquareStack,''],['arc','Arc wall',Spline,'A'],['mass','Polygon',Pentagon,'P'],['dimension','Measure',MoveHorizontal,'M'],['note','Text',Type,'']
+import { SunPath } from './SunPath'
+import { useState, type ReactNode } from 'react'
+import {
+  Pentagon,
+  Spline,
+  MousePointer2,
+  Hand,
+  BrickWall,
+  SquareDashed,
+  DoorOpen,
+  PanelsTopLeft,
+  House,
+  Type,
+  MoveHorizontal,
+  Armchair,
+  Layers,
+  PenTool,
+  Plus,
+  Copy,
+  Trash2,
+  Eye,
+  EyeOff,
+  Lock,
+  LockOpen,
+  ChevronDown,
+  ChartNoAxesCombined,
+  Settings2,
+  Sun,
+  RotateCw,
+  Columns2,
+  ArrowUpRight,
+  Group,
+  Ungroup,
+  Split,
+  Merge,
+  SquareStack,
+} from 'lucide-react'
+import {
+  useStore,
+  set,
+  get,
+  select,
+  choose,
+  level,
+  layers,
+  layer,
+  erase,
+  duplicate,
+  commit,
+  update,
+  rotate,
+  patch,
+  notify,
+  addEntities,
+  type Tool,
+  type Layer,
+} from '../store'
+import { catalog, makeItem } from '../model/catalog'
+import {
+  fmt,
+  elevation,
+  round,
+  uid,
+  kinds,
+  roofTypes,
+  styles,
+  walls,
+  type Entity,
+  type Kind,
+  type P,
+  type Level,
+  type Project,
+  type Item,
+} from '../model/schema'
+import { angle, rad, length, add, rot, sub, geometry } from '../model/geometry'
+import { metrics, issues, solar, interior, sunHours } from '../model/analysis'
+import { split, merge, changed, shift } from '../model/operations'
+import { active } from '../scene/viewport'
+import { Symbol2D } from './Drawing'
+export const tools = [
+  ['select', 'Select', MousePointer2, 'V'],
+  ['pan', 'Pan', Hand, 'H'],
+  ['wall', 'Wall', BrickWall, 'W'],
+  ['room', 'Room', SquareDashed, 'B'],
+  ['door', 'Door', DoorOpen, 'D'],
+  ['window', 'Window', PanelsTopLeft, 'N'],
+  ['roof', 'Roof', House, ''],
+  ['stair', 'Stair', SquareStack, ''],
+  ['arc', 'Arc wall', Spline, 'A'],
+  ['mass', 'Polygon', Pentagon, 'P'],
+  ['dimension', 'Measure', MoveHorizontal, 'M'],
+  ['note', 'Text', Type, ''],
 ] as const
-export const hints:Partial<Record<Tool,string>>={arc:'Click start, a point on the arc, then end · Creates editable straight segments',mass:'Click corners · Enter closes polygon · Backspace removes last point',select:'Select or drag · Shift adds · Space pans · Scroll zooms',pan:'Drag to pan · Scroll to zoom',room:'Pick opposite corners · Type width,depth after first click',wall:'Click points · Shift locks angles · Type length · Esc finishes',door:'Click on a wall to insert a door',window:'Click on a wall to insert a window',roof:'Pick two corners of the roof footprint',dimension:'Pick two points to place a dimension',note:'Click to place text · Edit it in the inspector'}
-export function Section({name,children,action,closed=false}:{name:string,children:ReactNode,action?:ReactNode,closed?:boolean}){
- const [hide,toggle]=useState(closed)
- return <section><div className="sectionTitle"><button onClick={()=>toggle(!hide)}><ChevronDown className={hide?'fold':''}/>{name}</button>{action}</div>{!hide&&children}</section>
+export const hints: Partial<Record<Tool, string>> = {
+  arc: 'Click start, a point on the arc, then end · Creates editable straight segments',
+  mass: 'Click corners · Enter closes polygon · Backspace removes last point',
+  select: 'Select or drag · Shift adds · Space pans · Scroll zooms',
+  pan: 'Drag to pan · Scroll to zoom',
+  room: 'Pick opposite corners · Type width,depth after first click',
+  wall: 'Click points · Shift locks angles · Type length · Esc finishes',
+  door: 'Click on a wall to insert a door',
+  window: 'Click on a wall to insert a window',
+  roof: 'Pick two corners of the roof footprint',
+  dimension: 'Pick two points to place a dimension',
+  note: 'Click to place text · Edit it in the inspector',
 }
-export function Input({name,value,onChange,unit='',step=.1,min,max}:{name:string,value:number|string,onChange:(v:any)=>void,unit?:string,step?:number,min?:number,max?:number}){
- const factor=unit==='ft'?1/.3048:1
- const display=typeof value==='string'?value:round(value*factor)
- return <label className="field"><span>{name}</span><span className="entry"><input key={display} aria-label={name} type={typeof value==='number'?'number':'text'} defaultValue={display} min={min} max={max} step={step} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();if(e.key==='Escape'){e.currentTarget.value=String(display);e.currentTarget.blur();e.stopPropagation()}}} onBlur={e=>{
- const el=e.currentTarget,v=el.value.trim()
- if(v&&v!==String(display))onChange(typeof value==='number'?Number(v)/factor:v)
- el.value=String(display)}}/>{unit}</span></label>
+export function Section({
+  name,
+  children,
+  action,
+  closed = false,
+}: {
+  name: string
+  children: ReactNode
+  action?: ReactNode
+  closed?: boolean
+}) {
+  const [hide, toggle] = useState(closed)
+  return (
+    <section>
+      <div className="sectionTitle">
+        <button onClick={() => toggle(!hide)}>
+          <ChevronDown className={hide ? 'fold' : ''} />
+          {name}
+        </button>
+        {action}
+      </div>
+      {!hide && children}
+    </section>
+  )
 }
-export function Pick({name,value,values,onChange}:{name:string,value:string,values:readonly string[],onChange:(v:any)=>void}){
- return <label className="field"><span>{name}</span><select aria-label={name} value={value} onChange={e=>onChange(e.target.value)}>{values.map(v=><option key={v}>{v}</option>)}</select></label>
+export function Input({
+  name,
+  value,
+  onChange,
+  unit = '',
+  step = 0.1,
+  min,
+  max,
+}: {
+  name: string
+  value: number | string
+  onChange: (v: any) => void
+  unit?: string
+  step?: number
+  min?: number
+  max?: number
+}) {
+  const factor = unit === 'ft' ? 1 / 0.3048 : 1
+  const display = typeof value === 'string' ? value : round(value * factor)
+  return (
+    <label className="field">
+      <span>{name}</span>
+      <span className="entry">
+        <input
+          key={display}
+          aria-label={name}
+          type={typeof value === 'number' ? 'number' : 'text'}
+          defaultValue={display}
+          min={min}
+          max={max}
+          step={step}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              e.currentTarget.value = String(display)
+              e.currentTarget.blur()
+              e.stopPropagation()
+            }
+          }}
+          onBlur={(e) => {
+            const el = e.currentTarget,
+              v = el.value.trim()
+            if (v && v !== String(display)) onChange(typeof value === 'number' ? Number(v) / factor : v)
+            el.value = String(display)
+          }}
+        />
+        {unit}
+      </span>
+    </label>
+  )
 }
-export function Check({name,value,onChange}:{name:string,value:boolean,onChange:(v:boolean)=>void}){return <label className="field"><span>{name}</span><input type="checkbox" checked={value} onChange={e=>onChange(e.target.checked)}/></label>}
-export function Range({name,value,onChange,min,max,step=1,unit=''}:{name:string,value:number,min:number,max:number,onChange:(v:number)=>void,step?:number,unit?:string}){
- return <label className="range"><span>{name}<b>{round(value,2)}{unit}</b></span><input type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>
+export function Pick({
+  name,
+  value,
+  values,
+  onChange,
+}: {
+  name: string
+  value: string
+  values: readonly string[]
+  onChange: (v: any) => void
+}) {
+  return (
+    <label className="field">
+      <span>{name}</span>
+      <select aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
+        {values.map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+    </label>
+  )
 }
-function Levels(){
- const {i,p}=get()
- return <Section name="Levels" action={<button title="Manage levels" onClick={()=>set({dialog:'level'})}><Plus/></button>}>
- <div className="levels">{p.levels.map((l,j)=><button key={l.id} onClick={()=>level(j)} className={i===j?'active':''}><Layers/><span>{l.name}</span><small>{fmt(elevation(p,j),p.units,1,1)}</small></button>).reverse()}</div></Section>
+export function Check({
+  name,
+  value,
+  onChange,
+}: {
+  name: string
+  value: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <label className="field">
+      <span>{name}</span>
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  )
 }
-function Library(){
- const [query,search]=useState('')
- const {p,tool}=get()
- return <><input placeholder="Search objects…" aria-label="Search objects" className="search" value={query} onChange={e=>search(e.target.value)}/>
- {[['Construction',0,8],['Furniture',8,16],['Fixtures',16,24],['Landscape & more',24,kinds.length]].map(([label,a,b])=>{
- const list=kinds.slice(+a,+b).filter(k=>(catalog[k][0]+k).toLowerCase().includes(query.toLowerCase()))
- return !list.length?null:<Section name={String(label)} key={label}><div className="library">{list.map(k=>{
- const e=makeItem(k,[0,0]),size=Math.max(e.w,e.d)*1.25
- return <button key={k} className={k===tool?'active':''} onClick={()=>choose(k)} title={fmt(e.w,p.units)+' × '+fmt(e.d,p.units)}><svg viewBox={[-size/2,-size/2,size,size].join(' ')}><Symbol2D e={e} color={p.materials[e.mat]?.color}/></svg>{e.name}</button>})}</div></Section>})}</>
+export function Range({
+  name,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit = '',
+}: {
+  name: string
+  value: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+  step?: number
+  unit?: string
+}) {
+  return (
+    <label className="range">
+      <span>
+        {name}
+        <b>
+          {round(value, 2)}
+          {unit}
+        </b>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  )
 }
-function LayersPanel(){
- const {p,i,hidden,locked,underlay,labels,sel}=get()
- function toggle(k:Layer,items:Layer[]){return items.includes(k)?items.filter(x=>x!==k):[...items,k]}
- return <><Section name="Visibility">{layers.map(k=><div className="row layer" key={k}><span>{k}</span><button title={'Lock '+k} onClick={()=>set({locked:toggle(k,locked),sel:[]})}>{locked.includes(k)?<Lock/>:<LockOpen/>}</button><button title={'Toggle '+k} onClick={()=>set({hidden:toggle(k,hidden),sel:[]})}>{hidden.includes(k)?<EyeOff/>:<Eye/>}</button></div>)}<Check name="Room labels" value={labels} onChange={labels=>set({labels})}/>{i>0&&<Check name="Trace level below" value={underlay} onChange={underlay=>set({underlay})}/>}</Section>
- <Section name="Objects">{p.levels[i].entities.map(e=><button className={'listButton '+(sel.includes(e.id)?'active':'')} key={e.id} disabled={locked.includes(layer(e))||hidden.includes(layer(e))} onClick={()=>select([e.id])}>{e.name}<small>{e.type}</small></button>)}</Section></>
+function Levels() {
+  const { i, p } = get()
+  return (
+    <Section
+      name="Levels"
+      action={
+        <button title="Manage levels" onClick={() => set({ dialog: 'level' })}>
+          <Plus />
+        </button>
+      }
+    >
+      <div className="levels">
+        {p.levels
+          .map((l, j) => (
+            <button key={l.id} onClick={() => level(j)} className={i === j ? 'active' : ''}>
+              <Layers />
+              <span>{l.name}</span>
+              <small>{fmt(elevation(p, j), p.units, 1, 1)}</small>
+            </button>
+          ))
+          .reverse()}
+      </div>
+    </Section>
+  )
 }
-export function Left(){
- const {left,tool}=useStore()
- return <aside className="left">
- <div className="tabs">{([['design','Build',PenTool],['library','Library',Armchair],['layers','Layers',Layers]] as const).map(([id,label,Icon])=><button key={id} onClick={()=>set({left:id})} className={left===id?'on':''}><Icon/>{label}</button>)}</div>
- <div className="scroll">
- <Levels/>
- {left==='design'?<>
- <Section name="Tools"><div className="tools">{tools.map(([id,label,Icon,key])=><button key={id} title={label+(key?' ('+key+')':'')} className={tool===id?'active':''} onClick={()=>choose(id)}><Icon/>{label}<kbd>{key}</kbd></button>)}</div></Section>
- <Section name="Quick add"><div className="tools">{(['column','deck','tree','sofa'] as Kind[]).map(id=><button key={id} className={tool===id?'active':''} onClick={()=>choose(id)}><Plus/>{catalog[id][0]}</button>)}</div><button className="wide" onClick={()=>set({left:'library'})}>Browse library <ArrowUpRight/></button></Section></>:left==='library'?<Library/>:<LayersPanel/>}
- </div></aside>
+function Library() {
+  const [query, search] = useState('')
+  const { p, tool } = get()
+  return (
+    <>
+      <input
+        placeholder="Search objects…"
+        aria-label="Search objects"
+        className="search"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+      />
+      {[
+        ['Construction', 0, 8],
+        ['Furniture', 8, 16],
+        ['Fixtures', 16, 24],
+        ['Landscape & more', 24, kinds.length],
+      ].map(([label, a, b]) => {
+        const list = kinds
+          .slice(+a, +b)
+          .filter((k) => (catalog[k][0] + k).toLowerCase().includes(query.toLowerCase()))
+        return !list.length ? null : (
+          <Section name={String(label)} key={label}>
+            <div className="library">
+              {list.map((k) => {
+                const e = makeItem(k, [0, 0]),
+                  size = Math.max(e.w, e.d) * 1.25
+                return (
+                  <button
+                    key={k}
+                    className={k === tool ? 'active' : ''}
+                    onClick={() => choose(k)}
+                    title={fmt(e.w, p.units) + ' × ' + fmt(e.d, p.units)}
+                  >
+                    <svg viewBox={[-size / 2, -size / 2, size, size].join(' ')}>
+                      <Symbol2D e={e} color={p.materials[e.mat]?.color} />
+                    </svg>
+                    {e.name}
+                  </button>
+                )
+              })}
+            </div>
+          </Section>
+        )
+      })}
+    </>
+  )
 }
-function Properties(){
- const s=get(),{p,i,sel}=s,l=p.levels[i],es=l.entities.filter(e=>sel.includes(e.id)),e=es[0],u=p.units
- const change=(prop:string,v:unknown)=>patch({...e,[prop]:v} as Entity)
- function num(label:string,k:string,unit:string=u){return <Input name={label} value={Number((e as any)[k])} unit={unit} onChange={v=>change(k,v)}/>}
- const m=metrics(p)
- if(!e)return <>
- <Section name="Project">
- <Input name="Name" value={p.name} onChange={v=>commit({...p,name:v})}/>
- <Pick name="Units" values={['Metres','Feet']} value={u==='ft'?'Feet':'Metres'} onChange={v=>commit({...p,units:v==='Metres'?'m':'ft'})}/>
- <div className="stats"><span><small>Net area</small>{fmt(m.net,u,2,1)}</span><span><small>Rooms</small>{p.levels.reduce((v,q)=>v+interior(q).length,0)}</span></div>
- </Section>
- <Section name="Current level" action={<button title="Manage levels" onClick={()=>set({dialog:'level'})}><Layers/></button>}>
- <Input name="Level" value={l.name} onChange={v=>update({...l,name:v})}/>
- <Input name="Height" value={l.height} unit={u} onChange={v=>update({...l,height:v})}/>
- <Input name="Slab" value={l.slab} unit={u} onChange={v=>update({...l,slab:v})}/>
- <Input name="Base datum" value={p.base} unit={u} onChange={v=>commit({...p,base:v})}/>
- </Section>
- <Section name="Site">{([['Width','w',u],['Depth','d',u],['Slope','slope','°'],['North','north','°'],['Latitude','latitude','°']] as const).map(([name,k,unit])=><Input key={k} name={name} value={p.site[k]} unit={unit} onChange={v=>commit({...p,site:{...p.site,[k]:v}})}/>)}
- <label className="field"><span>Ground</span><select value={p.site.mat} onChange={e=>commit({...p,site:{...p.site,mat:e.target.value}})}>{Object.entries(p.materials).map(([id,m])=><option key={id} value={id}>{m.name}</option>)}</select></label>
- </Section>
- <Section name="Rooms">{geometry(l).rooms.map((r,j)=><button className="listButton" key={j} onClick={()=>r.tag?select([r.tag.id]):addEntities([{id:uid(),type:'room',name:r.name,mat:r.mat,p:r.p,usage:'Interior'}])}>{r.name}<small>{fmt(r.area,u,2,1)}</small></button>)}</Section>
- </>
- const r=geometry(l).rooms.find(r=>r.tag?.id===e.id)
- const allItems=es.every(e=>e.type==='item')
- const align=(axis:number,distribute=false)=>{
- const sorted=(es as Item[]).slice().sort((a,b)=>a.p[axis]-b.p[axis])
- const first=sorted[0].p[axis],last=sorted.at(-1)!.p[axis]
- update(changed(l,sorted.map((q,j)=>{const p=[...q.p] as P;p[axis]=distribute?first+(last-first)*j/(sorted.length-1):(first+last)/2;return {...q,p}})))
- }
- return <>
- <Section name={es.length>1?es.length+' selected':e.type} action={<div className="row">
- {es.some(e=>'r'in e)&&<button title="Rotate (R)" onClick={rotate}><RotateCw/></button>}
- <button title="Duplicate" onClick={duplicate}><Copy/></button><button title="Delete" onClick={erase}><Trash2/></button></div>}>
- {es.length===1?<><Input name={e.type==='note'?'Text':'Name'} value={e.name} onChange={v=>change('name',v)}/>
- {e.type==='wall'&&<>
- <Input name="Length" value={length(e)} unit={u} onChange={v=>update(shift(l,sel,sub(add(e.a,rot([v,0],angle(e.a,e.b))),e.b),'b'))}/>
- <Input name="Angle" value={angle(e.a,e.b)/rad} unit="°" onChange={v=>update(shift(l,sel,sub(add(e.a,rot([length(e),0],v*rad)),e.b),'b'))}/>
- {num('Thickness','t')}<Check name="Match level" value={!e.h} onChange={v=>change('h',v?0:l.height)}/>{!!e.h&&num('Height','h')}
- <button className="wide" onClick={()=>update(split(l,e))}><Split/>Split at midpoint</button>
- <button className="wide" onClick={()=>set({dialog:'facade'})}><Columns2/>Window array</button></>}
- {'host'in e&&<>
- <Pick name="Style" values={styles.slice(...(e.type==='door'?[0,5]:[5]))} value={e.style} onChange={v=>change('style',v)}/>
- {num('Width','w')}{num('Height','h')}{num('Sill','z')}{num('Frame','frame')}
- <Input name="From start" unit={u} value={length(walls(l).find(w=>w.id===e.host)!)*e.u} onChange={v=>change('u',v/length(walls(l).find(w=>w.id===e.host)!))}/>
- {e.type==='door'&&<><Check name="Flip swing" value={e.flip} onChange={v=>change('flip',v)}/><Check name="Reverse hinge" value={e.reverse} onChange={v=>change('reverse',v)}/></>}
- </>}
- {'r'in e&&<>{num('Width','w')}{num('Depth','d')}{num(e.type==='roof'?'Thickness':'Height','h')}{num(e.type==='roof'?'Above level':'Elevation','z')}{num('Rotation','r','°')}
- {e.type==='roof'?<><Pick name="Profile" value={e.shape} values={roofTypes} onChange={v=>change('shape',v)}/>{num('Overhang','over')}{e.shape!=='flat'&&num('Pitch','pitch','°')}</>:<>
- {['stair','pergola','screen','rail','shelf','sofa','island'].includes(e.kind)&&num('Count','count','')}
- {e.kind==='lamp'&&num('Intensity','light','lm')}
- {e.kind==='stair'&&<><p>Rise {fmt(e.h/e.count,u)} · Run {fmt(e.d/e.count,u)}</p>
- {p.levels[i+1]&&<button className="wide" onClick={()=>{
- const next=p.levels[i+1]
- commit({...p,levels:p.levels.map((v,j)=>j===i+1?{...next,entities:[...next.entities,makeItem('void',e.p,{r:e.r,w:e.w+.1,d:e.d+.1})]}:v)})
- }}>Cut slab above</button>}</>}
- </>}</>}
- {e.type==='room'&&<>
- <Pick name="Use" value={e.usage} values={['Interior','Outside','Void']} onChange={v=>change('usage',v)}/>
- {r?<><p>Area {fmt(r.area,u,2)}<br/>Perimeter {fmt(r.perimeter,u)}<br/>Volume {fmt(r.area*l.height,u,3)}</p></>:<p>Room marker outside enclosure</p>}</>}
- </>:<>
- {es.length===2&&e.type==='wall'&&es[1].type==='wall'&&<button className="wide" onClick={()=>{try{update(merge(l,e,es[1] as typeof e),[e.id])}catch(err){notify(err)}}}><Merge/>Merge walls</button>}
- {allItems&&<><div className="row"><button className="wide" onClick={()=>{const group=uid();update(changed(l,es.map(e=>({...e,group}))))}}><Group/>Group</button><button className="wide" onClick={()=>update(changed(l,es.map(e=>({...e,group:undefined}))))}><Ungroup/>Ungroup</button></div>
- {[0,1].map(a=><div key={a} className="row"><button className="wide" onClick={()=>align(a)}>Align {a?'Y':'X'}</button><button className="wide" onClick={()=>align(a,true)}>Space {a?'Y':'X'}</button></div>)}</>}
- </>}
- </Section>
- {es.length===1&&('p'in e||'a'in e)&&<Section name="Position" closed={e.type==='room'}>
- {('p'in e?['p']:['a','b']).map(key=><div key={key}>{[0,1].map(j=>{
- const point:P=(e as any)[key]
- return <Input key={j} name={(key==='p'?'':key.toUpperCase()+' ')+(j?'Y':'X')} value={point[j]} unit={u} onChange={v=>{const delta:P=[0,0];delta[j]=v-point[j];update(shift(l,sel,delta,key==='p'?undefined:key as 'a'|'b'))}}/>
- })}</div>)}
- </Section>}
- {e.type!=='dimension'&&e.type!=='note'&&<Section name={e.type==='room'?'Floor finish':'Material'} action={<button title="Edit material" onClick={()=>set({dialog:'material'})}><Settings2/></button>}>
- <div className="swatches">{Object.entries(p.materials).map(([id,m])=><button aria-label={m.name} title={m.name} className={e.mat===id?'chosen':''} key={id} style={{backgroundColor:m.color}} onClick={()=>update(changed(l,es.map(e=>({...e,mat:id}))))}/>)}</div>
- <button className="listButton" onClick={()=>set({dialog:'material'})}>{p.materials[e.mat].name}<ArrowUpRight/></button>
- </Section>}
- </>}
-function Light(){
- const {p}=get(),{altitude,azimuth}=solar(p),sun=(v:Partial<Project['sun']>)=>commit({...p,sun:{...p.sun,...v}})
- const day=new Date(Date.UTC(2025,0,p.sun.day))
- return <Section name="Sun & sky">
- <Pick name="Sky" values={['Clear','Overcast','Studio']} value={p.sun.sky} onChange={v=>sun({sky:v})}/>
- <label className="field"><span>Date</span><input type="date" value={day.toISOString().slice(0,10)} min="2025-01-01" max="2025-12-31" onChange={e=>e.target.value&&sun({day:1+(Date.parse(e.target.value)-Date.UTC(2025,0,1))/86400000})}/></label>
- <Range name="Solar time" value={p.sun.time} min={0} max={24} step={.25} unit=" h" onChange={time=>sun({time})}/>
- <div className="row seasons">{[81,172,266,355].map((day,j)=><button key={day} className={day===p.sun.day?'active':''} onClick={()=>sun({day,sky:'Clear'})}>{['Mar','Jun','Sep','Dec'][j]}</button>)}</div>
- <p>Altitude {round(altitude,1)}° · Azimuth {round(azimuth,1)}°</p>
- <Range name="Exposure" min={.2} max={2.2} value={p.sun.exposure} step={.05} onChange={exposure=>sun({exposure})}/>
- </Section>
+function LayersPanel() {
+  const { p, i, hidden, locked, underlay, labels, sel } = get()
+  function toggle(k: Layer, items: Layer[]) {
+    return items.includes(k) ? items.filter((x) => x !== k) : [...items, k]
+  }
+  return (
+    <>
+      <Section name="Visibility">
+        {layers.map((k) => (
+          <div className="row layer" key={k}>
+            <span>{k}</span>
+            <button title={'Lock ' + k} onClick={() => set({ locked: toggle(k, locked), sel: [] })}>
+              {locked.includes(k) ? <Lock /> : <LockOpen />}
+            </button>
+            <button title={'Toggle ' + k} onClick={() => set({ hidden: toggle(k, hidden), sel: [] })}>
+              {hidden.includes(k) ? <EyeOff /> : <Eye />}
+            </button>
+          </div>
+        ))}
+        <Check name="Room labels" value={labels} onChange={(labels) => set({ labels })} />
+        {i > 0 && (
+          <Check name="Trace level below" value={underlay} onChange={(underlay) => set({ underlay })} />
+        )}
+      </Section>
+      <Section name="Objects">
+        {p.levels[i].entities.map((e) => (
+          <button
+            className={'listButton ' + (sel.includes(e.id) ? 'active' : '')}
+            key={e.id}
+            disabled={locked.includes(layer(e)) || hidden.includes(layer(e))}
+            onClick={() => select([e.id])}
+          >
+            {e.name}
+            <small>{e.type}</small>
+          </button>
+        ))}
+      </Section>
+    </>
+  )
 }
-function Analysis(){
- const s=get(),{p,i}=s,l=p.levels[i],m=metrics(p),warnings=issues(p),a=(v:number)=>fmt(v,p.units,2,1)
- const windows=openingsForStudy(l,p)
- return <><Section name="Building totals">{Object.entries({'Gross slab':a(m.gross),'Net area':a(m.net),'Footprint':a(m.footprint),'Room volume':fmt(m.volume,p.units,3,1),'Site coverage':round(100*m.coverage,1)+'%','Floor area ratio':round(m.far,2),'Window area':a(m.glazing),'Windows / walls':round(m.wwr*100,1)+'%'}).map(([k,v])=><div className="field" key={k}><span>{k}</span><b>{v}</b></div>)}<p>All levels and walls, including partitions. Concept estimates only.</p></Section>
- <Section name={'Checks · '+warnings.length}>{warnings.length?warnings.map((w,j)=><button key={j} className="listButton" onClick={()=>{level(w.index);select([w.id])}}>{w.text}<ArrowUpRight/></button>):<p>No flagged overlaps, free wall ends or stair conflicts. No code review.</p>}</Section>
- <Light/>
- <Section name="Sun path"><SunPath/></Section>
- <Section name="Window sunlight"><p>Estimated hours at opening center, both sides. Same-level wall shading only.</p>{windows.map(([id,label])=><button className="listButton" key={id} onClick={()=>select([id])}>{label}</button>)}</Section>
- <Section name="Surface quantities">{[...m.quantities].map(([key,v])=><div key={key} className="field"><span>{p.materials[key].name}</span><b>{a(v)}</b></div>)}<p>Room floors and both wall faces less openings. Excludes end caps and reveals.</p></Section></>
+export function Left() {
+  const { left, tool } = useStore()
+  return (
+    <aside className="left">
+      <div className="tabs">
+        {(
+          [
+            ['design', 'Build', PenTool],
+            ['library', 'Library', Armchair],
+            ['layers', 'Layers', Layers],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button key={id} onClick={() => set({ left: id })} className={left === id ? 'on' : ''}>
+            <Icon />
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="scroll">
+        <Levels />
+        {left === 'design' ? (
+          <>
+            <Section name="Tools">
+              <div className="tools">
+                {tools.map(([id, label, Icon, key]) => (
+                  <button
+                    key={id}
+                    title={label + (key ? ' (' + key + ')' : '')}
+                    className={tool === id ? 'active' : ''}
+                    onClick={() => choose(id)}
+                  >
+                    <Icon />
+                    {label}
+                    <kbd>{key}</kbd>
+                  </button>
+                ))}
+              </div>
+            </Section>
+            <Section name="Quick add">
+              <div className="tools">
+                {(['column', 'deck', 'tree', 'sofa'] as Kind[]).map((id) => (
+                  <button key={id} className={tool === id ? 'active' : ''} onClick={() => choose(id)}>
+                    <Plus />
+                    {catalog[id][0]}
+                  </button>
+                ))}
+              </div>
+              <button className="wide" onClick={() => set({ left: 'library' })}>
+                Browse library <ArrowUpRight />
+              </button>
+            </Section>
+          </>
+        ) : left === 'library' ? (
+          <Library />
+        ) : (
+          <LayersPanel />
+        )}
+      </div>
+    </aside>
+  )
 }
-function openingsForStudy(l:Level,p:Project){return [...sunHours(p,l,p.sun.day)].map(([id,n],i)=>[id,'W'+(i+1)+' · '+n+' h'])}
-function Views(){
- const s=get(),{p}=s
- return <><Section name="Model">
- <Pick name="Style" values={['Materials','Clay','Wireframe']} value={s.style} onChange={style=>set({style})}/>
- <Check name="Show roofs" value={s.roof} onChange={roof=>set({roof})}/><Check name="Isolate level" value={s.isolated} onChange={isolated=>set({isolated})}/>
- <Check name="Explode levels" value={s.explode} onChange={explode=>set({explode})}/>
- <Check name="Section cut" value={s.cut!==null} onChange={v=>set({cut:v?0:null})}/>
- {s.cut!==null&&<Range name="Cut Y" value={s.cut} min={-p.site.d/2} max={p.site.d/2} step={.1} unit=" m" onChange={cut=>set({cut})}/>}
- </Section><Light/>
- <Section name="Camera"><Check name="Orthographic" value={s.ortho} onChange={ortho=>set({ortho,view:undefined})}/>
- <Range name="Field of view" value={s.fov} min={20} max={100} unit="°" onChange={fov=>set({fov})}/>
- <Range name="Eye height" value={s.eye} min={.5} max={2.3} step={.01} unit=" m" onChange={eye=>set({eye})}/>
- {!s.ortho&&!s.walking&&<button className="wide" onClick={()=>active&&commit({...p,views:[...p.views,active.view('View '+(p.views.length+1))]})}>Save perspective</button>}
- {p.views.map((v,i)=><div className="row" key={i}><button className="listButton" onClick={()=>set({ortho:false,walking:false,fov:v.fov,view:v})}>{v.name}</button><button title="Delete camera" onClick={()=>commit({...p,views:p.views.filter((_,j)=>j!==i)})}><Trash2/></button></div>)}
- </Section></>
+function Properties() {
+  const s = get(),
+    { p, i, sel } = s,
+    l = p.levels[i],
+    es = l.entities.filter((e) => sel.includes(e.id)),
+    e = es[0],
+    u = p.units
+  const change = (prop: string, v: unknown) => patch({ ...e, [prop]: v } as Entity)
+  function num(label: string, k: string, unit: string = u) {
+    return (
+      <Input name={label} value={Number((e as any)[k])} unit={unit} onChange={(v) => change(k, v)} />
+    )
+  }
+  const m = metrics(p)
+  if (!e)
+    return (
+      <>
+        <Section name="Project">
+          <Input name="Name" value={p.name} onChange={(v) => commit({ ...p, name: v })} />
+          <Pick
+            name="Units"
+            values={['Metres', 'Feet']}
+            value={u === 'ft' ? 'Feet' : 'Metres'}
+            onChange={(v) => commit({ ...p, units: v === 'Metres' ? 'm' : 'ft' })}
+          />
+          <div className="stats">
+            <span>
+              <small>Net area</small>
+              {fmt(m.net, u, 2, 1)}
+            </span>
+            <span>
+              <small>Rooms</small>
+              {p.levels.reduce((v, q) => v + interior(q).length, 0)}
+            </span>
+          </div>
+        </Section>
+        <Section
+          name="Current level"
+          action={
+            <button title="Manage levels" onClick={() => set({ dialog: 'level' })}>
+              <Layers />
+            </button>
+          }
+        >
+          <Input name="Level" value={l.name} onChange={(v) => update({ ...l, name: v })} />
+          <Input name="Height" value={l.height} unit={u} onChange={(v) => update({ ...l, height: v })} />
+          <Input name="Slab" value={l.slab} unit={u} onChange={(v) => update({ ...l, slab: v })} />
+          <Input name="Base datum" value={p.base} unit={u} onChange={(v) => commit({ ...p, base: v })} />
+        </Section>
+        <Section name="Site">
+          {(
+            [
+              ['Width', 'w', u],
+              ['Depth', 'd', u],
+              ['Slope', 'slope', '°'],
+              ['North', 'north', '°'],
+              ['Latitude', 'latitude', '°'],
+            ] as const
+          ).map(([name, k, unit]) => (
+            <Input
+              key={k}
+              name={name}
+              value={p.site[k]}
+              unit={unit}
+              onChange={(v) => commit({ ...p, site: { ...p.site, [k]: v } })}
+            />
+          ))}
+          <label className="field">
+            <span>Ground</span>
+            <select
+              value={p.site.mat}
+              onChange={(e) => commit({ ...p, site: { ...p.site, mat: e.target.value } })}
+            >
+              {Object.entries(p.materials).map(([id, m]) => (
+                <option key={id} value={id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </Section>
+        <Section name="Rooms">
+          {geometry(l).rooms.map((r, j) => (
+            <button
+              className="listButton"
+              key={j}
+              onClick={() =>
+                r.tag
+                  ? select([r.tag.id])
+                  : addEntities([
+                      { id: uid(), type: 'room', name: r.name, mat: r.mat, p: r.p, usage: 'Interior' },
+                    ])
+              }
+            >
+              {r.name}
+              <small>{fmt(r.area, u, 2, 1)}</small>
+            </button>
+          ))}
+        </Section>
+      </>
+    )
+  const r = geometry(l).rooms.find((r) => r.tag?.id === e.id)
+  const allItems = es.every((e) => e.type === 'item')
+  const align = (axis: number, distribute = false) => {
+    const sorted = (es as Item[]).slice().sort((a, b) => a.p[axis] - b.p[axis])
+    const first = sorted[0].p[axis],
+      last = sorted.at(-1)!.p[axis]
+    update(
+      changed(
+        l,
+        sorted.map((q, j) => {
+          const p = [...q.p] as P
+          p[axis] = distribute ? first + ((last - first) * j) / (sorted.length - 1) : (first + last) / 2
+          return { ...q, p }
+        }),
+      ),
+    )
+  }
+  return (
+    <>
+      <Section
+        name={es.length > 1 ? es.length + ' selected' : e.type}
+        action={
+          <div className="row">
+            {es.some((e) => 'r' in e) && (
+              <button title="Rotate (R)" onClick={rotate}>
+                <RotateCw />
+              </button>
+            )}
+            <button title="Duplicate" onClick={duplicate}>
+              <Copy />
+            </button>
+            <button title="Delete" onClick={erase}>
+              <Trash2 />
+            </button>
+          </div>
+        }
+      >
+        {es.length === 1 ? (
+          <>
+            <Input
+              name={e.type === 'note' ? 'Text' : 'Name'}
+              value={e.name}
+              onChange={(v) => change('name', v)}
+            />
+            {e.type === 'wall' && (
+              <>
+                <Input
+                  name="Length"
+                  value={length(e)}
+                  unit={u}
+                  onChange={(v) =>
+                    update(shift(l, sel, sub(add(e.a, rot([v, 0], angle(e.a, e.b))), e.b), 'b'))
+                  }
+                />
+                <Input
+                  name="Angle"
+                  value={angle(e.a, e.b) / rad}
+                  unit="°"
+                  onChange={(v) =>
+                    update(shift(l, sel, sub(add(e.a, rot([length(e), 0], v * rad)), e.b), 'b'))
+                  }
+                />
+                {num('Thickness', 't')}
+                <Check name="Match level" value={!e.h} onChange={(v) => change('h', v ? 0 : l.height)} />
+                {!!e.h && num('Height', 'h')}
+                <button className="wide" onClick={() => update(split(l, e))}>
+                  <Split />
+                  Split at midpoint
+                </button>
+                <button className="wide" onClick={() => set({ dialog: 'facade' })}>
+                  <Columns2 />
+                  Window array
+                </button>
+              </>
+            )}
+            {'host' in e && (
+              <>
+                <Pick
+                  name="Style"
+                  values={styles.slice(...(e.type === 'door' ? [0, 5] : [5]))}
+                  value={e.style}
+                  onChange={(v) => change('style', v)}
+                />
+                {num('Width', 'w')}
+                {num('Height', 'h')}
+                {num('Sill', 'z')}
+                {num('Frame', 'frame')}
+                <Input
+                  name="From start"
+                  unit={u}
+                  value={length(walls(l).find((w) => w.id === e.host)!) * e.u}
+                  onChange={(v) => change('u', v / length(walls(l).find((w) => w.id === e.host)!))}
+                />
+                {e.type === 'door' && (
+                  <>
+                    <Check name="Flip swing" value={e.flip} onChange={(v) => change('flip', v)} />
+                    <Check
+                      name="Reverse hinge"
+                      value={e.reverse}
+                      onChange={(v) => change('reverse', v)}
+                    />
+                  </>
+                )}
+              </>
+            )}
+            {'r' in e && (
+              <>
+                {num('Width', 'w')}
+                {num('Depth', 'd')}
+                {num(e.type === 'roof' ? 'Thickness' : 'Height', 'h')}
+                {num(e.type === 'roof' ? 'Above level' : 'Elevation', 'z')}
+                {num('Rotation', 'r', '°')}
+                {e.type === 'roof' ? (
+                  <>
+                    <Pick
+                      name="Profile"
+                      value={e.shape}
+                      values={roofTypes}
+                      onChange={(v) => change('shape', v)}
+                    />
+                    {num('Overhang', 'over')}
+                    {e.shape !== 'flat' && num('Pitch', 'pitch', '°')}
+                  </>
+                ) : (
+                  <>
+                    {['stair', 'pergola', 'screen', 'rail', 'shelf', 'sofa', 'island'].includes(
+                      e.kind,
+                    ) && num('Count', 'count', '')}
+                    {e.kind === 'lamp' && num('Intensity', 'light', 'lm')}
+                    {e.kind === 'stair' && (
+                      <>
+                        <p>
+                          Rise {fmt(e.h / e.count, u)} · Run {fmt(e.d / e.count, u)}
+                        </p>
+                        {p.levels[i + 1] && (
+                          <button
+                            className="wide"
+                            onClick={() => {
+                              const next = p.levels[i + 1]
+                              commit({
+                                ...p,
+                                levels: p.levels.map((v, j) =>
+                                  j === i + 1
+                                    ? {
+                                        ...next,
+                                        entities: [
+                                          ...next.entities,
+                                          makeItem('void', e.p, { r: e.r, w: e.w + 0.1, d: e.d + 0.1 }),
+                                        ],
+                                      }
+                                    : v,
+                                ),
+                              })
+                            }}
+                          >
+                            Cut slab above
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {e.type === 'room' && (
+              <>
+                <Pick
+                  name="Use"
+                  value={e.usage}
+                  values={['Interior', 'Outside', 'Void']}
+                  onChange={(v) => change('usage', v)}
+                />
+                {r ? (
+                  <>
+                    <p>
+                      Area {fmt(r.area, u, 2)}
+                      <br />
+                      Perimeter {fmt(r.perimeter, u)}
+                      <br />
+                      Volume {fmt(r.area * l.height, u, 3)}
+                    </p>
+                  </>
+                ) : (
+                  <p>Room marker outside enclosure</p>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {es.length === 2 && e.type === 'wall' && es[1].type === 'wall' && (
+              <button
+                className="wide"
+                onClick={() => {
+                  try {
+                    update(merge(l, e, es[1] as typeof e), [e.id])
+                  } catch (err) {
+                    notify(err)
+                  }
+                }}
+              >
+                <Merge />
+                Merge walls
+              </button>
+            )}
+            {allItems && (
+              <>
+                <div className="row">
+                  <button
+                    className="wide"
+                    onClick={() => {
+                      const group = uid()
+                      update(
+                        changed(
+                          l,
+                          es.map((e) => ({ ...e, group })),
+                        ),
+                      )
+                    }}
+                  >
+                    <Group />
+                    Group
+                  </button>
+                  <button
+                    className="wide"
+                    onClick={() =>
+                      update(
+                        changed(
+                          l,
+                          es.map((e) => ({ ...e, group: undefined })),
+                        ),
+                      )
+                    }
+                  >
+                    <Ungroup />
+                    Ungroup
+                  </button>
+                </div>
+                {[0, 1].map((a) => (
+                  <div key={a} className="row">
+                    <button className="wide" onClick={() => align(a)}>
+                      Align {a ? 'Y' : 'X'}
+                    </button>
+                    <button className="wide" onClick={() => align(a, true)}>
+                      Space {a ? 'Y' : 'X'}
+                    </button>
+                  </div>
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </Section>
+      {es.length === 1 && ('p' in e || 'a' in e) && (
+        <Section name="Position" closed={e.type === 'room'}>
+          {('p' in e ? ['p'] : ['a', 'b']).map((key) => (
+            <div key={key}>
+              {[0, 1].map((j) => {
+                const point: P = (e as any)[key]
+                return (
+                  <Input
+                    key={j}
+                    name={(key === 'p' ? '' : key.toUpperCase() + ' ') + (j ? 'Y' : 'X')}
+                    value={point[j]}
+                    unit={u}
+                    onChange={(v) => {
+                      const delta: P = [0, 0]
+                      delta[j] = v - point[j]
+                      update(shift(l, sel, delta, key === 'p' ? undefined : (key as 'a' | 'b')))
+                    }}
+                  />
+                )
+              })}
+            </div>
+          ))}
+        </Section>
+      )}
+      {e.type !== 'dimension' && e.type !== 'note' && (
+        <Section
+          name={e.type === 'room' ? 'Floor finish' : 'Material'}
+          action={
+            <button title="Edit material" onClick={() => set({ dialog: 'material' })}>
+              <Settings2 />
+            </button>
+          }
+        >
+          <div className="swatches">
+            {Object.entries(p.materials).map(([id, m]) => (
+              <button
+                aria-label={m.name}
+                title={m.name}
+                className={e.mat === id ? 'chosen' : ''}
+                key={id}
+                style={{ backgroundColor: m.color }}
+                onClick={() =>
+                  update(
+                    changed(
+                      l,
+                      es.map((e) => ({ ...e, mat: id })),
+                    ),
+                  )
+                }
+              />
+            ))}
+          </div>
+          <button className="listButton" onClick={() => set({ dialog: 'material' })}>
+            {p.materials[e.mat].name}
+            <ArrowUpRight />
+          </button>
+        </Section>
+      )}
+    </>
+  )
 }
-export function Right(){
- const {right,mode}=useStore()
- return <aside className="right">
- <div className="tabs">{([['inspect','Inspect',Settings2],['analysis','Study',ChartNoAxesCombined],['view','Scene',Sun]] as const).map(([id,label,Icon])=><button key={id} className={right===id?'on':''} onClick={()=>set({right:id,...(id==='view'?{mode:'3D',tool:'select'}:{})})}><Icon/>{label}</button>)}</div>
- <div className="scroll" key={right+get().sel[0]}>{right==='analysis'?<Analysis/>:right==='view'?<Views/>:<Properties/>}</div></aside>
+function Light() {
+  const { p } = get(),
+    { altitude, azimuth } = solar(p),
+    sun = (v: Partial<Project['sun']>) => commit({ ...p, sun: { ...p.sun, ...v } })
+  const day = new Date(Date.UTC(2025, 0, p.sun.day))
+  return (
+    <Section name="Sun & sky">
+      <Pick
+        name="Sky"
+        values={['Clear', 'Overcast', 'Studio']}
+        value={p.sun.sky}
+        onChange={(v) => sun({ sky: v })}
+      />
+      <label className="field">
+        <span>Date</span>
+        <input
+          type="date"
+          value={day.toISOString().slice(0, 10)}
+          min="2025-01-01"
+          max="2025-12-31"
+          onChange={(e) =>
+            e.target.value &&
+            sun({ day: 1 + (Date.parse(e.target.value) - Date.UTC(2025, 0, 1)) / 86400000 })
+          }
+        />
+      </label>
+      <Range
+        name="Solar time"
+        value={p.sun.time}
+        min={0}
+        max={24}
+        step={0.25}
+        unit=" h"
+        onChange={(time) => sun({ time })}
+      />
+      <div className="row seasons">
+        {[81, 172, 266, 355].map((day, j) => (
+          <button
+            key={day}
+            className={day === p.sun.day ? 'active' : ''}
+            onClick={() => sun({ day, sky: 'Clear' })}
+          >
+            {['Mar', 'Jun', 'Sep', 'Dec'][j]}
+          </button>
+        ))}
+      </div>
+      <p>
+        Altitude {round(altitude, 1)}° · Azimuth {round(azimuth, 1)}°
+      </p>
+      <Range
+        name="Exposure"
+        min={0.2}
+        max={2.2}
+        value={p.sun.exposure}
+        step={0.05}
+        onChange={(exposure) => sun({ exposure })}
+      />
+    </Section>
+  )
+}
+function Analysis() {
+  const s = get(),
+    { p, i } = s,
+    l = p.levels[i],
+    m = metrics(p),
+    warnings = issues(p),
+    a = (v: number) => fmt(v, p.units, 2, 1)
+  const windows = openingsForStudy(l, p)
+  return (
+    <>
+      <Section name="Building totals">
+        {Object.entries({
+          'Gross slab': a(m.gross),
+          'Net area': a(m.net),
+          Footprint: a(m.footprint),
+          'Room volume': fmt(m.volume, p.units, 3, 1),
+          'Site coverage': round(100 * m.coverage, 1) + '%',
+          'Floor area ratio': round(m.far, 2),
+          'Window area': a(m.glazing),
+          'Windows / walls': round(m.wwr * 100, 1) + '%',
+        }).map(([k, v]) => (
+          <div className="field" key={k}>
+            <span>{k}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+        <p>All levels and walls, including partitions. Concept estimates only.</p>
+      </Section>
+      <Section name={'Checks · ' + warnings.length}>
+        {warnings.length ? (
+          warnings.map((w, j) => (
+            <button
+              key={j}
+              className="listButton"
+              onClick={() => {
+                level(w.index)
+                select([w.id])
+              }}
+            >
+              {w.text}
+              <ArrowUpRight />
+            </button>
+          ))
+        ) : (
+          <p>No flagged overlaps, free wall ends or stair conflicts. No code review.</p>
+        )}
+      </Section>
+      <Light />
+      <Section name="Sun path">
+        <SunPath />
+      </Section>
+      <Section name="Window sunlight">
+        <p>Estimated hours at opening center, both sides. Same-level wall shading only.</p>
+        {windows.map(([id, label]) => (
+          <button className="listButton" key={id} onClick={() => select([id])}>
+            {label}
+          </button>
+        ))}
+      </Section>
+      <Section name="Surface quantities">
+        {[...m.quantities].map(([key, v]) => (
+          <div key={key} className="field">
+            <span>{p.materials[key].name}</span>
+            <b>{a(v)}</b>
+          </div>
+        ))}
+        <p>Room floors and both wall faces less openings. Excludes end caps and reveals.</p>
+      </Section>
+    </>
+  )
+}
+function openingsForStudy(l: Level, p: Project) {
+  return [...sunHours(p, l, p.sun.day)].map(([id, n], i) => [id, 'W' + (i + 1) + ' · ' + n + ' h'])
+}
+function Views() {
+  const s = get(),
+    { p } = s
+  return (
+    <>
+      <Section name="Model">
+        <Pick
+          name="Style"
+          values={['Materials', 'Clay', 'Wireframe']}
+          value={s.style}
+          onChange={(style) => set({ style })}
+        />
+        <Check name="Show roofs" value={s.roof} onChange={(roof) => set({ roof })} />
+        <Check name="Isolate level" value={s.isolated} onChange={(isolated) => set({ isolated })} />
+        <Check name="Explode levels" value={s.explode} onChange={(explode) => set({ explode })} />
+        <Check name="Section cut" value={s.cut !== null} onChange={(v) => set({ cut: v ? 0 : null })} />
+        {s.cut !== null && (
+          <Range
+            name="Cut Y"
+            value={s.cut}
+            min={-p.site.d / 2}
+            max={p.site.d / 2}
+            step={0.1}
+            unit=" m"
+            onChange={(cut) => set({ cut })}
+          />
+        )}
+      </Section>
+      <Light />
+      <Section name="Camera">
+        <Check
+          name="Orthographic"
+          value={s.ortho}
+          onChange={(ortho) => set({ ortho, view: undefined })}
+        />
+        <Range
+          name="Field of view"
+          value={s.fov}
+          min={20}
+          max={100}
+          unit="°"
+          onChange={(fov) => set({ fov })}
+        />
+        <Range
+          name="Eye height"
+          value={s.eye}
+          min={0.5}
+          max={2.3}
+          step={0.01}
+          unit=" m"
+          onChange={(eye) => set({ eye })}
+        />
+        {!s.ortho && !s.walking && (
+          <button
+            className="wide"
+            onClick={() =>
+              active &&
+              commit({ ...p, views: [...p.views, active.view('View ' + (p.views.length + 1))] })
+            }
+          >
+            Save perspective
+          </button>
+        )}
+        {p.views.map((v, i) => (
+          <div className="row" key={i}>
+            <button
+              className="listButton"
+              onClick={() => set({ ortho: false, walking: false, fov: v.fov, view: v })}
+            >
+              {v.name}
+            </button>
+            <button
+              title="Delete camera"
+              onClick={() => commit({ ...p, views: p.views.filter((_, j) => j !== i) })}
+            >
+              <Trash2 />
+            </button>
+          </div>
+        ))}
+      </Section>
+    </>
+  )
+}
+export function Right() {
+  const { right } = useStore()
+  return (
+    <aside className="right">
+      <div className="tabs">
+        {(
+          [
+            ['inspect', 'Inspect', Settings2],
+            ['analysis', 'Study', ChartNoAxesCombined],
+            ['view', 'Scene', Sun],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            className={right === id ? 'on' : ''}
+            onClick={() => set({ right: id, ...(id === 'view' ? { mode: '3D', tool: 'select' } : {}) })}
+          >
+            <Icon />
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="scroll" key={right + get().sel[0]}>
+        {right === 'analysis' ? <Analysis /> : right === 'view' ? <Views /> : <Properties />}
+      </div>
+    </aside>
+  )
 }

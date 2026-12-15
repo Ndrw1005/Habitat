@@ -1,136 +1,189 @@
 import 'fake-indexeddb/auto'
-import {expect,test} from 'vitest'
-import {blank,makeOpening,makeRoof,makeWall,makeItem} from '../../src/model/catalog'
-import {geometry,box,intersect,roofFaces,totalArea,wallPieces} from '../../src/model/geometry'
-import {merge,newLevel,remove,shift,split,decode} from '../../src/model/operations'
-import {walls,openings,elevation} from '../../src/model/schema'
-import {metrics,solar} from '../../src/model/analysis'
-import {save,readProject,serialize,importProject,snapshot,snapshots} from '../../src/io/storage'
-function fixture(){
- const p=blank(),l=p.levels[0],ps=box([0,0],6,4)
- l.entities=ps.map((a,i)=>makeWall(a,ps[(i+1)%4]))
- return {p,l,w:walls(l)[0]}
+import { expect, test } from 'vitest'
+import { blank, makeOpening, makeRoof, makeWall, makeItem } from '../../src/model/catalog'
+import { geometry, box, intersect, roofFaces, totalArea, wallPieces } from '../../src/model/geometry'
+import { merge, newLevel, remove, shift, split, decode } from '../../src/model/operations'
+import { walls, openings, elevation } from '../../src/model/schema'
+import { metrics, solar } from '../../src/model/analysis'
+import { save, readProject, serialize, importProject, snapshot, snapshots } from '../../src/io/storage'
+function fixture() {
+  const p = blank(),
+    l = p.levels[0],
+    ps = box([0, 0], 6, 4)
+  l.entities = ps.map((a, i) => makeWall(a, ps[(i + 1) % 4]))
+  return { p, l, w: walls(l)[0] }
 }
-test('net, gross, volume from offset wall faces',()=>{
- const {p}=fixture()
- expect(metrics(p).net).toBeCloseTo(5.8*3.8)
- expect(metrics(p).gross).toBeCloseTo(6.2*4.2)
- expect(metrics(p).volume).toBeCloseTo(5.8*3.8*3.2)
+test('net, gross, volume from offset wall faces', () => {
+  const { p } = fixture()
+  expect(metrics(p).net).toBeCloseTo(5.8 * 3.8)
+  expect(metrics(p).gross).toBeCloseTo(6.2 * 4.2)
+  expect(metrics(p).volume).toBeCloseTo(5.8 * 3.8 * 3.2)
 })
-test('cross and T junctions partition automatically',()=>{
- const {l}=fixture()
- l.entities.push(makeWall([0,-2],[0,2]),makeWall([-3,0],[3,0]))
- expect(intersect([0,-2],[0,2],[-3,0],[3,0])).toEqual([0,0])
- expect(geometry(l).rooms).toHaveLength(4)
- expect(geometry(l).rooms[0].area).toBeCloseTo(2.8*1.8)
+test('cross and T junctions partition automatically', () => {
+  const { l } = fixture()
+  l.entities.push(makeWall([0, -2], [0, 2]), makeWall([-3, 0], [3, 0]))
+  expect(intersect([0, -2], [0, 2], [-3, 0], [3, 0])).toEqual([0, 0])
+  expect(geometry(l).rooms).toHaveLength(4)
+  expect(geometry(l).rooms[0].area).toBeCloseTo(2.8 * 1.8)
 })
-test('internal islands and voids have no double-counted area',()=>{
- const {l,p}=fixture(),ps=box([0,0],2,2)
- l.entities.push(...ps.map((a,i)=>makeWall(a,ps[(i+1)%4])),makeItem('void',[0,0],{w:1,d:1}))
- expect(metrics(p).net).toBeCloseTo(5.8*3.8-2.2**2+1.8**2-1)
- expect(totalArea(geometry(l).slab)).toBeCloseTo(6.2*4.2-1)
+test('internal islands and voids have no double-counted area', () => {
+  const { l, p } = fixture(),
+    ps = box([0, 0], 2, 2)
+  l.entities.push(
+    ...ps.map((a, i) => makeWall(a, ps[(i + 1) % 4])),
+    makeItem('void', [0, 0], { w: 1, d: 1 }),
+  )
+  expect(metrics(p).net).toBeCloseTo(5.8 * 3.8 - 2.2 ** 2 + 1.8 ** 2 - 1)
+  expect(totalArea(geometry(l).slab)).toBeCloseTo(6.2 * 4.2 - 1)
 })
-test('openings preserved across split, merge, move and cascaded on deletion',()=>{
- const {l,w}=fixture(),o=makeOpening(w.id,.25,'door')
- l.entities.push(o)
- const parts=wallPieces(l,w)
- expect(parts.reduce((s,v)=>s+v.w*v.h,0)).toBeCloseTo(6.2*3.2-.95*2.2)
- const next=split(l,w)
- expect(openings(next)[0].u).toBe(.5)
- const combined=merge(next,walls(next)[0],walls(next).at(-1)!)
- expect(openings(combined)[0]).toEqual(o)
- const resized=shift(combined,[w.id],[0,-1])
- expect(geometry(resized).rooms[0].area).toBeCloseTo(5.8*4.8)
- expect(openings(remove(resized,[w.id]))).toHaveLength(0)
+test('openings preserved across split, merge, move and cascaded on deletion', () => {
+  const { l, w } = fixture(),
+    o = makeOpening(w.id, 0.25, 'door')
+  l.entities.push(o)
+  const parts = wallPieces(l, w)
+  expect(parts.reduce((s, v) => s + v.w * v.h, 0)).toBeCloseTo(6.2 * 3.2 - 0.95 * 2.2)
+  const next = split(l, w)
+  expect(openings(next)[0].u).toBe(0.5)
+  const combined = merge(next, walls(next)[0], walls(next).at(-1)!)
+  expect(openings(combined)[0]).toEqual(o)
+  const resized = shift(combined, [w.id], [0, -1])
+  expect(geometry(resized).rooms[0].area).toBeCloseTo(5.8 * 4.8)
+  expect(openings(remove(resized, [w.id]))).toHaveLength(0)
 })
-test('reject bad imports, overlapping openings and collapsed edges',()=>{
- const {p,l,w}=fixture()
- expect(()=>decode({...p,version:42})).toThrow()
- l.entities.push(makeOpening(w.id,.5,'door'),makeOpening(w.id,.55,'window'))
- expect(()=>decode(p)).toThrow(/separate/)
- l.entities.pop();w.b=w.a;expect(()=>decode(p)).toThrow()
+test('reject bad imports, overlapping openings and collapsed edges', () => {
+  const { p, l, w } = fixture()
+  expect(() => decode({ ...p, version: 42 })).toThrow()
+  l.entities.push(makeOpening(w.id, 0.5, 'door'), makeOpening(w.id, 0.55, 'window'))
+  expect(() => decode(p)).toThrow(/separate/)
+  l.entities.pop()
+  w.b = w.a
+  expect(() => decode(p)).toThrow()
 })
-test('copied story has fresh references and elevations track basement',()=>{
- const {p,l,w}=fixture();l.entities.push(makeOpening(w.id,.5,'window'))
- const q=decode(newLevel(newLevel(p,0,'copy'),1,'below'))
- expect(elevation(q,0)).toBe(-3.2);expect(elevation(q,2)).toBe(3.2)
- expect(openings(q.levels[2])[0].host).toBe(walls(q.levels[2])[0].id)
- expect(metrics(q).gross).toBeCloseTo(metrics(p).gross*2)
+test('copied story has fresh references and elevations track basement', () => {
+  const { p, l, w } = fixture()
+  l.entities.push(makeOpening(w.id, 0.5, 'window'))
+  const q = decode(newLevel(newLevel(p, 0, 'copy'), 1, 'below'))
+  expect(elevation(q, 0)).toBe(-3.2)
+  expect(elevation(q, 2)).toBe(3.2)
+  expect(openings(q.levels[2])[0].host).toBe(walls(q.levels[2])[0].id)
+  expect(metrics(q).gross).toBeCloseTo(metrics(p).gross * 2)
 })
-test('roof pitch, hip ridge, flat roof',()=>{
- const r=makeRoof([0,0],10,6,{pitch:45,over:.5})
- expect(roofFaces(r)[0][0][2]).toBe(0)
- expect(roofFaces({...r,shape:'gable'})[0][2][2]).toBeCloseTo(3.5)
- expect(roofFaces({...r,shape:'hip'})[0][2][0]).toBe(2)
+test('roof pitch, hip ridge, flat roof', () => {
+  const r = makeRoof([0, 0], 10, 6, { pitch: 45, over: 0.5 })
+  expect(roofFaces(r)[0][0][2]).toBe(0)
+  expect(roofFaces({ ...r, shape: 'gable' })[0][2][2]).toBeCloseTo(3.5)
+  expect(roofFaces({ ...r, shape: 'hip' })[0][2][0]).toBe(2)
 })
-test('equatorial equinox sunrise and northern summer noon',()=>{
- const p=blank();p.site.latitude=0
- expect(solar(p,6,81).azimuth).toBeCloseTo(90)
- expect(solar(p,12,81).altitude).toBeCloseTo(90)
- p.site.latitude=45;expect(solar(p,12,172).altitude).toBeCloseTo(68.45,1)
+test('equatorial equinox sunrise and northern summer noon', () => {
+  const p = blank()
+  p.site.latitude = 0
+  expect(solar(p, 6, 81).azimuth).toBeCloseTo(90)
+  expect(solar(p, 12, 81).altitude).toBeCloseTo(90)
+  p.site.latitude = 45
+  expect(solar(p, 12, 172).altitude).toBeCloseTo(68.45, 1)
 })
-test('IndexedDB optimistic lock, snapshot and portable file',async()=>{
- const {p}=fixture()
- await save(p,0);await expect(save(p,0)).rejects.toThrow(/another tab/)
- expect((await readProject(p.id))?.project).toEqual(p)
- await snapshot(p,'first');expect((await snapshots(p.id))[0].project).toEqual(p)
- const copy=importProject(serialize(p));expect(copy.id).not.toBe(p.id);expect(copy.levels).toEqual(p.levels)
+test('IndexedDB optimistic lock, snapshot and portable file', async () => {
+  const { p } = fixture()
+  await save(p, 0)
+  await expect(save(p, 0)).rejects.toThrow(/another tab/)
+  expect((await readProject(p.id))?.project).toEqual(p)
+  await snapshot(p, 'first')
+  expect((await snapshots(p.id))[0].project).toEqual(p)
+  const copy = importProject(serialize(p))
+  expect(copy.id).not.toBe(p.id)
+  expect(copy.levels).toEqual(p.levels)
 })
-import {samples} from '../../src/model/examples'
-import {issues} from '../../src/model/analysis'
-for(const create of samples)test(create.name,()=>{
- const p=decode(create());expect(importProject(serialize(p)).levels).toEqual(p.levels)
- expect(issues(p)).toEqual([])
- expect(metrics(p).net).toBeGreaterThan(50)
+import { samples } from '../../src/model/examples'
+import { issues } from '../../src/model/analysis'
+for (const create of samples)
+  test(create.name, () => {
+    const p = decode(create())
+    expect(importProject(serialize(p)).levels).toEqual(p.levels)
+    expect(issues(p)).toEqual([])
+    expect(metrics(p).net).toBeGreaterThan(50)
+  })
+import { arcPoints, dist, footprint } from '../../src/model/geometry'
+import { outlineProperties } from '../../src/model/operations'
+import { projection, slices } from '../../src/model/drawings'
+test('arc wall interpolates a semicircle in either direction', () => {
+  for (const side of [-1, 1]) {
+    const pts = arcPoints([-3, 0], [0, side * 3], [3, 0])
+    expect(pts[0]).toEqual([-3, 0])
+    expect(pts.at(-1)).toEqual([3, 0])
+    expect(pts[Math.floor(pts.length / 2)][1] * side).toBeGreaterThan(2.9)
+    for (const p of pts) expect(dist(p, [0, 0])).toBeCloseTo(3, 5)
+  }
+  expect(arcPoints([0, 0], [1, 1], [2, 2])).toEqual([])
 })
-import {arcPoints,dist,footprint,simple} from '../../src/model/geometry'
-import {outlineProperties} from '../../src/model/operations'
-import {projection,slices} from '../../src/model/drawings'
-test('arc wall interpolates a semicircle in either direction',()=>{
- for(const side of [-1,1]){
- const pts=arcPoints([-3,0],[0,side*3],[3,0])
- expect(pts[0]).toEqual([-3,0]);expect(pts.at(-1)).toEqual([3,0])
- expect(pts[Math.floor(pts.length/2)][1]*side).toBeGreaterThan(2.9)
- for(const p of pts)expect(dist(p,[0,0])).toBeCloseTo(3,5)
- }
- expect(arcPoints([0,0],[1,1],[2,2])).toEqual([])
+test('concave editable volumes and multi-interval cuts', () => {
+  const outline = outlineProperties([
+    [0, 0],
+    [5, 0],
+    [5, 3],
+    [4, 3],
+    [4, 1],
+    [1, 1],
+    [1, 3],
+    [0, 3],
+  ])
+  const { l } = fixture(),
+    e = makeItem('mass', [0, 0], outline)
+  expect(slices([footprint(e, l)], 2)).toEqual([
+    [0, 1],
+    [4, 5],
+  ])
+  expect(() =>
+    outlineProperties([
+      [0, 0],
+      [4, 2],
+      [0, 2],
+      [4, 0],
+    ]),
+  ).toThrow()
 })
-test('concave editable volumes and multi-interval cuts',()=>{
- const outline=outlineProperties([[0,0],[5,0],[5,3],[4,3],[4,1],[1,1],[1,3],[0,3]])
- const {l}=fixture(),e=makeItem('mass',[0,0],outline)
- expect(slices([footprint(e,l)],2)).toEqual([[0,1],[4,5]])
- expect(()=>outlineProperties([[0,0],[4,2],[0,2],[4,0]])).toThrow()
+test('horizontal section crosses two end walls and slab', () => {
+  const { p } = fixture()
+  expect(projection(p, 0, 0)).toHaveLength(3)
+  expect(projection(p, 0, 20)).toHaveLength(0)
 })
-test('horizontal section crosses two end walls and slab',()=>{
- const {p}=fixture()
- expect(projection(p,0,0)).toHaveLength(3)
- expect(projection(p,0,20)).toHaveLength(0)
+import { wallBlocks, walkStep, type Walker } from '../../src/model/walk'
+test('walk respects solid walls and allows door passage', () => {
+  const { p, l, w } = fixture()
+  expect(wallBlocks(p, 0, [0, -1.66], [0, -1.8], 1.65)).toBe(true)
+  l.entities.push(makeOpening(w.id, 0.5, 'door'))
+  expect(wallBlocks(p, 0, [0, -1.66], [0, -1.8], 1.65)).toBe(false)
 })
-import {wallBlocks,walkStep,type Walker} from '../../src/model/walk'
-test('walk respects solid walls and allows door passage',()=>{
- const {p,l,w}=fixture()
- expect(wallBlocks(p,0,[0,-1.66],[0,-1.8],1.65)).toBe(true)
- l.entities.push(makeOpening(w.id,.5,'door'))
- expect(wallBlocks(p,0,[0,-1.66],[0,-1.8],1.65)).toBe(false)
+test('walk traverses stairs in both directions with an upper slab cut', () => {
+  const { p, l } = fixture()
+  l.entities.push(makeItem('stair', [0, 0], { d: 3 }))
+  const q = newLevel(p, 0, 'above')
+  q.levels[1].entities.push(makeItem('void', [0, 0], { d: 3 }))
+  let walker: Walker = { i: 0, p: [0, 1.6], z: 0 }
+  for (let i = 0; i < 32; i++) walker = walkStep(q, walker, [0, -0.1], 1.65)
+  expect(walker.z).toBeCloseTo(3.2)
+  expect(walker.i).toBe(1)
+  for (let i = 0; i < 32; i++) walker = walkStep(q, walker, [0, 0.1], 1.65)
+  expect(walker.z).toBeCloseTo(0)
+  expect(walker.i).toBe(0)
 })
-test('walk traverses stairs in both directions with an upper slab cut',()=>{
- const {p,l}=fixture()
- l.entities.push(makeItem('stair',[0,0],{d:3}))
- const q=newLevel(p,0,'above')
- q.levels[1].entities.push(makeItem('void',[0,0],{d:3}))
- let walker:Walker={i:0,p:[0,1.6],z:0}
- for(let i=0;i<32;i++)walker=walkStep(q,walker,[0,-.1],1.65)
- expect(walker.z).toBeCloseTo(3.2);expect(walker.i).toBe(1)
- for(let i=0;i<32;i++)walker=walkStep(q,walker,[0,.1],1.65)
- expect(walker.z).toBeCloseTo(0);expect(walker.i).toBe(0)
+import { floorExposure, solarPath } from '../../src/model/daylight'
+test('floor exposure distinguishes closed shell from full-height south glazing', () => {
+  const { p, l } = fixture()
+  p.site.latitude = 40
+  expect(floorExposure(p, l, 355).lit).toBe(0)
+  const q = structuredClone(l)
+  q.entities.push(makeOpening(walls(q)[2].id, 0.5, 'window', { w: 5.6, z: 0, h: 3 }))
+  expect(floorExposure(p, q, 355).lit).toBeGreaterThan(0.55)
+  expect(solarPath(p, 355).length).toBeLessThan(solarPath(p, 172).length)
 })
-import {floorExposure,solarPath} from '../../src/model/daylight'
-test('floor exposure distinguishes closed shell from full-height south glazing',()=>{
- const {p,l}=fixture()
- p.site.latitude=40
- expect(floorExposure(p,l,355).lit).toBe(0)
- const q=structuredClone(l)
- q.entities.push(makeOpening(walls(q)[2].id,.5,'window',{w:5.6,z:0,h:3}))
- expect(floorExposure(p,q,355).lit).toBeGreaterThan(.55)
- expect(solarPath(p,355).length).toBeLessThan(solarPath(p,172).length)
+import { generate, initial } from '../../src/model/generators'
+test('all bay and depth extremes of both generators yield a single valid enclosure', () => {
+  for (const form of ['Pavilion', 'Gallery'] as const)
+    for (const bays of [3, 7])
+      for (const depth of [5, 12])
+        for (const shade of [0.7, 2.5]) {
+          const p = generate({ ...initial, form, bays, depth, shade })
+          expect(geometry(p.levels[0]).rooms).toHaveLength(1)
+          expect(issues(p)).toEqual([])
+        }
 })

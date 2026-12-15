@@ -27,3 +27,7 @@ Static-build browser test found that Vary headers prevented cached cross-origin-
 ## Modeling and sunlight
 
 Editable concave polygons with corner handles and arc chains now share plan, solids, cut drawings and exchange. Walk mode handles straight stair ramps, slab clearance, wall collision and traversable doors. A background worker traces hourly rays to produce a floor sunlight map. The study inspector includes solar paths and a window table. Tests now include analytic ray cases, arc orientation, shape validation, stair traversal, snapshot branches, material duplication and browser editing. All 19 kernel tests and five desktop workflow tests passed.
+
+## Parameterized variations and documentation
+
+Six examples are included. New project can generate a bay-based pavilion or gallery. The test matrix includes minimum and maximum bay counts, shading and depth. TypeScript now rejects unused locals and parameters. Prettier configuration, user guide and architecture notes are included. Chrome generator test passed. No upload has been made.
