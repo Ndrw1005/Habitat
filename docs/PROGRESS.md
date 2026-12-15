@@ -79,3 +79,7 @@ Optional interior ceilings carry their own height and finish. The same clipped p
 ## Studio finishes
 
 The material editor now renders a beveled panel and a sphere with the actual texture scale, rotation, roughness, metallic value and opacity. Swatches sample the same generated pixels. Added marble, terrazzo, gravel, granite, shingles, metal and fabric options. Reuse up to 48 cached texture source canvases with renderer-specific GPU ownership. Chrome compared rendered pixels before and after rotation and texture changes and verified the exported project retained the edit.
+
+## Tiled presentation renders
+
+Export in 3D can integrate 4, 12 or 24 subpixel and sun direction samples into independent HDR render targets. Progressive output supports 1,600, 3,000 or 4,096 pixels on the long side. The live camera and its GPU buffers remain separate. Chrome verified cancellation, repeated rendering, 1,600-pixel PNG encoding and return to plan. The result was visually inspected across the tile boundaries.

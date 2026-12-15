@@ -1881,3 +1881,13 @@ dialog h4 {
   width: 140px;
   height: 110px;
 }
+.renderSettings {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+dialog progress {
+  width: 100%;
+  accent-color: var(--acc);
+}

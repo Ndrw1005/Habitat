@@ -77,6 +77,8 @@ The facade study infers external wall spans from room boundaries. Try different 
 
 In Scene, turn off Orthographic and save two or more perspectives from different angles. Set a duration and preview the path. Video records the canvas in real time where supported. Keep the tab in the foreground. A 3D image export captures the current scene, including selection coloring. Deselect before exporting a clean image.
 
+For a higher-quality still, leave Walk and choose **Export → Presentation image**. Select a long edge of 1,600, 3,000 or 4,096 pixels. More samples improve fine edges and soft shadows at the cost of render time. Sun radius controls the angular spread of the directional light. Try 4 samples first. The capture hides highlights automatically. You can cancel during rendering. If your graphics hardware cannot blend HDR frames, use the standard PNG action.
+
 Use **Sheets → Portfolio** for a cover with a design statement, an axonometric or saved view, a plan and an elevation. Swap layout reverses its columns. Enable **Full drawing set** and choose the section view and offset. The locator shows the cut in plan. Print / Save PDF includes the cover, a site plan on the selected level, all floor plans, levels with roofs, four elevations, one section and all nonempty schedules. Use A3 landscape, 100% scale and no print headers. Opening marks match the schedule, CSV and DXF for the same revision. Reissue the set if objects are added or deleted. Export sheet SVG always saves only the current page.
 
 ![Hillside portfolio](gallery/portfolio.png)

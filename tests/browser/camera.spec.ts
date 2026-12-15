@@ -50,3 +50,33 @@ test('compose saved perspectives, record a decodable path, print an exploded vie
   await writeFile(folder + '/examples/Axonometric.pdf', pdf)
   expect(errors).toEqual([])
 })
+test('cancel a progressive render then export a tiled presentation PNG', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.log(m.text().slice(0, 300))
+  })
+  const folder = process.env.RECORD === '1' ? 'docs' : 'test-results/artifacts'
+  await page.goto('./')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Explore model').click()
+  await page.locator('canvas.webgl').waitFor()
+  await page.getByTitle('Export', { exact: true }).click()
+  await button('Presentation image').click()
+  await button('Render PNG').click()
+  await page.getByRole('button', { name: /Cancel render/ }).click()
+  await page.getByLabel('Long edge (px)').selectOption('1600')
+  await page.getByLabel('Samples').selectOption('4')
+  const wait = page.waitForEvent('download', { timeout: 50000 })
+  await button('Render PNG').click()
+  const download = await wait
+  const png = await readFile(await download.path())
+  expect(png.readUInt32BE(16)).toBe(1600)
+  expect(png.length).toBeGreaterThan(120000)
+  await mkdir(folder + '/examples', { recursive: true })
+  await writeFile(folder + '/examples/Courtyard-presentation.png', png)
+  await page.keyboard.press('Escape')
+  await button('Plan').click()
+  await expect(page.getByTestId('plan')).toBeVisible()
+  expect(errors).toEqual([])
+})

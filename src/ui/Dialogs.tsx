@@ -1,3 +1,4 @@
+import { Render } from './Render'
 import { Specimen } from './Finish'
 import { lesson } from './Lesson'
 import { Orientation } from './SunPath'
@@ -386,6 +387,12 @@ function Exports() {
         >
           <Image />
           PNG · 3000 px
+        </button>
+      )}
+      {mode === '3D' && active && !get().walking && (
+        <button className="wide" onClick={() => set({ dialog: 'render' })}>
+          <Image />
+          Presentation image
         </button>
       )}
       <button
@@ -861,6 +868,7 @@ const dialogs = {
   facade: ['Window array', Facade],
   pattern: ['Repeat objects', PatternDialog],
   orientation: ['Orientation study', Orientation],
+  render: ['Presentation image', Render],
   arrange: ['Suggest furniture', ArrangeDialog],
 } as const
 export function Dialogs() {
