@@ -298,3 +298,22 @@ test('two editors preserve both sets of changes on a write conflict', async ({ p
   await expect(other.locator('dialog').getByText('Main cabin', { exact: true })).toBeVisible()
   await expect(other.locator('dialog').getByText('Courtyard option copy', { exact: true })).toBeVisible()
 })
+test('compare 24 seasonal orientations and commit only the chosen north', async ({ page }) => {
+  await page.goto('./')
+  await button(page, 'Open studio').click()
+  await button(page, 'Study').click()
+  const before = (await backup(page)).p
+  await button(page, 'Compare orientations').click()
+  const rows = page.locator('button.orient')
+  await expect(rows).toHaveCount(8, { timeout: 20000 })
+  expect(new Set(await rows.locator('span:nth-child(2)').allTextContents()).size).toBeGreaterThan(1)
+  await rows.nth(2).click()
+  await page.waitForTimeout(220)
+  await page.screenshot({ path: artifacts + '/gallery/orientation.png' })
+  await page.getByRole('button', { name: /Apply orientation/ }).click()
+  const after = (await backup(page)).p
+  expect(after.site.north).toBe((before.site.north + 90) % 360)
+  expect(after.levels).toEqual(before.levels)
+  await page.keyboard.press('Control+z')
+  expect((await backup(page)).p.site).toEqual(before.site)
+})

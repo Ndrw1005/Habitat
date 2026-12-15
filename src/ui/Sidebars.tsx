@@ -1,3 +1,4 @@
+import { openingMarks } from '../model/documentation'
 import { dock, dockable } from '../model/layout'
 import { volumeOf, conduction, envelope } from '../model/envelope'
 import { flights, stairLayout } from '../model/stairs'
@@ -1211,7 +1212,8 @@ function Analysis() {
   )
 }
 function openingsForStudy(l: Level, p: Project) {
-  return [...sunHours(p, l, p.sun.day)].map(([id, n], i) => [id, 'W' + (i + 1) + ' · ' + n + ' h'])
+  const marks = openingMarks(p)
+  return [...sunHours(p, l, p.sun.day)].map(([id, n]) => [id, marks.get(id) + ' · ' + n + ' h'])
 }
 function Views() {
   const s = get(),

@@ -360,3 +360,32 @@ test('coordinated reference numbers, scaled A3 frames and all schedule pages', (
   expect(sheetScale(34)).toEqual({ ratio: 100, scale: 30 })
   expect(sheetScale(18).scale).toBeLessThanOrEqual(18)
 })
+test('skylights admit sun through the folded roof and a double-height space', () => {
+  const { p, l } = fixture()
+  p.site.latitude = 0
+  const roof = makeRoof([0, 0], 6, 4, {
+    shape: 'gable',
+    pitch: 15,
+    skylight: { x: 0, y: 0, w: 3, d: 2 },
+  })
+  l.entities.push(roof)
+  expect(floorExposure(p, l, 81).mean).toBeGreaterThan(0)
+  const q = newLevel(p, 0, 'copy')
+  l.entities.pop()
+  expect(floorExposure(q, l, 81).mean).toBe(0)
+  const upper = q.levels[1]
+  const r = {
+    ...q,
+    levels: [l, { ...upper, entities: [...upper.entities, makeItem('void', [0, 0], { w: 3, d: 2 })] }],
+  }
+  expect(floorExposure(r, l, 81).mean).toBeGreaterThan(0)
+})
+test('overhangs reduce sun hours and changing plan north reverses solar access', () => {
+  const { p, l } = fixture()
+  p.site.latitude = 40
+  l.entities.push(makeOpening(walls(l)[2].id, 0.5, 'window', { w: 5, z: 0, h: 3 }))
+  const bare = floorExposure(p, l, 355)
+  const shaded = { ...l, entities: [...l.entities, makeRoof([0, 0], 6, 4, { over: 6 })] }
+  expect(floorExposure(p, shaded, 355).mean).toBeLessThan(bare.mean)
+  expect(floorExposure({ ...p, site: { ...p.site, north: 180 } }, l, 355).mean).toBe(0)
+})

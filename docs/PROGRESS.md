@@ -51,3 +51,7 @@ The studio can suggest six floor arrangements using room boundaries, door approa
 ## A3 drawing sets
 
 Portfolio can issue a multi-page set with plans, roofs, four elevations, a selected section and paginated schedules. A section locator previews the cut. Standard scale selection uses actual A3 millimetres. Opening IDs match the floor plans, DXF and CSV. Added material swatches and high-resolution seasonal exports to the challenge. 35 kernel cases and the Chrome challenge passed. pdfinfo confirmed 15 landscape A3 pages. Visual inspection of the rasterized garden floor confirmed geometry and dimensions at 1:100.
+
+## Multistory solar projection
+
+Replaced floor-only wall ray checks with a worker projecting three-dimensional obstruction faces onto a bounded floor grid. Folded roofs, skylight frames, glazing bars, floor slabs, cutouts, structural volumes and screen fins contribute. Compare orientations evaluates eight plan north settings on three days without changing the building. The new tests verify skylight light through a void, shadowing by overhangs and reversal of solar access. 37 kernel tests passed. Chrome tested the map and orientation selection with undo. The separate window center estimate remains a same-floor wall check.

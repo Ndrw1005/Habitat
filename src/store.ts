@@ -35,6 +35,7 @@ export type Dialog =
   | 'facade'
   | 'arrange'
   | 'pattern'
+  | 'orientation'
   | null
 export type State = {
   p: Project

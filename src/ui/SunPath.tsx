@@ -1,3 +1,6 @@
+import { interior } from '../model/analysis'
+import { path } from './Drawing'
+import { round } from '../model/schema'
 import { useEffect, useState } from 'react'
 import { get, set, commit, useStore } from '../store'
 import { solar } from '../model/analysis'
@@ -75,16 +78,20 @@ export function SunPath() {
         {exposureMap && mode === 'Plan' ? 'Hide sunlight map' : 'Map direct sun on plan'}
       </button>
       <p>
-        Hourly rays through glazing. Assumes a flat ceiling and same-level walls. Excludes overhangs,
-        furniture, weather and nearby buildings.
+        Hourly sun through clear glazing and skylights. Includes upper floors, roofs and fins. A top
+        story without a roof gets a flat ceiling. Excludes terrain, trees, furnishings and weather.
       </p>
+      <button className="wide" onClick={() => set({ dialog: 'orientation' })}>
+        Compare orientations
+      </button>
     </div>
   )
 }
-export function DaylightMap() {
-  const { p, i } = useStore()
+export function useExposure() {
+  const { p, i, exposureMap } = useStore()
   const [data, load] = useState<ReturnType<typeof floorExposure> | null>()
   useEffect(() => {
+    if (!exposureMap) return
     const worker = new Worker(new URL('../scene/daylight.worker.ts', import.meta.url), {
       type: 'module',
     })
@@ -99,21 +106,115 @@ export function DaylightMap() {
     }
     worker.postMessage({ p, i })
     return () => worker.terminate()
-  }, [p.levels, i, p.site, p.sun.day])
+  }, [p.levels, i, p.site, p.sun.day, exposureMap])
+  return data
+}
+export function DaylightMap({ data }: { data: ReturnType<typeof useExposure> }) {
+  const { p, i } = get()
+  const rooms = interior(p.levels[i])
   const colors = ['#435870', '#4d8293', '#82b7aa', '#e2cf80', '#e69b4e', '#e76630', '#af361b']
   return (
     <g pointerEvents="none" data-testid="sunlight">
-      {data?.cells.map(({ x, y, hours }, j) => (
-        <rect
-          key={j}
-          x={x - data.step / 2}
-          y={y - data.step / 2}
-          width={data.step}
-          height={data.step}
-          fill={colors[Math.min(6, hours)]}
-          opacity=".78"
-        />
-      ))}
+      <defs>
+        <clipPath id="sun-floor">
+          {rooms.map((r, j) => (
+            <path key={j} d={path(r.poly)} clipRule="evenodd" />
+          ))}
+        </clipPath>
+      </defs>
+      <g clipPath="url(#sun-floor)">
+        {data?.cells.map(({ x, y, hours }, j) => (
+          <rect
+            key={j}
+            x={x - data.step / 2}
+            y={y - data.step / 2}
+            width={data.step}
+            height={data.step}
+            fill={colors[Math.min(6, hours)]}
+            opacity=".78"
+          />
+        ))}
+      </g>
     </g>
+  )
+}
+type Comparison = { north: number; results: { mean: number; lit: number; day: number }[] }
+export function Orientation() {
+  const { p, i } = get()
+  const [rows, load] = useState<Comparison[]>([]),
+    [failed, error] = useState(false)
+  const [index, pick] = useState(0)
+  useEffect(() => {
+    const worker = new Worker(new URL('../scene/daylight.worker.ts', import.meta.url), {
+      type: 'module',
+    })
+    worker.onmessage = (e) => {
+      if (!e.data) {
+        error(true)
+        worker.terminate()
+        return
+      }
+      load((prior) => [...prior, e.data])
+    }
+    worker.onerror = () => {
+      error(true)
+      worker.terminate()
+    }
+    worker.postMessage({ p, i, compare: true })
+    return () => worker.terminate()
+  }, [p, i])
+  if (!interior(p.levels[i]).length) return <p>Enclose a room on this level to compare its sunlight.</p>
+  const selected = rows[index]
+  return (
+    <>
+      <p>
+        Mean daily hours of direct sun across the interior floor of {p.levels[i].name}. Each option
+        rotates true north clockwise in plan. The building stays in place.
+      </p>
+      <div className="orient heading">
+        <span>North</span>
+        <span>Mar 22</span>
+        <span>Jun 21</span>
+        <span>Dec 21</span>
+      </div>
+      {rows.map(({ north, results }, j) => (
+        <button
+          key={j}
+          className={'orient ' + (j === index ? 'active' : '')}
+          aria-pressed={j === index}
+          onClick={() => pick(j)}
+        >
+          <span>
+            {round(north, 1)}°{!j ? ' •' : ''}
+          </span>
+          {results.map((r) => (
+            <span key={r.day} title={Math.round(r.lit * 100) + '% with at least one sunlit sample'}>
+              {r.mean.toFixed(2)} h<i style={{ width: Math.min(100, r.mean * 16) + '%' }} />
+            </span>
+          ))}
+        </button>
+      ))}
+      {failed ? (
+        <p>Could not calculate this comparison.</p>
+      ) : rows.length < 8 ? (
+        <p role="status">Projecting shadows · {rows.length} of 8</p>
+      ) : null}
+      {selected && (
+        <p>
+          {selected.results.map((r) => Math.round(r.lit * 100) + '%').join(' / ')} of floor samples
+          receive direct sun at least once on these dates. Bars saturate at 6.25 h. Trees, terrain and
+          weather are excluded.
+        </p>
+      )}
+      <button
+        className="wide primary"
+        disabled={!index || !selected}
+        onClick={() => {
+          if (commit({ ...p, site: { ...p.site, north: selected.north } })) set({ dialog: null })
+        }}
+      >
+        Apply orientation{index ? ' · ' + round(selected.north, 1) + '°' : ''}
+      </button>
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import { Orientation } from './SunPath'
 import { arrangements, repeatItems, settings, type Setting, type Pattern } from '../model/layout'
 import { geometry } from '../model/geometry'
 import { type Item, type Level } from '../model/schema'
@@ -818,6 +819,7 @@ const dialogs = {
   command: ['Commands', Command],
   facade: ['Window array', Facade],
   pattern: ['Repeat objects', PatternDialog],
+  orientation: ['Orientation study', Orientation],
   arrange: ['Suggest furniture', ArrangeDialog],
 } as const
 export function Dialogs() {

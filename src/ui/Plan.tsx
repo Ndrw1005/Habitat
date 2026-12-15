@@ -3,7 +3,7 @@ import { split } from '../model/operations'
 import { rotate, erase, duplicate, copy, paste } from '../store'
 import { type Item } from '../model/schema'
 import { boundary } from '../model/site'
-import { DaylightMap } from './SunPath'
+import { DaylightMap, useExposure } from './SunPath'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Minus, Plus, Scan, Magnet } from 'lucide-react'
 import { get, set, useStore, select, choose, addEntities, layer, notify, update } from '../store'
@@ -44,6 +44,7 @@ export function Plan() {
   const s = useStore(),
     { p, i, sel, tool, grid, snap } = s,
     l = p.levels[i]
+  const exposure = useExposure()
   const svg = useRef<SVGSVGElement>(null)
   const [[width, height], resize] = useState<P>([800, 600])
   const [center, look] = useState<P>([0, 0]),
@@ -495,7 +496,7 @@ export function Plan() {
           site
           size={clamp(12 / scale, 0.135, 0.38)}
         />
-        {s.exposureMap && <DaylightMap />}
+        {s.exposureMap && <DaylightMap data={exposure} />}
         {selected?.type === 'wall' && (
           <>
             <Dim
@@ -715,7 +716,19 @@ export function Plan() {
       </div>
       {s.exposureMap && (
         <button className="heatLegend" onClick={() => set({ exposureMap: false })}>
-          0 h <span /> 6+ h　×
+          {exposure === undefined ? (
+            'Projecting shadows…'
+          ) : exposure === null ? (
+            'Study unavailable'
+          ) : !exposure.cells.length ? (
+            'No enclosed floor to sample'
+          ) : (
+            <>
+              0 h <span /> 6+ h　{Math.round(exposure.lit * 100)}% sunlit · {exposure.mean.toFixed(1)} h
+              mean
+            </>
+          )}
+          　×
         </button>
       )}
       {anchor && (
