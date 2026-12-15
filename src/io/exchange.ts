@@ -1,3 +1,4 @@
+import { openingMarks } from '../model/documentation'
 import { volumeOf } from '../model/envelope'
 import { worldStairs } from '../model/stairs'
 import { build, dispose } from '../scene/build'
@@ -6,6 +7,7 @@ import { type P, type Project, walls, openings, fmt, round } from '../model/sche
 import { geometry, dist, footprint, angle, rot, lerp, add, wallPieces } from '../model/geometry'
 import { interior, metrics } from '../model/analysis'
 export function dxf(p: Project, i: number) {
+  const marks = openingMarks(p)
   const l = p.levels[i],
     out: (string | number)[] = []
   function emit(...data: (string | number)[]) {
@@ -52,6 +54,7 @@ export function dxf(p: Project, i: number) {
   }
   for (const e of l.entities) {
     if (e.type === 'wall' || e.type === 'room') continue
+    if ('host' in e) text(footprint(e, l)[0], marks.get(e.id)!, 'OPENING_ID')
     if (e.type === 'note' || e.type === 'dimension') {
       if (e.type === 'dimension') line(e.a, e.b, 'DIM')
       text(e.a, e.type === 'dimension' ? fmt(dist(e.a, e.b), p.units) : e.name, 'NOTES')
@@ -64,6 +67,7 @@ export function dxf(p: Project, i: number) {
   return out.join('\r\n') + '\r\n'
 }
 export function schedules(p: Project) {
+  const marks = openingMarks(p)
   const rows = [
     [
       'Level',
@@ -75,6 +79,7 @@ export function schedules(p: Project) {
       'Sill (m)',
       'Area (m2)',
       'Volume (m3)',
+      'Mark',
     ],
   ]
   for (const l of p.levels) {
@@ -89,6 +94,7 @@ export function schedules(p: Project) {
         '',
         r.area.toFixed(3),
         volumeOf(p, l, r).toFixed(3),
+        '',
       ])
     for (const o of openings(l))
       rows.push([
@@ -101,6 +107,7 @@ export function schedules(p: Project) {
         String(o.z),
         (o.w * o.h).toFixed(3),
         '',
+        marks.get(o.id)!,
       ])
   }
   for (const [mat, v] of metrics(p).quantities)
@@ -113,6 +120,7 @@ export function schedules(p: Project) {
       '',
       '',
       v.toFixed(3),
+      '',
       '',
     ])
   return rows

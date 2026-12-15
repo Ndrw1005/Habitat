@@ -1,3 +1,6 @@
+import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/documentation'
+import { lerp, rot } from '../model/geometry'
+import { walls, type P } from '../model/schema'
 import { volumeOf } from '../model/envelope'
 import { boundary } from '../model/site'
 import { useEffect, useRef, useState } from 'react'
@@ -45,6 +48,7 @@ function Frame({
   h,
   direction,
   cut,
+  tags = false,
 }: {
   p: Project
   i: number
@@ -55,6 +59,7 @@ function Frame({
   h: number
   direction: number
   cut: number
+  tags?: boolean
 }) {
   const source = p.levels[i],
     l =
@@ -79,7 +84,9 @@ function Frame({
       : l.entities.flatMap((e) => footprint(e, l))
   const b = bounds(pts),
     pad = vertical ? (annotated ? 3.5 : 1.2) : 1.95,
-    scale = Math.min(w / (b.w + pad * 2), h / (b.d + pad * 2))
+    fit = Math.min(w / (b.w + pad * 2), h / (b.d + pad * 2)),
+    { scale, ratio } = w > 800 ? sheetScale(fit) : { scale: fit, ratio: 0 }
+  const marks = openingMarks(p)
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
   const [cx, cy] = b.c
   return (
@@ -161,7 +168,33 @@ function Frame({
             size={Math.min(0.34, Math.max(0.14, 14 / scale))}
           />
         )}
+        {tags &&
+          kind === 'Floor plan' &&
+          walls(l).flatMap((w) =>
+            openings(l, w.id).map((o) => (
+              <g key={o.id} transform={`translate(${lerp(w.a, w.b, o.u)}) scale(${1 / scale})`}>
+                <rect
+                  x="-14"
+                  y="-7.5"
+                  rx="3"
+                  width="28"
+                  height="15"
+                  fill="#fff"
+                  stroke={mute}
+                  strokeWidth=".8"
+                />
+                <text fontSize="10.5" y="3.6" textAnchor="middle">
+                  {marks.get(o.id)}
+                </text>
+              </g>
+            )),
+          )}
       </svg>
+      {ratio > 0 && (
+        <text x={w - 12} y={h - 9} textAnchor="end" fontSize={13} fill={mute}>
+          1 : {ratio}　/　A3 at 100%
+        </text>
+      )}
       <g transform={`translate(12 ${h - 12})`} fontSize="11">
         <rect width={bar * scale} height="3" />
         <path stroke={ink} d={`M0 -4v8M${bar * scale} -4v8`} />
@@ -182,7 +215,8 @@ function Frame({
   )
 }
 function table(p: Project, group: string) {
-  const u = p.units
+  const u = p.units,
+    marks = openingMarks(p)
   if (group === 'Rooms')
     return [
       ['Space', 'Level', 'Finish', 'Perimeter', 'Area', 'Volume'],
@@ -211,8 +245,8 @@ function table(p: Project, group: string) {
     ...p.levels.flatMap((l) =>
       openings(l)
         .filter((o) => o.type === (group === 'Doors' ? 'door' : 'window'))
-        .map((o, i) => [
-          group[0] + (i + 1),
+        .map((o) => [
+          marks.get(o.id)!,
           l.name,
           o.style,
           fmt(o.w, u),
@@ -222,6 +256,28 @@ function table(p: Project, group: string) {
         ]),
     ),
   ]
+}
+function SectionPreview({ p, i, dir, cut }: { p: Project; i: number; dir: number; cut: number }) {
+  const l = p.levels[i],
+    b = bounds([...l.entities.flatMap((e) => footprint(e, l)), ...boundary(p.site)])
+  const size = Math.hypot(b.w, b.d) + Math.hypot(...b.c)
+  const point = (x: number): P => rot([x, cut], (dir * Math.PI) / 2)
+  return (
+    <svg
+      className="cutPreview"
+      aria-label="Section position on plan"
+      viewBox={[b.x, b.y, b.w, b.d].join(' ')}
+    >
+      <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />
+      <polyline
+        stroke={orange}
+        fill="none"
+        strokeWidth="2.25"
+        vectorEffect="non-scaling-stroke"
+        points={pointstr([point(-size), point(size)])}
+      />
+    </svg>
+  )
 }
 export function Sheets() {
   const s = useStore(),
@@ -247,20 +303,14 @@ export function Sheets() {
     rows = table(p, group),
     pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
   const direction = directions[dir]
-  const subtitle = axon
-    ? exploded
-      ? 'Exploded axonometric'
-      : 'Axonometric'
-    : portfolio
-      ? 'Design study'
-      : schedule
-        ? group
-        : kind === 'Section'
-          ? direction + ' · Cut ' + cut + ' m'
-          : kind === 'Elevation'
-            ? direction
-            : l.name
-  const key = String(types.indexOf(kind) + 1).padStart(2, '0')
+  const [packet, bundle] = useState(false),
+    [tags, label] = useState(true)
+  const specs = portfolio && packet ? sheetsFor(p, i, dir, (group) => table(p, group).length - 1) : []
+  const offsets = boundary(p.site)
+    .concat(p.levels.flatMap((l) => l.entities.flatMap((e) => footprint(e, l))))
+    .map((v) => rot(v, (-dir * Math.PI) / 2)[1])
+  const minCut = Math.floor(Math.min(0, ...offsets)),
+    maxCut = Math.ceil(Math.max(0, ...offsets))
   useEffect(() => {
     if (!portfolio && !axon) return
     const saved = portfolio ? p.views[camera] : undefined
@@ -302,10 +352,179 @@ export function Sheets() {
   }, [portfolio, axon, p, roof, exploded, camera])
   function save() {
     const data = new XMLSerializer().serializeToString(ref.current!)
-    download(data, p.name + ' ' + kind + ' ' + subtitle + '.svg', 'image/svg+xml')
+    download(
+      data,
+      p.name +
+        ' ' +
+        kind +
+        ' ' +
+        (schedule ? group : kind === 'Elevation' || kind === 'Section' ? direction : l.name) +
+        '.svg',
+      'image/svg+xml',
+    )
   }
   const sx = flip ? 45 : 794,
     rx = flip ? 482 : 45
+  function sheet(kind: Kind, i: number, dir: number, group: string, page: number, number: number) {
+    const axon = kind === 'Axonometric',
+      portfolio = kind === 'Portfolio',
+      schedule = kind === 'Schedule',
+      l = p.levels[i]
+    const rows = schedule ? table(p, group) : [],
+      pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
+    const direction = directions[dir]
+    const subtitle = axon
+      ? exploded
+        ? 'Exploded axonometric'
+        : 'Axonometric'
+      : portfolio
+        ? 'Design study'
+        : schedule
+          ? group
+          : kind === 'Section'
+            ? direction + ' · Cut ' + cut + ' m'
+            : kind === 'Elevation'
+              ? direction
+              : l.name
+    const key = String(types.indexOf(kind) + 1).padStart(2, '0')
+    return (
+      <svg
+        data-testid={number === 0 ? 'sheet' : 'sheet-page'}
+        key={number}
+        ref={number === 0 ? ref : undefined}
+        xmlns="http://www.w3.org/2000/svg"
+        width="420mm"
+        height="297mm"
+        viewBox="0 0 1260 891"
+        fontFamily="Arial, sans-serif"
+        fill={ink}
+      >
+        <rect width="1260" height="891" fill="#fff" />
+        <path stroke={line} d="M45 102H1215M45 811H1215" />
+        <text x="45" y="75" fontSize="37" letterSpacing="-1.7">
+          {(title || p.name).slice(0, 46)}
+        </text>
+        <text x="1215" y="68" textAnchor="end" fontSize="14" fontWeight="bold" letterSpacing="2">
+          {kind.toUpperCase()}　 /　 A–
+          {(packet && kind === 'Portfolio') || number > 0 ? String(number + 1).padStart(2, '0') : key}
+        </text>
+        {axon ? (
+          render ? (
+            <image x="45" y="118" width="1170" height="680" href={render} />
+          ) : (
+            <text x="45" y="150">
+              WebGL required for axonometric views
+            </text>
+          )
+        ) : portfolio ? (
+          <>
+            <rect x={rx} y="135" width="733" height="473" fill="#f4f4ef" />
+            {render ? (
+              <image x={rx} y="149" width="733" height="445" href={render} />
+            ) : (
+              <Frame
+                p={p}
+                i={i}
+                kind="Elevation"
+                x={rx}
+                y={135}
+                w={733}
+                h={460}
+                direction={dir}
+                cut={cut}
+              />
+            )}
+            <text x={rx} y="652" fontSize="14" letterSpacing="1.4" fill={orange}>
+              01　/　DESIGN INTENT
+            </text>
+            {words(text, 82)
+              .slice(0, 5)
+              .map((v, j) => (
+                <text key={j} x={rx} y={683 + j * 23} fontFamily="Georgia,serif" fontSize="17">
+                  {v}
+                </text>
+              ))}
+            <Frame
+              p={p}
+              i={i}
+              kind="Floor plan"
+              x={sx}
+              y={132}
+              w={421}
+              h={345}
+              direction={dir}
+              cut={cut}
+            />
+            <text x={sx} y="513" fontSize="14" letterSpacing="1.4" fill={orange}>
+              02　/　{l.name.toUpperCase().slice(0, 26)}
+            </text>
+            {['Net area', 'Footprint', 'Levels'].map((v, j) => (
+              <g transform={`translate(${sx + j * 145} 555)`} key={v}>
+                <text fontSize="13" fill={mute}>
+                  {v}
+                </text>
+                <text fontSize="21" y="29">
+                  {[fmt(m.net, p.units, 2, 1), fmt(m.footprint, p.units, 2, 1), p.levels.length][j]}
+                </text>
+              </g>
+            ))}
+            <Frame p={p} i={i} kind="Elevation" x={sx} y={603} w={421} h={180} direction={0} cut={cut} />
+          </>
+        ) : schedule ? (
+          <g>
+            {[rows[0], ...rows.slice(1 + page * 15, 16 + page * 15)].map((row, j) => (
+              <g key={j} transform={'translate(45 ' + (163 + j * 40) + ')'}>
+                <path stroke={line} d="M0 13H1170" />
+                {row.map((v, k) => (
+                  <g key={k} transform={`translate(${(k * 1170) / row.length} 0)`}>
+                    {group === 'Materials' && j > 0 && k === 0 && (
+                      <rect
+                        width="25"
+                        height="19"
+                        y="-15"
+                        fill={p.materials[[...m.quantities.keys()][page * 15 + j - 1]]?.color}
+                        stroke={line}
+                        rx="2"
+                      />
+                    )}
+                    <text
+                      fill={j ? ink : orange}
+                      fontSize="16"
+                      x={group === 'Materials' && j > 0 && k === 0 ? 36 : 0}
+                    >
+                      {v.slice(0, Math.floor(123 / row.length))}
+                    </text>
+                  </g>
+                ))}
+              </g>
+            ))}
+          </g>
+        ) : (
+          <Frame
+            tags={tags}
+            p={p}
+            i={i}
+            kind={kind}
+            x={45}
+            y={125}
+            w={1170}
+            h={653}
+            direction={dir}
+            cut={cut}
+          />
+        )}
+        <text x="45" y="851" fontSize="19" fontWeight="bold" letterSpacing="-.7">
+          Habitat
+        </text>
+        <text x="165" y="851" fontSize="14">
+          {subtitle}
+        </text>
+        <text x="1215" y="851" fontSize="13" textAnchor="end" fill={mute}>
+          Concept design　 /　 Use figured dimensions　 /　 {schedule ? page + 1 + ' of ' + pages : 'A3'}
+        </text>
+      </svg>
+    )
+  }
   return (
     <div className="sheets">
       <aside className="sheettools">
@@ -385,11 +604,17 @@ export function Sheets() {
                 </button>
               </>
             )}
+            {(kind === 'Floor plan' || portfolio) && (
+              <label className="field">
+                <span>Opening marks</span>
+                <input type="checkbox" checked={tags} onChange={(e) => label(e.target.checked)} />
+              </label>
+            )}
             {schedule && (
               <>
                 <Pick
                   name="Schedule"
-                  values={['Rooms', 'Doors', 'Windows', 'Materials']}
+                  values={schedulesList}
                   value={group}
                   onChange={(v) => {
                     choose(v)
@@ -407,7 +632,7 @@ export function Sheets() {
                 </div>
               </>
             )}
-            {['Section', 'Elevation'].includes(kind) && (
+            {(['Section', 'Elevation'].includes(kind) || (portfolio && packet)) && (
               <Pick
                 name="View"
                 values={directions}
@@ -418,19 +643,34 @@ export function Sheets() {
                 }}
               />
             )}
-            {kind === 'Section' && (
-              <Range
-                name="Cut offset"
-                unit=" m"
-                value={cut}
-                onChange={slice}
-                step={0.1}
-                min={-(dir % 2 ? p.site.w : p.site.d) / 2}
-                max={(dir % 2 ? p.site.w : p.site.d) / 2}
-              />
+            {(kind === 'Section' || (portfolio && packet)) && (
+              <>
+                <SectionPreview p={p} i={i} dir={dir} cut={cut} />
+                <Range
+                  name="Cut offset"
+                  unit=" m"
+                  value={cut}
+                  onChange={slice}
+                  step={0.1}
+                  min={minCut}
+                  max={maxCut}
+                />
+              </>
             )}
           </section>
           <section>
+            {portfolio && (
+              <label className="field">
+                <span>Full drawing set</span>
+                <input type="checkbox" checked={packet} onChange={(e) => bundle(e.target.checked)} />
+              </label>
+            )}
+            {specs.length > 0 && (
+              <p>
+                Print {specs.length + 1} A3 pages including this cover, site, plans, elevations, section
+                and schedules. SVG exports this sheet only.
+              </p>
+            )}
             <button className="wide primary" onClick={() => window.print()}>
               <Printer />
               Print / Save PDF
@@ -453,123 +693,10 @@ export function Sheets() {
         </div>
       </aside>
       <div className="paper">
-        <svg
-          data-testid="sheet"
-          ref={ref}
-          xmlns="http://www.w3.org/2000/svg"
-          width="420mm"
-          height="297mm"
-          viewBox="0 0 1260 891"
-          fontFamily="Arial, sans-serif"
-          fill={ink}
-        >
-          <rect width="1260" height="891" fill="#fff" />
-          <path stroke={line} d="M45 102H1215M45 811H1215" />
-          <text x="45" y="75" fontSize="37" letterSpacing="-1.7">
-            {(title || p.name).slice(0, 46)}
-          </text>
-          <text x="1215" y="68" textAnchor="end" fontSize="14" fontWeight="bold" letterSpacing="2">
-            {kind.toUpperCase()}　 /　 A–{key}
-          </text>
-          {axon ? (
-            render ? (
-              <image x="45" y="118" width="1170" height="680" href={render} />
-            ) : (
-              <text x="45" y="150">
-                WebGL required for axonometric views
-              </text>
-            )
-          ) : portfolio ? (
-            <>
-              <rect x={rx} y="135" width="733" height="473" fill="#f4f4ef" />
-              {render ? (
-                <image x={rx} y="149" width="733" height="445" href={render} />
-              ) : (
-                <Frame
-                  p={p}
-                  i={i}
-                  kind="Elevation"
-                  x={rx}
-                  y={135}
-                  w={733}
-                  h={460}
-                  direction={dir}
-                  cut={cut}
-                />
-              )}
-              <text x={rx} y="652" fontSize="14" letterSpacing="1.4" fill={orange}>
-                01　/　DESIGN INTENT
-              </text>
-              {words(text, 82)
-                .slice(0, 5)
-                .map((v, j) => (
-                  <text key={j} x={rx} y={683 + j * 23} fontFamily="Georgia,serif" fontSize="17">
-                    {v}
-                  </text>
-                ))}
-              <Frame
-                p={p}
-                i={i}
-                kind="Floor plan"
-                x={sx}
-                y={132}
-                w={421}
-                h={345}
-                direction={dir}
-                cut={cut}
-              />
-              <text x={sx} y="513" fontSize="14" letterSpacing="1.4" fill={orange}>
-                02　/　{l.name.toUpperCase().slice(0, 26)}
-              </text>
-              {['Net area', 'Footprint', 'Levels'].map((v, j) => (
-                <g transform={`translate(${sx + j * 145} 555)`} key={v}>
-                  <text fontSize="13" fill={mute}>
-                    {v}
-                  </text>
-                  <text fontSize="21" y="29">
-                    {[fmt(m.net, p.units, 2, 1), fmt(m.footprint, p.units, 2, 1), p.levels.length][j]}
-                  </text>
-                </g>
-              ))}
-              <Frame
-                p={p}
-                i={i}
-                kind="Elevation"
-                x={sx}
-                y={603}
-                w={421}
-                h={180}
-                direction={0}
-                cut={cut}
-              />
-            </>
-          ) : schedule ? (
-            <g>
-              {[rows[0], ...rows.slice(1 + page * 15, 16 + page * 15)].map((row, j) => (
-                <g key={j} transform={'translate(45 ' + (163 + j * 40) + ')'}>
-                  <path stroke={line} d="M0 13H1170" />
-                  {row.map((v, k) => (
-                    <text key={k} fill={j ? ink : orange} fontSize="16" x={(k * 1170) / row.length}>
-                      {v.slice(0, Math.floor(123 / row.length))}
-                    </text>
-                  ))}
-                </g>
-              ))}
-            </g>
-          ) : (
-            <Frame p={p} i={i} kind={kind} x={45} y={125} w={1170} h={653} direction={dir} cut={cut} />
-          )}
-          <text x="45" y="851" fontSize="19" fontWeight="bold" letterSpacing="-.7">
-            Habitat
-          </text>
-          <text x="165" y="851" fontSize="14">
-            {subtitle}
-          </text>
-          <text x="1215" y="851" fontSize="13" textAnchor="end" fill={mute}>
-            Concept design　 /　 Use figured dimensions　 /　{' '}
-            {schedule ? page + 1 + ' of ' + pages : 'A3'}
-          </text>
-        </svg>
+        {sheet(kind, i, dir, group, page, 0)}
+        {specs.map((spec, j) =>
+          sheet(spec.kind, spec.level, spec.direction, spec.group, spec.page, j + 1),
+        )}
       </div>
     </div>
   )

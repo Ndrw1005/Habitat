@@ -1636,3 +1636,36 @@ dialog h4 {
   justify-content: space-between;
   min-height: 34px;
 }
+.cutPreview {
+  display: block;
+  width: 100%;
+  height: 112px;
+  background: #f4f4ef;
+  margin: 8px 0;
+  border-radius: 5px;
+}
+@media screen {
+  .paper svg[data-testid='sheet-page'] {
+    display: none;
+  }
+}
+@media print {
+  html,
+  body,
+  .studio,
+  .work,
+  .sheets,
+  .central,
+  .paper {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .paper > svg {
+    display: block;
+    break-after: page;
+    max-height: none;
+  }
+  .paper > svg:last-child {
+    break-after: auto;
+  }
+}

@@ -47,3 +47,7 @@ All five roof profiles now support a cut skylight including frame, glass, plan s
 ## Furniture layout and editing
 
 The studio can suggest six floor arrangements using room boundaries, door approaches and occupancy, align furnishings to wall faces, and preview editable grid and radial patterns. Group rotation moves every member around a common pivot. Right-click in Select for local plan actions. All 34 kernel cases, Chrome furniture editing and a live two-tab conflict recovery test passed. A separate WebKit project recovery and mobile layout test passed with WebGL. Arrangement clearance is a geometric filter, with no check of turning circles, heights or regulations.
+
+## A3 drawing sets
+
+Portfolio can issue a multi-page set with plans, roofs, four elevations, a selected section and paginated schedules. A section locator previews the cut. Standard scale selection uses actual A3 millimetres. Opening IDs match the floor plans, DXF and CSV. Added material swatches and high-resolution seasonal exports to the challenge. 35 kernel cases and the Chrome challenge passed. pdfinfo confirmed 15 landscape A3 pages. Visual inspection of the rasterized garden floor confirmed geometry and dimensions at 1:100.

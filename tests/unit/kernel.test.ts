@@ -347,3 +347,16 @@ test('room proposals keep all six furniture arrangements inside the enclosure', 
   const blocked = { ...l, entities: [...l.entities, makeItem('block', [0, 0], { w: 5.7, d: 3.7 })] }
   expect(arrangements(blocked, r, 'Study')).toEqual([])
 })
+import { openingMarks, sheetScale, sheetsFor } from '../../src/model/documentation'
+test('coordinated reference numbers, scaled A3 frames and all schedule pages', () => {
+  const { l, w, p } = fixture()
+  l.entities.push(makeOpening(w.id, 0.24, 'door'), makeOpening(w.id, 0.68, 'window'))
+  const project = newLevel(p, 0, 'copy')
+  expect([...openingMarks(project).values()]).toEqual(['D01', 'W01', 'D02', 'W02'])
+  const specs = sheetsFor(project, 0, 3, (g) => (g === 'Rooms' ? 31 : 0))
+  expect(specs.filter((s) => s.kind === 'Floor plan')).toHaveLength(2)
+  expect(specs.filter((s) => s.kind === 'Schedule').map((s) => s.page)).toEqual([0, 1, 2])
+  expect(specs.filter((s) => s.kind === 'Section')[0].direction).toBe(3)
+  expect(sheetScale(34)).toEqual({ ratio: 100, scale: 30 })
+  expect(sheetScale(18).scale).toBeLessThanOrEqual(18)
+})
