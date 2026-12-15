@@ -80,6 +80,8 @@ export function schedules(p: Project) {
       'Area (m2)',
       'Volume (m3)',
       'Mark',
+      'Ceiling',
+      'Ceiling height (m)',
     ],
   ]
   for (const l of p.levels) {
@@ -95,6 +97,8 @@ export function schedules(p: Project) {
         r.area.toFixed(3),
         volumeOf(p, l, r).toFixed(3),
         '',
+        r.tag?.ceiling ? p.materials[r.tag.ceiling.mat].name : '',
+        r.tag?.ceiling ? String(r.tag.ceiling.height) : '',
       ])
     for (const o of openings(l))
       rows.push([
@@ -108,18 +112,22 @@ export function schedules(p: Project) {
         (o.w * o.h).toFixed(3),
         '',
         marks.get(o.id)!,
+        '',
+        '',
       ])
   }
   for (const [mat, v] of metrics(p).quantities)
     rows.push([
       'All',
-      'Floor and wall surfaces',
+      'Floors, ceilings and wall surfaces',
       p.materials[mat].name,
       '',
       '',
       '',
       '',
       v.toFixed(3),
+      '',
+      '',
       '',
       '',
     ])

@@ -22,7 +22,7 @@ export function openingMarks(p: Project) {
 
 export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials']
 export type PageSpec = {
-  kind: 'Floor plan' | 'Site plan' | 'Roof plan' | 'Elevation' | 'Section' | 'Schedule'
+  kind: 'Ceiling plan' | 'Floor plan' | 'Site plan' | 'Roof plan' | 'Elevation' | 'Section' | 'Schedule'
   level: number
   direction: number
   group: string
@@ -36,6 +36,7 @@ export function sheetsFor(p: Project, selected: number, dir: number, rows: (grou
   sheet('Site plan')
   p.levels.forEach((_, i) => sheet('Floor plan', i))
   p.levels.forEach((l, i) => {
+    if (l.entities.some((e) => e.type === 'room' && e.ceiling)) sheet('Ceiling plan', i)
     if (l.entities.some((e) => e.type === 'roof')) sheet('Roof plan', i)
   })
   directions.forEach((_, i) => sheet('Elevation', selected, i))

@@ -1,3 +1,4 @@
+import { ceiling, lining } from '../model/ceilings'
 import { roofHeight, roofPanels } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
 import { boundary, slopeVector } from '../model/site'
@@ -417,6 +418,9 @@ export function build(p: Project, s: Options) {
         if (!r.tag || r.tag.usage !== 'Void') {
           origin(r.tag?.id || '', 0, base, 0)
           slab(r.poly, r.tag?.usage === 'Outside' ? -0.045 : 0, 0, r.mat)
+          const finish = s.roof && ceiling(p, l, r)
+          if (finish)
+            for (const panel of finish.panels) slab(panel, finish.height + lining, lining, finish.mat)
         }
     }
     for (const e of l.entities) {

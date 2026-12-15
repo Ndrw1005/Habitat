@@ -71,3 +71,7 @@ The complete production suite now runs from a dependency-free local server mount
 ## Linked vertical circulation
 
 Stairs created in Plan follow the story height by default. Cutting the slab above creates a live dependency with adjustable margin, explicit detachment, copy semantics and atomic deletion. New Hillside projects link both stair openings. Tests verify level edits, rotation, resizing, deletion, undo and detachment across stories. The production build, 40 kernel tests and the new Chrome workflow passed. The earlier stable release b894bcf is packaged under the ignored release folder.
+
+## Room ceilings
+
+Optional interior ceilings carry their own height and finish. The same clipped panels drive the model, daylight projection, room volume, quantities, section and a reflected ceiling plan sheet. A numerical roof-aperture case and Chrome editing test bring the suite to 41 kernel cases. Chrome checked a 22.04 m² room at 2.5 m clear height against 55.10 m³ and a cedar ceiling in Sheets.

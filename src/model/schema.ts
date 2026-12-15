@@ -102,6 +102,7 @@ const room = z.object({
   ...base,
   type: z.literal('room'),
   p: point,
+  ceiling: z.object({ mat: id, height: positive.min(0.1) }).optional(),
   usage: z.enum(['Interior', 'Outside', 'Void']).default('Interior'),
 })
 export const entity = z.discriminatedUnion('type', [wall, opening, item, roof, annotation, room])

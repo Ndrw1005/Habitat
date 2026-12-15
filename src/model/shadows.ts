@@ -1,3 +1,4 @@
+import { ceiling, lining } from './ceilings'
 import { type P, type Project, type Level, walls, openings, elevation } from './schema'
 import { add, angle, bounds, box, footprint, geometry, lerp, rad, rot, wallPieces } from './geometry'
 import { roofHeight, roofPanels } from './roofs'
@@ -32,6 +33,11 @@ export function obstructions(p: Project, l: Level) {
     const base = elevation(p, index) - elevation(p, first)
     if (index > first)
       for (const poly of geometry(level).slab) prism(poly, base - level.slab, level.slab)
+    for (const room of interior(level)) {
+      const finish = ceiling(p, level, room)
+      if (finish && finish.mat !== 'glass')
+        for (const panel of finish.panels) prism(panel, base + finish.height, lining)
+    }
     const top = base + level.height
     if (index === p.levels.length - 1 && !level.entities.some((e) => e.type === 'roof'))
       for (const room of interior(level)) prism(room.poly, top, 0)

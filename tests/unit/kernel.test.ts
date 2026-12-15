@@ -445,3 +445,26 @@ test('linked stair and aperture track level height, transform, gap, deletion, in
   expect(inserted.levels[2].entities[0]).toMatchObject({ id: cut.id })
   expect(linkedCut(inserted, 1, stair.id)).toBeUndefined()
 })
+import { ceiling } from '../../src/model/ceilings'
+test('suspended ceiling tracks aperture area and feeds volume, finish and drawing set', () => {
+  const { l, p } = fixture()
+  l.entities.push(
+    {
+      id: 'room',
+      type: 'room',
+      name: 'Quiet',
+      p: [-1, 1],
+      mat: 'oak',
+      usage: 'Interior',
+      ceiling: { height: 2.5, mat: 'cedar' },
+    },
+    makeRoof([0, 0], 6, 4, { skylight: { x: 0, y: 0, w: 1.2, d: 1 } }),
+  )
+  const validated = decode(p)
+  const r = geometry(l).rooms[0]
+  expect(ceiling(p, l, r)!.area).toBeCloseTo(5.8 * 3.8 - 1.2)
+  expect(metrics(validated).volume).toBeCloseTo((5.8 * 3.8 - 1.2) * 2.5 + 1.2 * 3.2)
+  expect(metrics(p).quantities.get('cedar')).toBeCloseTo(5.8 * 3.8 - 1.2)
+  expect(sheetsFor(p, 0, 0, () => 0).some((s) => s.kind === 'Ceiling plan')).toBe(true)
+  expect(() => decode({ ...p, levels: [{ ...l, height: 2.5 }] })).toThrow(/Lower the ceiling/)
+})

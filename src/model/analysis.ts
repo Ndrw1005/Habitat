@@ -1,3 +1,4 @@
+import { ceiling } from './ceilings'
 import { volumeOf } from './envelope'
 import { stairLayout } from './stairs'
 import { boundary } from './site'
@@ -59,6 +60,8 @@ export function metrics(p: Project) {
       net += room.area
       volume += volumeOf(p, l, room)
       count(room.mat, room.area)
+      const panel = ceiling(p, l, room)
+      if (panel) count(panel.mat, panel.area)
     }
     for (const w of walls(l)) {
       const a = length(w) * wallHeight(l, w)

@@ -1,3 +1,5 @@
+import { ceiling } from '../model/ceilings'
+import { path } from './Drawing'
 import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/documentation'
 import { lerp, rot } from '../model/geometry'
 import { walls, type P } from '../model/schema'
@@ -24,6 +26,7 @@ const types = [
   'Section',
   'Schedule',
   'Axonometric',
+  'Ceiling plan',
 ] as const
 type Kind = (typeof types)[number]
 const ink = '#272c29',
@@ -63,7 +66,7 @@ function Frame({
 }) {
   const source = p.levels[i],
     l =
-      kind === 'Floor plan'
+      kind === 'Floor plan' || kind === 'Ceiling plan'
         ? {
             ...source,
             entities: source.entities.filter(
@@ -156,6 +159,43 @@ function Frame({
               })}
             <path d={`M${b.x - 0.8} 0h${b.w + 1.6}`} stroke={ink} strokeWidth={1.5 / scale} />
           </g>
+        ) : kind === 'Ceiling plan' ? (
+          <>
+            {interior(l).map((r, j) => {
+              const c = ceiling(p, l, r)
+              return (
+                <g key={j}>
+                  {c?.panels.map((poly, k) => (
+                    <path
+                      key={k}
+                      d={path(poly)}
+                      fillRule="evenodd"
+                      fill={p.materials[c.mat].color}
+                      stroke={mute}
+                      strokeWidth={0.02}
+                    />
+                  ))}
+                  <g
+                    transform={`translate(${r.p})`}
+                    fill={ink}
+                    textAnchor="middle"
+                    fontSize={14 / scale}
+                    stroke="#fff"
+                    strokeWidth={3 / scale}
+                    paintOrder="stroke"
+                  >
+                    <text y={-8 / scale}>{r.name}</text>
+                    <text y={11 / scale}>
+                      {c
+                        ? fmt(c.height, p.units) + ' · ' + p.materials[c.mat].name
+                        : 'No suspended lining'}
+                    </text>
+                  </g>
+                </g>
+              )
+            })}
+            <Drawing p={p} l={l} labels={false} hidden={['Rooms', 'Objects', 'Notes', 'Roofs']} />
+          </>
         ) : (
           <Drawing
             p={p}
@@ -236,7 +276,7 @@ function table(p: Project, group: string) {
       ['Finish', 'Scope', 'Area'],
       ...[...metrics(p).quantities].map(([key, v]) => [
         p.materials[key].name,
-        'Walls and room floors',
+        'Walls, floors and ceilings',
         fmt(v, u, 2),
       ]),
     ]

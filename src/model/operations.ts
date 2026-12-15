@@ -1,3 +1,4 @@
+import { maxCeilingHeight } from './ceilings'
 import { validateLinks } from './links'
 import { boundary } from './site'
 import {
@@ -65,6 +66,12 @@ export function validate(p: Project) {
         const o = e.skylight
         if (Math.abs(o.x) + o.w / 2 > e.w / 2 - 0.1 || Math.abs(o.y) + o.d / 2 > e.d / 2 - 0.1)
           throw Error('Keep the skylight at least 10 cm inside the roof footprint.')
+      }
+    for (const e of l.entities)
+      if (e.type === 'room' && e.ceiling) {
+        if (!Object.hasOwn(p.materials, e.ceiling.mat)) throw Error('Missing ceiling finish.')
+        if (e.ceiling.height > maxCeilingHeight(p, p.levels.indexOf(l)) + eps)
+          throw Error('Lower the ceiling in ' + e.name + ' to leave 4 cm below the level or slab above.')
       }
     for (const w of walls(l)) if (length(w) < 0.05) throw Error('Walls must be at least 5 cm long.')
     for (const o of openings(l)) {

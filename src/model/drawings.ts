@@ -1,3 +1,4 @@
+import { ceiling, lining } from './ceilings'
 import { roofHeight, roofPanels } from './roofs'
 import { worldStairs } from './stairs'
 import { type P, type Project, elevation, walls, openings, wallHeight } from './schema'
@@ -59,6 +60,12 @@ export function projection(p: Project, direction = 0, cut?: number) {
   p.levels.forEach((l, i) => {
     const z = elevation(p, i)
     for (const poly of geometry(l).slab) solid(poly, z - l.slab, l.slab, 'cement')
+    if (cut !== undefined)
+      for (const room of geometry(l).rooms) {
+        const finish = ceiling(p, l, room)
+        if (finish)
+          for (const panel of finish.panels) solid(panel, z + finish.height, lining, finish.mat)
+      }
     for (const w of walls(l)) {
       const mid = lerp(w.a, w.b),
         a = angle(w.a, w.b)

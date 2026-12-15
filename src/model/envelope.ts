@@ -1,3 +1,4 @@
+import { ceiling } from './ceilings'
 import pc, { type MultiPolygon } from 'polygon-clipping'
 import { walls, openings, wallHeight, type Level, type Project, type P } from './schema'
 import {
@@ -33,7 +34,8 @@ function shell(l: Level) {
   return result
 }
 export function volumeOf(p: Project, l: Level, r: Room) {
-  let volume = r.area * l.height
+  const c = ceiling(p, l, r)
+  let volume = r.area * l.height - (c ? c.area * (l.height - c.height) : 0)
   let open: MultiPolygon = [r.poly]
   for (let j = p.levels.indexOf(l) + 1; j < p.levels.length; j++) {
     const next = p.levels[j],

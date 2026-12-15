@@ -1,3 +1,4 @@
+import { ceiling, maxCeilingHeight } from '../model/ceilings'
 import { linkedCut, makeCut } from '../model/links'
 import { Divider } from './Divider'
 import { openingMarks } from '../model/documentation'
@@ -891,7 +892,9 @@ function Properties() {
                   name="Use"
                   value={e.usage}
                   values={['Interior', 'Outside', 'Void']}
-                  onChange={(v) => change('usage', v)}
+                  onChange={(usage) =>
+                    patch({ ...e, usage, ceiling: usage === 'Interior' ? e.ceiling : undefined })
+                  }
                 />
                 {r ? (
                   <>
@@ -902,6 +905,51 @@ function Properties() {
                       <br />
                       Volume {fmt(volumeOf(p, l, r), u, 3)}
                     </p>
+                    {e.usage === 'Interior' && (
+                      <>
+                        <Check
+                          name="Suspended ceiling"
+                          value={!!e.ceiling}
+                          onChange={(v) =>
+                            change(
+                              'ceiling',
+                              v
+                                ? { height: Math.min(2.7, maxCeilingHeight(p, i)), mat: 'lime' }
+                                : undefined,
+                            )
+                          }
+                        />
+                        {e.ceiling && (
+                          <>
+                            <Input
+                              name="Clear height"
+                              value={e.ceiling.height}
+                              unit={u}
+                              onChange={(height) => change('ceiling', { ...e.ceiling, height })}
+                            />
+                            <label className="field">
+                              <span>Ceiling finish</span>
+                              <select
+                                value={e.ceiling.mat}
+                                onChange={(ev) =>
+                                  change('ceiling', { ...e.ceiling, mat: ev.target.value })
+                                }
+                              >
+                                {Object.entries(p.materials).map(([id, m]) => (
+                                  <option key={id} value={id}>
+                                    {m.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <p>
+                              Ceiling area {fmt(ceiling(p, l, r)!.area, u, 2)}. Openings above are left
+                              clear. Hide roofs to see inside.
+                            </p>
+                          </>
+                        )}
+                      </>
+                    )}
                     {e.usage === 'Interior' && (
                       <button className="wide" onClick={() => set({ dialog: 'arrange' })}>
                         <Armchair />
@@ -1285,7 +1333,9 @@ function Analysis() {
             <b>{a(v)}</b>
           </div>
         ))}
-        <p>Room floors and both wall faces less openings. Excludes end caps and reveals.</p>
+        <p>
+          Room floors, ceiling linings and both wall faces less openings. Excludes end caps and reveals.
+        </p>
       </Section>
     </>
   )

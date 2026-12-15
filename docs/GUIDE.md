@@ -29,6 +29,10 @@ Right-click a wall in Select to insert an opening at the pointer or split there.
 
 Use **A** and pick a start, a point on the arc and an end. This creates a chain of editable straight walls. **P** starts a custom polygon. Click its corners and press Enter or return to the first point. Backspace removes the last uncommitted corner. Drag the finished polygon's corner handles. Width, depth, height, elevation, rotation and finish turn a polygon into a plinth, terrace, canopy or building mass.
 
+### Ceilings
+
+Click an interior room and enable Suspended ceiling. Choose the clear height above the floor and a finish. Allow 40 mm below the upper slab or story limit. The ceiling follows the room, with cutouts for skylights on this level and slab openings on the next. Hide roofs to remove the lining in the live model. Check the Ceiling plan sheet for finish and height. A full set includes a ceiling plan for each level with a specified ceiling.
+
 ### Site, roof and furniture
 
 - Select an outlined polygon and convert it to a site boundary. This replaces the plot shape and consumes the polygon. Undo reverses both changes. Adjust the plot dimensions, slope, slope turn and ground material in Inspect. Align individual trees or other items to the grade at their center after adjusting the site.
