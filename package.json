@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
+    "verify": "npm test && npm run build && SERVE_DIST=1 playwright test",
     "format": "prettier --write src tests"
   },
   "dependencies": {

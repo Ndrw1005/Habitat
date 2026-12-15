@@ -1,0 +1,1671 @@
+{
+  "version": 1,
+  "id": "a7bf7a11-2a07-4a70-b6c7-3b13a4e2777e",
+  "name": "Inlet Gallery",
+  "units": "m",
+  "levels": [
+    {
+      "id": "298c64b0-efed-4813-8906-491fae6d10f4",
+      "name": "Ground floor",
+      "height": 5.4,
+      "slab": 0.2,
+      "entities": [
+        {
+          "id": "bf24b465-cbd5-4cc3-9169-284c609602d0",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -5.6,
+            -5
+          ],
+          "b": [
+            8,
+            -5
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "450d80a6-4a66-4d01-9980-ae49cf51b4f6",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            8,
+            -5
+          ],
+          "b": [
+            8,
+            2.6
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "9f5e0f62-3814-4bc9-93ab-22b1fb7dac03",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            8,
+            2.6
+          ],
+          "b": [
+            5.6,
+            5
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "c9580a2a-4dcd-462a-9e5b-21f654aefeef",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            5.6,
+            5
+          ],
+          "b": [
+            -5.6,
+            5
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "d3b9df3d-a374-4fc6-a50f-25e2a81711ff",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -5.6,
+            5
+          ],
+          "b": [
+            -8,
+            2.6
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "91d92bc0-ffee-4e26-8361-a2134b479a8a",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -8,
+            2.6
+          ],
+          "b": [
+            -8,
+            -2.6
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "2a0a1e2c-4bca-457f-af5e-1690948beafc",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -8,
+            -2.6
+          ],
+          "b": [
+            -5.6,
+            -5
+          ],
+          "t": 0.38,
+          "h": 0
+        },
+        {
+          "id": "64fd5e17-0d88-4b60-8c57-7fb72850d23f",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "bf24b465-cbd5-4cc3-9169-284c609602d0",
+          "u": 0.5,
+          "w": 13.08,
+          "h": 1.07,
+          "z": 3.84,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "0c1b0676-91b6-41cb-becc-5a1372122602",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "450d80a6-4a66-4d01-9980-ae49cf51b4f6",
+          "u": 0.5,
+          "w": 7.08,
+          "h": 1.07,
+          "z": 3.84,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "e4155902-306a-4785-b466-54b6ac59b3b3",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "9f5e0f62-3814-4bc9-93ab-22b1fb7dac03",
+          "u": 0.5,
+          "w": 2.8741125496954285,
+          "h": 4.9,
+          "z": 0.1,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "cc4f0088-9692-4880-a8e8-e745a28558a6",
+          "name": "Door",
+          "mat": "coal",
+          "type": "door",
+          "host": "c9580a2a-4dcd-462a-9e5b-21f654aefeef",
+          "u": 0.5,
+          "w": 3,
+          "h": 4.4,
+          "z": 0,
+          "style": "glass",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "137ef5f4-abf7-43ab-a865-555d780ffe3d",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "d3b9df3d-a374-4fc6-a50f-25e2a81711ff",
+          "u": 0.5,
+          "w": 2.8741125496954285,
+          "h": 4.9,
+          "z": 0.1,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "4b56d6ec-5d81-4511-b5b8-8e1273e95c7e",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "91d92bc0-ffee-4e26-8361-a2134b479a8a",
+          "u": 0.5,
+          "w": 4.68,
+          "h": 1.07,
+          "z": 3.84,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "98545c50-13e0-4e64-a072-dfa00e597327",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "2a0a1e2c-4bca-457f-af5e-1690948beafc",
+          "u": 0.5,
+          "w": 2.8741125496954285,
+          "h": 1.07,
+          "z": 3.84,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "942272d2-c62d-44d4-b437-4b0f0100c081",
+          "name": "Folded canopy",
+          "mat": "ash",
+          "p": [
+            0,
+            0
+          ],
+          "r": 0,
+          "w": 16,
+          "d": 10,
+          "h": 0.39,
+          "z": 5.4,
+          "type": "item",
+          "kind": "mass",
+          "count": 1,
+          "light": 0,
+          "outline": [
+            [
+              -0.35,
+              -0.5
+            ],
+            [
+              0.5,
+              -0.5
+            ],
+            [
+              0.5,
+              0.26
+            ],
+            [
+              0.35,
+              0.5
+            ],
+            [
+              -0.35,
+              0.5
+            ],
+            [
+              -0.5,
+              0.26
+            ],
+            [
+              -0.5,
+              -0.26
+            ]
+          ]
+        },
+        {
+          "id": "a10b0ce1-f18b-4991-965a-bc31a71b7f50",
+          "name": "Entrance canopy",
+          "mat": "cement",
+          "p": [
+            0,
+            4.7
+          ],
+          "r": 0,
+          "w": 17.44,
+          "d": 4.199999999999999,
+          "h": 0.32,
+          "z": 4.7,
+          "type": "item",
+          "kind": "mass",
+          "count": 1,
+          "light": 0,
+          "outline": [
+            [
+              -0.5,
+              -0.5000000000000001
+            ],
+            [
+              -0.3211009174311926,
+              0.18095238095238092
+            ],
+            [
+              0.3211009174311926,
+              0.18095238095238092
+            ],
+            [
+              0.5,
+              -0.5000000000000001
+            ],
+            [
+              0.4587155963302752,
+              0.5
+            ],
+            [
+              -0.4587155963302752,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "d2c3c239-9538-4cce-b1b5-21c3d4aaa334",
+          "name": "Plinth",
+          "mat": "lime",
+          "p": [
+            -6.4,
+            -2.05
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 1.2,
+          "h": 0.48,
+          "z": 0,
+          "type": "item",
+          "kind": "block",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "3fdd9ed8-779a-4622-abbf-5f4b54d89a84",
+          "name": "Boulder",
+          "mat": "coal",
+          "p": [
+            -6.4,
+            -2.05
+          ],
+          "r": 0,
+          "w": 0.78,
+          "d": 0.83,
+          "h": 1.8,
+          "z": 0.6699999999999999,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "7c925785-0f9b-4391-982f-fed2fc28fcfc",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            -6.4,
+            -4.43
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 2.72,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 320
+        },
+        {
+          "id": "1a9b5da2-dae4-4258-9b13-f3b7fef1f078",
+          "name": "Plinth",
+          "mat": "lime",
+          "p": [
+            -3.1999999999999993,
+            -2.05
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 1.2,
+          "h": 0.72,
+          "z": 0,
+          "type": "item",
+          "kind": "block",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "363551a6-6ddc-4e07-bc75-44cbc5bb12db",
+          "name": "Boulder",
+          "mat": "bronze",
+          "p": [
+            -3.1999999999999993,
+            -2.05
+          ],
+          "r": 51,
+          "w": 0.78,
+          "d": 0.83,
+          "h": 1.05,
+          "z": 0.9099999999999999,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "92715f2b-5569-4b14-9fc6-25f8d8f81f00",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            -3.1999999999999993,
+            -4.43
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 2.72,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 320
+        },
+        {
+          "id": "c5f1826e-1f12-472a-bde2-b0fa10d5f520",
+          "name": "Plinth",
+          "mat": "lime",
+          "p": [
+            0,
+            -2.05
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 1.2,
+          "h": 0.96,
+          "z": 0,
+          "type": "item",
+          "kind": "block",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "507725db-65fb-4f1d-a952-7a7119cef6f8",
+          "name": "Boulder",
+          "mat": "coal",
+          "p": [
+            0,
+            -2.05
+          ],
+          "r": 102,
+          "w": 0.78,
+          "d": 0.83,
+          "h": 1.8,
+          "z": 1.15,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "862a5e16-4f13-402e-85c1-bc0d7c3155bd",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            0,
+            -4.43
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 2.72,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 320
+        },
+        {
+          "id": "13caadb7-41c2-46d7-888f-3d53e80045dc",
+          "name": "Plinth",
+          "mat": "lime",
+          "p": [
+            3.200000000000001,
+            -2.05
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 1.2,
+          "h": 0.48,
+          "z": 0,
+          "type": "item",
+          "kind": "block",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e6529ca4-f6bc-4636-abe8-57fdc48bf870",
+          "name": "Boulder",
+          "mat": "bronze",
+          "p": [
+            3.200000000000001,
+            -2.05
+          ],
+          "r": 153,
+          "w": 0.78,
+          "d": 0.83,
+          "h": 1.05,
+          "z": 0.6699999999999999,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "8900f892-830c-4331-a2b6-f3f156e4d09e",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            3.200000000000001,
+            -4.43
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 2.72,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 320
+        },
+        {
+          "id": "2f1d3c1c-9602-4edd-af85-9a66a5c0f94a",
+          "name": "Plinth",
+          "mat": "lime",
+          "p": [
+            6.4,
+            -2.05
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 1.2,
+          "h": 0.72,
+          "z": 0,
+          "type": "item",
+          "kind": "block",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "dc990d3a-152c-4a34-8303-8329b2550084",
+          "name": "Boulder",
+          "mat": "coal",
+          "p": [
+            6.4,
+            -2.05
+          ],
+          "r": 204,
+          "w": 0.78,
+          "d": 0.83,
+          "h": 1.8,
+          "z": 0.9099999999999999,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "5472ae9e-cd23-432f-84cd-c96181296744",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            6.4,
+            -4.43
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 2.72,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 320
+        },
+        {
+          "id": "b45dd227-0703-4f98-a1c4-12db27a102b2",
+          "name": "Terrace",
+          "mat": "sand",
+          "p": [
+            0,
+            6.35
+          ],
+          "r": 0,
+          "w": 9.92,
+          "d": 2.7,
+          "h": 0.15,
+          "z": -0.15,
+          "type": "item",
+          "kind": "deck",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "0268d9fe-5e84-4ee9-b303-89ab76af228b",
+          "name": "Paving",
+          "mat": "cement",
+          "p": [
+            0,
+            9.1
+          ],
+          "r": 0,
+          "w": 3.5,
+          "d": 3.74,
+          "h": 0.08,
+          "z": -0.06,
+          "type": "item",
+          "kind": "path",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "53b03b95-a44d-4ac3-8d07-2a2cf5947835",
+          "name": "Bench",
+          "mat": "teak",
+          "p": [
+            -4,
+            2.1
+          ],
+          "r": 0,
+          "w": 2.16,
+          "d": 0.55,
+          "h": 0.44,
+          "z": 0,
+          "type": "item",
+          "kind": "bench",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e69046af-a111-46d6-a2a0-4cf96547caa2",
+          "name": "Pool",
+          "mat": "water",
+          "p": [
+            -6.050000000000001,
+            8.2
+          ],
+          "r": 0,
+          "w": 5.36,
+          "d": 3.3,
+          "h": 0.15,
+          "z": -0.08,
+          "type": "item",
+          "kind": "pool",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "66f2850b-5bd1-4bef-9dfb-427de8bed30a",
+          "name": "Bench",
+          "mat": "teak",
+          "p": [
+            4,
+            2.1
+          ],
+          "r": 0,
+          "w": 2.16,
+          "d": 0.55,
+          "h": 0.44,
+          "z": 0,
+          "type": "item",
+          "kind": "bench",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "265e8ddd-a305-4878-84b1-04573b286867",
+          "name": "Pool",
+          "mat": "water",
+          "p": [
+            6.050000000000001,
+            8.2
+          ],
+          "r": 0,
+          "w": 5.36,
+          "d": 3.3,
+          "h": 0.15,
+          "z": -0.08,
+          "type": "item",
+          "kind": "pool",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f674c85e-ed0f-4e10-9bee-e4c028e1d4ed",
+          "name": "Exhibition hall",
+          "mat": "cement",
+          "type": "room",
+          "p": [
+            0,
+            0
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "21ce43b9-f110-4dda-bc9d-ffb4a6c0c0c1",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            -10.97511740911526,
+            -8.36
+          ],
+          "r": 0,
+          "w": 1.6320000000000001,
+          "d": 1.6320000000000001,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d94aabbb-e34d-4d46-b4c0-d74a6a852209",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -10.97511740911526,
+            -8.36
+          ],
+          "r": 0,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e674ac2c-70cc-4b22-8c12-7975c8ebcddb",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -10.133646424307363,
+            -7.859999999999999
+          ],
+          "r": 0,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d92a5dfd-1394-40d1-ba07-ea7e9bb5c833",
+          "name": "Pine",
+          "mat": "spruce",
+          "p": [
+            -11.741459060466818,
+            -5.06
+          ],
+          "r": 0,
+          "w": 3.0090000000000003,
+          "d": 3.0090000000000003,
+          "h": 5.9,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "ccd1b1c5-88d0-4c69-b12b-f2d8fea6644b",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -10.899988075658921,
+            -5.06
+          ],
+          "r": 47,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d06f8721-42a0-4c11-8abd-3f91b4136769",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -10.832161633641137,
+            -4.56
+          ],
+          "r": 47,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "c02c8ee3-56ee-45f2-919a-df203be3a5ca",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            -12.047434598798139,
+            -1.7599999999999998
+          ],
+          "r": 0,
+          "w": 2.55,
+          "d": 2.55,
+          "h": 5,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "28f20837-563a-4651-b9ef-189ceae6ccd1",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.138137171972458,
+            -1.7599999999999998
+          ],
+          "r": 94,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "5f79efb8-9432-4fef-ba54-89a758da5044",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.906314590738273,
+            -1.2599999999999998
+          ],
+          "r": 94,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "91398a4f-a30b-429b-a8a4-abdc48b6b896",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            -11.354295169855082,
+            1.540000000000001
+          ],
+          "r": 0,
+          "w": 2.091,
+          "d": 2.091,
+          "h": 4.1000000000000005,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "8512ff30-2f39-423c-b3ec-d08e17df0eb1",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.213175161795215,
+            1.540000000000001
+          ],
+          "r": 141,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e77d59fb-26de-4fff-a7d3-50a24b00b98e",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -12.11109766516301,
+            2.040000000000001
+          ],
+          "r": 141,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d1ae0c96-1714-4266-821f-ed8d80f4f7a1",
+          "name": "Pine",
+          "mat": "spruce",
+          "p": [
+            -10.882491516915962,
+            4.84
+          ],
+          "r": 0,
+          "w": 1.6320000000000001,
+          "d": 1.6320000000000001,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b8505675-14e5-4e09-992c-9da84fc5b99f",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.63929401222389,
+            4.84
+          ],
+          "r": 188,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "eb22c0ff-a8e4-4f35-8646-d879f0042448",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.8414157915791,
+            5.34
+          ],
+          "r": 188,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f9bdc789-981d-40c7-9975-bcead45dd2e8",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            -11.462755661370789,
+            8.14
+          ],
+          "r": 0,
+          "w": 3.0090000000000003,
+          "d": 3.0090000000000003,
+          "h": 5.9,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a72bb362-acaf-403f-bee0-52f10f3eaebd",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -12.421679936033927,
+            8.14
+          ],
+          "r": 235,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "9f56274c-3282-4460-893e-e6d333c423f0",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            -11.742171159569715,
+            8.64
+          ],
+          "r": 235,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "c4a6a5fc-82b0-496d-a0dc-a431b1f6efb6",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            11.984882590884737,
+            -8.36
+          ],
+          "r": 0,
+          "w": 1.6320000000000001,
+          "d": 1.6320000000000001,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "bb7a5791-2f57-4954-95f7-050f296a522e",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.984882590884737,
+            -8.36
+          ],
+          "r": 0,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "124862da-5c42-4195-a54f-b417a8998202",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            12.826353575692634,
+            -7.859999999999999
+          ],
+          "r": 0,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f602b5b2-32f8-494f-8bb7-c0cfeb0d38ba",
+          "name": "Pine",
+          "mat": "spruce",
+          "p": [
+            11.862248218677571,
+            -5.06
+          ],
+          "r": 0,
+          "w": 3.0090000000000003,
+          "d": 3.0090000000000003,
+          "h": 5.9,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "2262cb2a-c3e6-4196-bee0-90a8ae4fcc8e",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            12.703719203485468,
+            -5.06
+          ],
+          "r": 47,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "82bfdb18-8182-4543-8c11-bad7eddd5cb1",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            12.771545645503252,
+            -4.56
+          ],
+          "r": 47,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "6bda26eb-a00e-4ea0-b1aa-b28897f2505c",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            11.066567265765526,
+            -1.7599999999999998
+          ],
+          "r": 0,
+          "w": 2.55,
+          "d": 2.55,
+          "h": 5,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "57c914a9-32c0-494a-9711-20060b70d8e4",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.975864692591207,
+            -1.7599999999999998
+          ],
+          "r": 94,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "75cf03d6-a5a5-4b97-8204-e769a2b22018",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.207687273825393,
+            -1.2599999999999998
+          ],
+          "r": 94,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f7cb116e-737c-4224-bc54-5e266a9f1bba",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            10.998841276491108,
+            1.540000000000001
+          ],
+          "r": 0,
+          "w": 2.091,
+          "d": 2.091,
+          "h": 4.1000000000000005,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "fb76684d-4102-472b-9ae5-36d8eeea3365",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.139961284550974,
+            1.540000000000001
+          ],
+          "r": 141,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "070bb39a-dd6a-4fdd-b6ce-2512325fd52b",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            10.24203878118318,
+            2.040000000000001
+          ],
+          "r": 141,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d223efa9-6df7-4698-80ba-fc54adb9c093",
+          "name": "Pine",
+          "mat": "spruce",
+          "p": [
+            11.778319323259943,
+            4.84
+          ],
+          "r": 0,
+          "w": 1.6320000000000001,
+          "d": 1.6320000000000001,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "93acdb74-8180-48b3-bdd3-2136a5c79f02",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.021516827952015,
+            4.84
+          ],
+          "r": 188,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e5a81e7a-baa5-4c3c-880f-d3874707c0a1",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            10.819395048596805,
+            5.34
+          ],
+          "r": 188,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "4f3676f1-2e8b-42aa-b592-b6517c13bb9a",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            12.032529257144095,
+            8.14
+          ],
+          "r": 0,
+          "w": 3.0090000000000003,
+          "d": 3.0090000000000003,
+          "h": 5.9,
+          "z": 0,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b8c51aae-e3b3-4c76-ba5e-2219e579c013",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.073604982480957,
+            8.14
+          ],
+          "r": 235,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.65,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "9e8362ba-f9f5-4cb7-95c6-fcc01b1b5810",
+          "name": "Boulder",
+          "mat": "ash",
+          "p": [
+            11.753113758945169,
+            8.64
+          ],
+          "r": 235,
+          "w": 1.23,
+          "d": 0.91,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "stone",
+          "count": 1,
+          "light": 0
+        }
+      ]
+    }
+  ],
+  "base": 0,
+  "site": {
+    "w": 28,
+    "d": 22,
+    "slope": 0,
+    "north": 0,
+    "latitude": 25,
+    "mat": "gravel"
+  },
+  "sun": {
+    "day": 90,
+    "time": 15,
+    "sky": "Clear",
+    "exposure": 1
+  },
+  "materials": {
+    "lime": {
+      "name": "Lime plaster",
+      "color": "#eeeae0",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "chalk": {
+      "name": "Porcelain",
+      "color": "#faf9f6",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "sand": {
+      "name": "Travertine",
+      "color": "#d4c3aa",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cement": {
+      "name": "Cast concrete",
+      "color": "#b9b7ae",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ash": {
+      "name": "Ash concrete",
+      "color": "#88847f",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "brick": {
+      "name": "Fired brick",
+      "color": "#ab6346",
+      "texture": "brick",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "coal": {
+      "name": "Graphite",
+      "color": "#383a39",
+      "texture": "metal",
+      "rough": 0.48,
+      "metal": 0.33,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "zinc": {
+      "name": "Zinc",
+      "color": "#757876",
+      "texture": "metal",
+      "rough": 0.4,
+      "metal": 0.5,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "oak": {
+      "name": "White oak",
+      "color": "#d0a171",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cedar": {
+      "name": "Red cedar",
+      "color": "#ac6037",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "teak": {
+      "name": "Teak",
+      "color": "#995e35",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "walnut": {
+      "name": "Black walnut",
+      "color": "#66432d",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "birch": {
+      "name": "Birch ply",
+      "color": "#e3c296",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "clay": {
+      "name": "Terracotta",
+      "color": "#b55539",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "slate": {
+      "name": "Basalt",
+      "color": "#48494a",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "tile": {
+      "name": "Limestone tile",
+      "color": "#dfd7c7",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "linen": {
+      "name": "Oat linen",
+      "color": "#dbcfbc",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "olive": {
+      "name": "Olive wool",
+      "color": "#727553",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rust": {
+      "name": "Paprika",
+      "color": "#bb563c",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ink": {
+      "name": "Midnight",
+      "color": "#34424e",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "glass": {
+      "name": "Smoke glass",
+      "color": "#859b99",
+      "texture": "plain",
+      "rough": 0.15,
+      "metal": 0.15,
+      "opacity": 0.39,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "water": {
+      "name": "Water",
+      "color": "#6bacaf",
+      "texture": "water",
+      "rough": 0.22,
+      "metal": 0.1,
+      "opacity": 0.86,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "lawn": {
+      "name": "Meadow",
+      "color": "#99a271",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "gravel": {
+      "name": "Pale gravel",
+      "color": "#d8cfbb",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "leaf": {
+      "name": "Laurel",
+      "color": "#627243",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "spruce": {
+      "name": "Juniper",
+      "color": "#384f39",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "moss": {
+      "name": "Moss",
+      "color": "#899439",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "earth": {
+      "name": "Umber",
+      "color": "#876b50",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "bronze": {
+      "name": "Bronze",
+      "color": "#ba9157",
+      "texture": "metal",
+      "rough": 0.38,
+      "metal": 0.65,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    }
+  },
+  "views": [],
+  "description": "Two folded walls draw visitors into a tall sculpture court. A band of clerestories leaves the lower walls free for exhibitions."
+}

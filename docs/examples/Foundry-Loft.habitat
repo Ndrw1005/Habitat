@@ -1,0 +1,1897 @@
+{
+  "version": 1,
+  "id": "1918d577-74fb-4043-baba-dc4c497f0401",
+  "name": "Foundry Loft",
+  "units": "m",
+  "levels": [
+    {
+      "id": "84c2369b-fe48-4d55-8f17-e6072b8ae777",
+      "name": "Ground floor",
+      "height": 3.2,
+      "slab": 0.2,
+      "entities": [
+        {
+          "id": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            7,
+            -5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "206e0890-1c04-49f8-959b-31586e770a1c",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            7,
+            -5
+          ],
+          "b": [
+            7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            5
+          ],
+          "b": [
+            7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "cce77b3d-b93b-431e-985a-8fd28b789fdf",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            -7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "842ad5c7-97ce-4fc9-a4ac-eda1d3e1ea82",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.08333333333333333,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "fbbec50b-bd91-40d3-8ba5-eb3fee75bc64",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.08333333333333333,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "d75567d5-c316-4a40-9a80-e5897ec2a7a6",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.25,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "ac92a888-6ac0-4b02-8a25-8eb3209f2cda",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.25,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "b19e449a-3626-4632-b5bf-8af79a680baf",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.4166666666666667,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "1cf760bb-4857-487a-b326-99878130813f",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.4166666666666667,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "688867a5-0634-4fcf-b99e-796ad2d7140c",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.5833333333333334,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "677bcbc6-bda3-4dc7-88ed-cdea876599b7",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.5833333333333334,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "9d291a0b-150c-4940-aa62-60452d6dbaf8",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.75,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "cdc21e33-c720-45f2-b244-027d2908d491",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.75,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "ca9c1352-b171-476e-9d6e-f5c207e68d82",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "b761cdb2-5297-4bf6-905a-2e5504558cfd",
+          "u": 0.9166666666666666,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "70d2b1d5-47ca-488c-996a-6dd80cb6ae4b",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "48da5b33-2102-4ec8-a157-755d010fbfd0",
+          "u": 0.9166666666666666,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "59f1dba3-74e8-4e5d-848a-2ae9f9e46b26",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "206e0890-1c04-49f8-959b-31586e770a1c",
+          "u": 0.125,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "7db00c0f-4e2a-4568-80b8-dc6e5c55c1e8",
+          "name": "Door",
+          "mat": "coal",
+          "type": "door",
+          "host": "cce77b3d-b93b-431e-985a-8fd28b789fdf",
+          "u": 0.125,
+          "w": 1.48,
+          "h": 2.24,
+          "z": 0,
+          "style": "double",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "c19addd6-6971-40b4-8d57-981c902bfc2c",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "206e0890-1c04-49f8-959b-31586e770a1c",
+          "u": 0.375,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "08ced4dc-cedf-4b33-91e9-58ad6640334b",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cce77b3d-b93b-431e-985a-8fd28b789fdf",
+          "u": 0.375,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "4478c356-b03c-4cc9-a333-f2955423c711",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "206e0890-1c04-49f8-959b-31586e770a1c",
+          "u": 0.625,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "1861c8e2-0a27-425f-8e20-6b31781cf342",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cce77b3d-b93b-431e-985a-8fd28b789fdf",
+          "u": 0.625,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "80ec584c-b755-44e8-a37b-c917cfa89ef7",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "206e0890-1c04-49f8-959b-31586e770a1c",
+          "u": 0.875,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "263e773c-9891-4ff3-a38f-3ce74b671f63",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cce77b3d-b93b-431e-985a-8fd28b789fdf",
+          "u": 0.875,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "c0f3b2cb-020b-45a6-890a-9dc9a251a29c",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            -4.6,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "4a4730ee-4823-4533-8afa-abb41779dc1a",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            -4.6,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "afd73224-5e61-43dd-add4-771d1aadea46",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            0,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "820804e3-7562-4ce4-afc5-653bb748f362",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            0,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "16d94c10-54d1-4154-8e1f-d85567b18ba3",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            4.6,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "6045fa42-7081-4560-aa46-2e853893b6ef",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            4.6,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "6c70fafa-0fd4-4d63-8798-d054c6281524",
+          "name": "Cabinet",
+          "mat": "oak",
+          "p": [
+            1.5,
+            -4.3
+          ],
+          "r": 0,
+          "w": 3.4,
+          "d": 0.75,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "island",
+          "count": 4,
+          "light": 0
+        },
+        {
+          "id": "3075f5fe-d328-474f-8480-88c5bb38c251",
+          "name": "Cooktop",
+          "mat": "coal",
+          "p": [
+            0.85,
+            -4.3
+          ],
+          "r": 0,
+          "w": 0.72,
+          "d": 0.53,
+          "h": 0.06,
+          "z": 0.91,
+          "type": "item",
+          "kind": "range",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "46043e15-6a70-4933-8fe6-8d1d00ee21d5",
+          "name": "Basin",
+          "mat": "chalk",
+          "p": [
+            2.32,
+            -4.3
+          ],
+          "r": 0,
+          "w": 0.76,
+          "d": 0.57,
+          "h": 0.12,
+          "z": 0.91,
+          "type": "item",
+          "kind": "sink",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b8bbc3fc-0dcc-416f-8861-428ba0c7dfef",
+          "name": "Fridge",
+          "mat": "zinc",
+          "p": [
+            3.72,
+            -4.3
+          ],
+          "r": 0,
+          "w": 0.85,
+          "d": 0.72,
+          "h": 1.94,
+          "z": 0,
+          "type": "item",
+          "kind": "fridge",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "5ba9290e-0220-458e-b441-8134dc04333c",
+          "name": "Cabinet",
+          "mat": "sand",
+          "p": [
+            1.5,
+            -2.5
+          ],
+          "r": 0,
+          "w": 3.2,
+          "d": 0.9,
+          "h": 0.93,
+          "z": 0,
+          "type": "item",
+          "kind": "island",
+          "count": 4,
+          "light": 0
+        },
+        {
+          "id": "d69c8bfe-8802-4a2b-a045-8334a420b536",
+          "name": "Dining table",
+          "mat": "oak",
+          "p": [
+            3.52,
+            1.86
+          ],
+          "r": 0,
+          "w": 2,
+          "d": 0.92,
+          "h": 0.76,
+          "z": 0,
+          "type": "item",
+          "kind": "table",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a1630ca4-5b2f-4e47-8eb5-24ef889fef5f",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2.87,
+            1.09
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e01da7e4-db27-4d5d-b6a7-9749e7403554",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2.87,
+            2.63
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "cf36451b-8ab9-4c1e-8254-4cfd1f58efae",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            3.52,
+            1.09
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b6740fee-1c15-4171-8790-e127bcd11e94",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            3.52,
+            2.63
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "1bcf0012-d02d-4ac1-9c51-40dede936900",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            4.17,
+            1.09
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "45c0ce63-49b1-4205-aaab-674feabf2231",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            4.17,
+            2.63
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "3a8c2fa3-c6a9-4457-aaff-771c0ae879f2",
+          "name": "Rug",
+          "mat": "sand",
+          "p": [
+            -2.6,
+            2.32
+          ],
+          "r": 0,
+          "w": 3.6,
+          "d": 2.6,
+          "h": 0.025,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "07a563fe-0f2f-48d4-acb2-27c74fb09b21",
+          "name": "Sofa",
+          "mat": "linen",
+          "p": [
+            -2.6,
+            1.3299999999999998
+          ],
+          "r": 0,
+          "w": 2.9,
+          "d": 1,
+          "h": 0.78,
+          "z": 0,
+          "type": "item",
+          "kind": "sofa",
+          "count": 3,
+          "light": 0
+        },
+        {
+          "id": "0066c37a-f1f4-4aa3-bdd6-f920eb66e02d",
+          "name": "Dining table",
+          "mat": "teak",
+          "p": [
+            -2.6,
+            2.4699999999999998
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.65,
+          "h": 0.36,
+          "z": 0,
+          "type": "item",
+          "kind": "table",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "2fb41190-c6c9-4a3a-985b-6e2c88e23efe",
+          "name": "Chair",
+          "mat": "olive",
+          "p": [
+            -1.1500000000000001,
+            2.77
+          ],
+          "r": 110,
+          "w": 0.7,
+          "d": 0.68,
+          "h": 0.74,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "0c0c0f46-bd27-4f0b-a8ab-0fd4020ce5f8",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            -4.25,
+            1.5899999999999999
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "f4958ac6-bfbf-408e-a024-c110515adbfa",
+          "name": "Stair",
+          "mat": "walnut",
+          "p": [
+            -6,
+            -1.86
+          ],
+          "r": 0,
+          "w": 1.2,
+          "d": 4.8,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "stair",
+          "count": 18,
+          "light": 0
+        },
+        {
+          "id": "b446054d-394a-46ac-ace4-2750f9f3df5a",
+          "name": "Studio",
+          "mat": "cement",
+          "type": "room",
+          "p": [
+            1,
+            1
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "36a55dab-b530-40e5-894c-b0c654cb60ff",
+          "name": "Shelves",
+          "mat": "walnut",
+          "p": [
+            -2.5,
+            -4.55
+          ],
+          "r": 0,
+          "w": 3,
+          "d": 0.38,
+          "h": 2.1,
+          "z": 0,
+          "type": "item",
+          "kind": "shelf",
+          "count": 5,
+          "light": 0
+        }
+      ]
+    },
+    {
+      "id": "c93ae4cd-f0a5-427d-8b4d-9dbd1f9bd137",
+      "name": "Mezzanine",
+      "height": 3.2,
+      "slab": 0.22,
+      "entities": [
+        {
+          "id": "e9752ab9-0953-416b-8f15-462376faf563",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            7,
+            -5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "91218cd5-1205-46d9-a7e2-86a15012d0f9",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            7,
+            -5
+          ],
+          "b": [
+            7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            5
+          ],
+          "b": [
+            7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "cf7039db-89c0-418f-9bef-f8525fcfd6f2",
+          "name": "Wall",
+          "mat": "brick",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            -7,
+            5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "e27eb4d5-5b35-42ea-aa83-6b6e583e054b",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.08333333333333333,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "4e13eb4b-d4ba-49c4-bd55-7a92c78743b8",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.08333333333333333,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "ae47a466-54f1-4d24-b484-15e06950859a",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.25,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "2928e761-ee34-4c20-8026-8202e3765824",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.25,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "b6f70754-f2cd-4f14-bf48-72487a9db054",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.4166666666666667,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "c8089028-59f7-4270-9d4c-22e993b69ccb",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.4166666666666667,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "de771bfc-eda6-49ca-a696-b36d9acaf32d",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.5833333333333334,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "0aa4d884-3a5f-4f83-a4e0-aff181246e71",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.5833333333333334,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "986507c2-3eac-4ee9-a57e-258bc2d1a06f",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.75,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "fa4cbda3-5b95-45d6-aaac-8591706a731b",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.75,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "07ea89ba-8cb6-4c34-8150-99f9e250b958",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "22952a09-ebd2-4fa3-958e-afe88114315d",
+          "u": 0.9166666666666666,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "b5a60f18-2f68-48b2-a203-ba2943acf05d",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "e9752ab9-0953-416b-8f15-462376faf563",
+          "u": 0.9166666666666666,
+          "w": 1.94,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "578edef3-de55-46a6-a859-ac8dda62a9db",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "91218cd5-1205-46d9-a7e2-86a15012d0f9",
+          "u": 0.125,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "44d03b16-a608-46f3-9321-6d60d15dc298",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cf7039db-89c0-418f-9bef-f8525fcfd6f2",
+          "u": 0.125,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "16227739-d968-4b37-ac32-1e43fda8fde7",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "91218cd5-1205-46d9-a7e2-86a15012d0f9",
+          "u": 0.375,
+          "w": 1.36,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "29eefc89-8c19-4a57-a74d-6d84be2c83e5",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cf7039db-89c0-418f-9bef-f8525fcfd6f2",
+          "u": 0.375,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "6bd5f0c4-45ab-434b-95fa-f0c8c4489ad8",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "91218cd5-1205-46d9-a7e2-86a15012d0f9",
+          "u": 0.625,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "f0b67249-c788-4fe3-ae84-d54da7cc213f",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cf7039db-89c0-418f-9bef-f8525fcfd6f2",
+          "u": 0.625,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "789c5506-2d71-42fc-86b3-a26b50706852",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "91218cd5-1205-46d9-a7e2-86a15012d0f9",
+          "u": 0.875,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "db1252f3-6203-4f07-8a78-27c2a4756b7d",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "cf7039db-89c0-418f-9bef-f8525fcfd6f2",
+          "u": 0.875,
+          "w": 2.1,
+          "h": 2.5,
+          "z": 0.38,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "b2404d74-889b-46b3-8e1c-e2ec9d96853b",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            -4.6,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "bd60e07c-8d6d-4478-b00c-730ea57003ed",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            -4.6,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "fd57e2b1-83d0-4e6f-9bf6-850ee1505b61",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            0,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "8eac5164-c280-4829-aa19-eecd4e956d80",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            0,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e57813d9-4d0c-46af-8fc3-cfffcd00355d",
+          "name": "Column",
+          "mat": "coal",
+          "p": [
+            4.6,
+            -0.4
+          ],
+          "r": 0,
+          "w": 0.22,
+          "d": 0.22,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "7589cf57-89ca-4371-91cb-e5dd2fba505d",
+          "name": "Beam",
+          "mat": "coal",
+          "p": [
+            4.6,
+            0
+          ],
+          "r": 90,
+          "w": 10,
+          "d": 0.21,
+          "h": 0.26,
+          "z": 2.94,
+          "type": "item",
+          "kind": "beam",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b9113b80-5b5f-401d-890d-35eb4a9a5e29",
+          "name": "Slab opening",
+          "mat": "chalk",
+          "p": [
+            0,
+            2.28
+          ],
+          "r": 0,
+          "w": 13.9,
+          "d": 5.35,
+          "h": 0.1,
+          "z": 0,
+          "type": "item",
+          "kind": "void",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b280fb7f-236d-4ed0-8bac-ac8d42129612",
+          "name": "Slab opening",
+          "mat": "chalk",
+          "p": [
+            -6,
+            -2.32
+          ],
+          "r": 0,
+          "w": 1.22,
+          "d": 3.88,
+          "h": 0.1,
+          "z": 0,
+          "type": "item",
+          "kind": "void",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "74ebf9d1-04d6-46bf-a928-71b266ee24dc",
+          "name": "Railing",
+          "mat": "coal",
+          "p": [
+            0.76,
+            -0.52
+          ],
+          "r": 0,
+          "w": 12.28,
+          "d": 0.06,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "rail",
+          "count": 18,
+          "light": 0
+        },
+        {
+          "id": "a23a876c-8ebe-4489-b955-e44aca34a66c",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            2.33333,
+            -5
+          ],
+          "b": [
+            2.33333,
+            -0.4
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "c0680d76-86f6-4d47-baa8-5ccb216d5a04",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "a23a876c-8ebe-4489-b955-e44aca34a66c",
+          "u": 0.78,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "b98677d7-405e-4aad-96c1-f599fca495ba",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            2.33333,
+            -0.4
+          ],
+          "b": [
+            7,
+            -0.4
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "18c75379-2be9-4897-8379-a10be8795f0e",
+          "name": "Bedroom",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            -2,
+            -2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "631bf62c-cb37-4882-ad38-73dd1482593a",
+          "name": "Bath",
+          "mat": "tile",
+          "type": "room",
+          "p": [
+            5,
+            -2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "aa71dfb7-be58-4060-bd6e-4e8709674550",
+          "name": "Rug",
+          "mat": "linen",
+          "p": [
+            -1,
+            -2.95
+          ],
+          "r": 0,
+          "w": 2.8,
+          "d": 2,
+          "h": 0.02,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "963a66ca-a204-4b3c-8abc-d1bbe7b40fbe",
+          "name": "Bed",
+          "mat": "linen",
+          "p": [
+            -1,
+            -3.5
+          ],
+          "r": 0,
+          "w": 1.8,
+          "d": 2.1,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "bed",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "04047ce0-de5e-4e8f-b1aa-a2661a120db8",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            -2.2800000000000002,
+            -4.15
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "1b9b2ec8-e220-40ca-b28c-47627faf01e5",
+          "name": "Desk",
+          "mat": "teak",
+          "p": [
+            -1,
+            -1.6
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.68,
+          "h": 0.75,
+          "z": 0,
+          "type": "item",
+          "kind": "desk",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a229d08d-e58b-460e-b02c-97c2b3357b17",
+          "name": "Toilet",
+          "mat": "chalk",
+          "p": [
+            4.42,
+            -3.7299999999999995
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.69,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "wc",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f4acde57-6b86-4032-88f9-b7ea8a4c7a37",
+          "name": "Basin",
+          "mat": "chalk",
+          "p": [
+            5.55,
+            -3.78
+          ],
+          "r": 0,
+          "w": 0.82,
+          "d": 0.48,
+          "h": 0.84,
+          "z": 0,
+          "type": "item",
+          "kind": "sink",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "ee911c84-c2e2-4eac-9412-a78297eb02a3",
+          "name": "Bathtub",
+          "mat": "chalk",
+          "p": [
+            5.1,
+            -1.8399999999999999
+          ],
+          "r": 0,
+          "w": 1.72,
+          "d": 0.78,
+          "h": 0.62,
+          "z": 0,
+          "type": "item",
+          "kind": "bath",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f656a6f5-5eb8-43b2-8150-4ed8f7088abc",
+          "name": "Roof",
+          "mat": "zinc",
+          "p": [
+            0,
+            0
+          ],
+          "r": 0,
+          "w": 14,
+          "d": 10,
+          "h": 0.2,
+          "z": 0,
+          "type": "roof",
+          "shape": "shed",
+          "pitch": 7,
+          "over": 0.16
+        }
+      ]
+    }
+  ],
+  "base": 0,
+  "site": {
+    "w": 22,
+    "d": 17,
+    "slope": 0,
+    "north": 0,
+    "latitude": 25,
+    "mat": "cement"
+  },
+  "sun": {
+    "day": 90,
+    "time": 15,
+    "sky": "Clear",
+    "exposure": 1
+  },
+  "materials": {
+    "lime": {
+      "name": "Lime plaster",
+      "color": "#eeeae0",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "chalk": {
+      "name": "Porcelain",
+      "color": "#faf9f6",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "sand": {
+      "name": "Travertine",
+      "color": "#d4c3aa",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cement": {
+      "name": "Cast concrete",
+      "color": "#b9b7ae",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ash": {
+      "name": "Ash concrete",
+      "color": "#88847f",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "brick": {
+      "name": "Fired brick",
+      "color": "#ab6346",
+      "texture": "brick",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "coal": {
+      "name": "Graphite",
+      "color": "#383a39",
+      "texture": "metal",
+      "rough": 0.48,
+      "metal": 0.33,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "zinc": {
+      "name": "Zinc",
+      "color": "#757876",
+      "texture": "metal",
+      "rough": 0.4,
+      "metal": 0.5,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "oak": {
+      "name": "White oak",
+      "color": "#d0a171",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cedar": {
+      "name": "Red cedar",
+      "color": "#ac6037",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "teak": {
+      "name": "Teak",
+      "color": "#995e35",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "walnut": {
+      "name": "Black walnut",
+      "color": "#66432d",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "birch": {
+      "name": "Birch ply",
+      "color": "#e3c296",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "clay": {
+      "name": "Terracotta",
+      "color": "#b55539",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "slate": {
+      "name": "Basalt",
+      "color": "#48494a",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "tile": {
+      "name": "Limestone tile",
+      "color": "#dfd7c7",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "linen": {
+      "name": "Oat linen",
+      "color": "#dbcfbc",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "olive": {
+      "name": "Olive wool",
+      "color": "#727553",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rust": {
+      "name": "Paprika",
+      "color": "#bb563c",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ink": {
+      "name": "Midnight",
+      "color": "#34424e",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "glass": {
+      "name": "Smoke glass",
+      "color": "#859b99",
+      "texture": "plain",
+      "rough": 0.15,
+      "metal": 0.15,
+      "opacity": 0.39,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "water": {
+      "name": "Water",
+      "color": "#6bacaf",
+      "texture": "water",
+      "rough": 0.22,
+      "metal": 0.1,
+      "opacity": 0.86,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "lawn": {
+      "name": "Meadow",
+      "color": "#99a271",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "gravel": {
+      "name": "Pale gravel",
+      "color": "#d8cfbb",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "leaf": {
+      "name": "Laurel",
+      "color": "#627243",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "spruce": {
+      "name": "Juniper",
+      "color": "#384f39",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "moss": {
+      "name": "Moss",
+      "color": "#899439",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "earth": {
+      "name": "Umber",
+      "color": "#876b50",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "bronze": {
+      "name": "Bronze",
+      "color": "#ba9157",
+      "texture": "metal",
+      "rough": 0.38,
+      "metal": 0.65,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    }
+  },
+  "views": [],
+  "description": "A masonry shell with a lightweight steel mezzanine. Repeated factory glazing gives the studio a double-height outlook."
+}

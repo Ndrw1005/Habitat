@@ -2,6 +2,12 @@
 
 Habitat is for sketching buildings and comparing early design options. Draw in Plan, orbit or walk in 3D, then prepare a printable drawing in Sheets. The same project drives every view.
 
+## Learn by doing
+
+Open **Guide → Start a guided project** for an eight-step studio exercise. Each new lesson is an independent local file. Draw a garden studio, frame the view, place a desk, add shelter, check the sunlight and compose a portfolio page. The card tracks your actual edits. Collapse its heading to see more of the plan or use × to finish early. The project remains editable.
+
+![The garden studio exercise](gallery/lesson.png)
+
 ## First session
 
 1. Choose **New project**. Keep Empty plot to set the site dimensions, or choose Pavilion or Gallery to generate an editable building with a live preview. Open studio restores your recent local design. On a fresh installation it opens a copy of Courtyard House.
@@ -11,7 +17,7 @@ Habitat is for sketching buildings and comparing early design options. Draw in P
 5. Open Library, pick a chair and click to place it. R rotates before or after placement. Shift keeps placement active. Use Layers for visibility, locking and finding objects behind others. Select multiple items to group, align or distribute them.
 6. Choose Roof and click two opposite corners. Edit pitch, overhang and thickness. Roofs sit at the story height plus the specified offset. They have independent footprints, so move or resize them after changing the footprint below. Select roof outlines or use the Layers list.
 7. Switch to 3D. Drag to orbit, right-drag to pan and scroll to zoom. Select an object, then drag again to translate in the horizontal plane. Move a selected opening along its host the same way. Use the bottom controls to hide roofs or isolate a story. Scene offers section clipping, exploded stories, material, clay and wireframe styles, time of day and saved perspective cameras.
-8. Open Sheets. Pick the level and drawing, adjust the title and use Export sheet SVG or Print / Save PDF. For accurate sheet proportions, use A3 landscape at 100% with browser headers and footers off. Read dimensions and scale bars on the drawing. The fitting scale varies between drawings.
+8. Open Sheets. Pick the level and drawing, adjust the title and use Export sheet SVG or Print / Save PDF. For accurate sheet proportions, use A3 landscape at 100% with browser headers and footers off. Read dimensions and scale bars on the drawing. Full-page drawings show a standard scale chosen to fit the model. Portfolio insets each use a graphic scale.
 
 ## Going further
 
@@ -19,25 +25,55 @@ Habitat is for sketching buildings and comparing early design options. Draw in P
 
 The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.
 
-Drag a selected wall's endpoint handles to stretch connected edges. Drag its body to translate it. Exact endpoint joins and endpoints resting on a moved wall follow. Split at midpoint preserves hosted openings on either side. Merge two adjacent collinear walls to use the first wall's finish and thickness. Select using Shift or drag a marquee on open space.
+Right-click a wall in Select to insert an opening at the pointer or split there. The inspector can give its right face a second finish, looking from A to B. Drag a selected wall's endpoint handles to stretch connected edges. Drag its body to translate it. Exact endpoint joins and endpoints resting on a moved wall follow. Split at midpoint preserves hosted openings on either side. Merge two adjacent collinear walls to use the first wall's finish and thickness. Select using Shift or drag a marquee on open space.
 
 Use **A** and pick a start, a point on the arc and an end. This creates a chain of editable straight walls. **P** starts a custom polygon. Click its corners and press Enter or return to the first point. Backspace removes the last uncommitted corner. Drag the finished polygon's corner handles. Width, depth, height, elevation, rotation and finish turn a polygon into a plinth, terrace, canopy or building mass.
+
+### Site, roof and furniture
+
+- Select an outlined polygon and convert it to a site boundary. This replaces the plot shape and consumes the polygon. Undo reverses both changes. Adjust the plot dimensions, slope, slope turn and ground material in Inspect. Align individual trees or other items to the grade at their center after adjusting the site.
+- Select a roof and enable Skylight. Edit its dimensions and offset in roof coordinates. It must stay 0.10 m inside the roof. The opening can cross the ridge of a pitched roof. Check Roof plan and Section in Sheets.
+- Click an enclosed room and choose **Suggest furniture**. Choose a set and use Next to review alternatives. Only Place furniture modifies the project. The new objects are individually editable. A missing suggestion means no candidate passed the floor test. You can always furnish manually.
+- When a desk, sofa, shelving unit or similar object is near a compatible wall, its back can snap to the wall face. Hold Alt to bypass. Inspect also offers **Align to nearest wall**.
+- Group selected items to move and turn them together. **Repeat objects** previews a grid or circular array. Grid spacing measures center-to-center offsets. A radial pattern uses the original as the first position. Enter the desired radius and starting angle. Each copy remains editable. Check overlaps before accepting.
+
+![Comparing candidate bedroom layouts](gallery/layout.png)
 
 ### Stories and movement
 
 Use the plus beside Levels to add above, duplicate or insert a basement below the lowest story. Story elevations accumulate from the base datum. Changing a lower level height moves upper levels. Trace level below under Layers to align a new story. Duplicating a level includes landscape, roofs and furnishings, so remove anything you do not want repeated.
 
-A stair climbs toward its plan arrow. Set the count, run (depth) and height. Add an upper level, select the stair on the lower level and use **Cut slab above**. A slab opening is independently editable. Use a larger opening for a double-height space. Walk uses WASD, arrow keys to turn and drag to look. Straight stairs have continuous ramp traversal when they meet the next level and have clearance. Doors are open in Walk. Collision covers walls and upper slab openings. Furniture, terrain following and guardrails are not collision obstacles. Escape leaves Walk.
+A stair climbs toward its plan arrow. Set the count, run (depth) and height. Add an upper level, select the stair on the lower level and use **Cut slab above**. A slab opening is independently editable. Use a larger opening for a double-height space. Walk uses WASD, arrow keys to turn and drag to look. Straight stairs use a continuous ramp. L-shaped, U-shaped and spiral stairs follow their generated treads. Align the stair height with the next floor and provide a clear landing. Doors are open in Walk. Collision covers walls and upper slab openings. Furniture, terrain following and guardrails are not collision obstacles. Escape leaves Walk.
 
-### Daylight
+Right-click the plan in Select and choose **Walk from here** to start on that floor. A position marker points in your viewing direction. On a touch device, use the movement pad and swipe to turn. In orbit view, select a window and drag the horizontal arrow along its host or the vertical arrow for sill height. Selected objects have movement arrows where supported.
 
-Set latitude, plot slope and north under Inspect with nothing selected. North is clockwise in the plan. Under Study choose a date from the reference year and apparent solar time. Click the sun path or compare June and December. In 3D select Clear to see calculated shadow direction. Studio uses a fixed light for presentation. Map direct sun on plan overlays hourly floor samples. The endpoints of the color legend are zero and six or more sunlit sample hours. Use these as comparative design cues. See [methods](ARCHITECTURE.md) for assumptions.
+### Clear paths
+
+Open **Study → Circulation**. Set a test width, decide whether to include furnishings, then choose **Test clear paths**. Pick a green starting point A, then a destination B. Rust indicates floor disconnected from A for that width. Pick again to begin another route. Try widening a door, moving a cabinet or switching off furniture. Walk route follows a successful path in first person. Drag or use the movement keys to take control.
+
+The report shows a sampled path distance, its estimated narrowest clear width and the grid interval. The study treats doors as open and excludes vertical circulation. A route can change near the resolution limit. Review dimensions independently.
+
+![A route through a new doorway](gallery/route.png)
+
+### Daylight and envelope
+
+Set latitude, plot slope and north under Inspect with nothing selected. North is clockwise in the plan. Under Study choose a date from the reference year and apparent solar time. Click the sun path or compare June and December. In 3D select Clear to see calculated shadow direction. Studio uses a fixed light for presentation. Map direct sun on plan overlays hourly floor samples. The endpoints of the color legend are zero and six or more sunlit sample hours. The legend reports the percentage of sample points lit at least once and their mean sun hours. **Compare orientations** evaluates eight directions on three dates. Select a row to see coverage. Apply rotates north while preserving the plan. Undo restores the previous north.
+
+The facade study infers external wall spans from room boundaries. Try different wall and glazing U-values and temperature gaps to compare illustrative heat flow. Its exterior ratio includes glazed doors. The separate building-wide windows-to-walls ratio counts all walls and windows. Use these as comparative design cues. See [methods](ARCHITECTURE.md) for assumptions.
 
 ![Sunlight study](gallery/sunlight.png)
 
+### Views and drawing sets
+
+In Scene, turn off Orthographic and save two or more perspectives from different angles. Set a duration and preview the path. Video records the canvas in real time where supported. Keep the tab in the foreground. A 3D image export captures the current scene, including selection coloring. Deselect before exporting a clean image.
+
+Use **Sheets → Portfolio** for a cover with a design statement, an axonometric or saved view, a plan and an elevation. Swap layout reverses its columns. Enable **Full drawing set** and choose the section view and offset. The locator shows the cut in plan. Print / Save PDF includes the cover, a site plan on the selected level, all floor plans, levels with roofs, four elevations, one section and all nonempty schedules. Use A3 landscape, 100% scale and no print headers. Opening marks match the schedule, CSV and DXF for the same revision. Reissue the set if objects are added or deleted. Export sheet SVG always saves only the current page.
+
+![Hillside portfolio](gallery/portfolio.png)
+
 ### Keep work recoverable
 
-Edits save in IndexedDB in this browser, profile and origin. Your local development server and a published website have separate libraries. Private browsing, clearing storage and browser eviction can remove data. Wait for Saved. Export the project to a .habitat file regularly. Use Versions to save a named snapshot or create a copy. Opening a snapshot, imported file or example creates a new project ID. An existing library entry opens for editing in place. A stale tab reports a conflict instead of overwriting a more recent revision. Choose Save as a copy or export your tab's state.
+Edits save in IndexedDB in this browser, profile and origin. Your local development server and a published website have separate libraries. Private browsing, clearing storage and browser eviction can remove data. Wait for Saved. Export the project to a .habitat file regularly. Use Versions to save a named snapshot or create a copy. Opening a snapshot, imported file or example creates a new project ID. An existing library entry opens for editing in place. A stale tab reports a conflict instead of overwriting a more recent revision. Click Save failed to open Versions. Choose Save as a copy or export your tab's state. Automatic recovery holds up to four prior states across three-minute time buckets. Named snapshots stay separate. Search by name in Projects. Archiving a local design is reversible through Archive.
 
 After a successful production visit, the service worker caches the code, fonts, geometry worker and export module. Reopen that same URL while offline. Development mode intentionally has no service worker. Close older tabs to activate a newly cached release.
 
@@ -53,6 +89,10 @@ After a successful production visit, the service worker caches the code, fonts, 
 | CSV | Room and opening schedules and combined floor and wall finish estimates |
 
 Only native Habitat files are editable imports. Print through the browser to produce PDFs. The drawing controls adjust the current presentation. The project description persists, while temporary sheet overrides are session controls.
+
+## Workspace
+
+Drag the inner edge of a desktop side panel to resize. Double-click to reset it. When the divider has keyboard focus, use Left or Right to resize and Home to reset. Panel toggles remain above the viewport. Use the command search to find tools, move with Up and Down, and press Enter to choose. The theme switch is in the footer.
 
 ## Key commands
 

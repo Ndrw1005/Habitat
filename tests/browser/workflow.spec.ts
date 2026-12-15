@@ -329,6 +329,8 @@ test('test a route, insert a partition, and reopen the passage with a door', asy
   await page.keyboard.press('Enter')
   await page.keyboard.press('f')
   const floor = plan.locator('path[data-room]').first()
+  // Wait for fit-to-selection to change the SVG transform before recording pointer targets.
+  await expect.poll(async () => (await floor.boundingBox())?.width ?? 0).toBeGreaterThan(500)
   const b = (await floor.boundingBox())!
   const click = (u: number, v: number) => page.mouse.click(b.x + u * b.width, b.y + v * b.height)
   const route = async () => {
@@ -343,6 +345,7 @@ test('test a route, insert a partition, and reopen the passage with a door', asy
   await page.keyboard.press('w')
   await click(0.5, -0.026)
   await click(0.5, 1.026)
+  await expect(plan.locator('path[data-room]')).toHaveCount(2)
   await page.keyboard.press('Escape')
   await route()
   await expect(page.locator('.routeInfo')).toContainText('No clear connection')

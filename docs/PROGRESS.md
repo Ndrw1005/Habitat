@@ -63,3 +63,7 @@ Circulation estimates floor clearance with a bounded distance field. A flood fil
 ## Guided project and workspace controls
 
 Guide now opens a separate Garden studio lesson with eight steps linked to real editing and study actions. Desktop panels have pointer and keyboard resizing with locally saved widths. The command palette supports arrow navigation and direct study commands. The Chrome lesson test drove a blank project through drafting, furniture, roof, sunlight, 3D and a portfolio sheet, then tested keyboard panel sizing and command search.
+
+## Release candidate verification
+
+The complete production suite now runs from a dependency-free local server mounted at /Habitat/. This avoids a competing Vite preview lock. All 18 Chrome production tests passed, including the offline reload and lazy GLB download. Five workflows passed on each of WebKit and Firefox. The route test now waits for the zoom transform before pointer input, with three consecutive passes after the fix. Checked in six exported native projects, example drawings, seasonal renders, a camera video and the latest evidence. Read VERIFICATION.md and ROADMAP.md for the release state and handoff. Public GitHub creation remains pending.

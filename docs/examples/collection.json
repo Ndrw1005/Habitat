@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Courtyard House",
+    "file": "Courtyard-House.habitat",
+    "levels": 2,
+    "rooms": 6,
+    "objects": 152,
+    "netM2": 205.58,
+    "grossM2": 232.07,
+    "volumeM3": 660.18,
+    "checks": []
+  },
+  {
+    "name": "Pine Cabin",
+    "file": "Pine-Cabin.habitat",
+    "levels": 1,
+    "rooms": 3,
+    "objects": 53,
+    "netM2": 72.94,
+    "grossM2": 83.25,
+    "volumeM3": 233.42,
+    "checks": []
+  },
+  {
+    "name": "Foundry Loft",
+    "file": "Foundry-Loft.habitat",
+    "levels": 2,
+    "rooms": 3,
+    "objects": 96,
+    "netM2": 190.49,
+    "grossM2": 211.58,
+    "volumeM3": 856.15,
+    "checks": []
+  },
+  {
+    "name": "Hillside Residence",
+    "file": "Hillside.habitat",
+    "levels": 3,
+    "rooms": 8,
+    "objects": 130,
+    "netM2": 400.44,
+    "grossM2": 442.2,
+    "volumeM3": 1443.52,
+    "checks": []
+  },
+  {
+    "name": "Orchard Pavilion",
+    "file": "Orchard-Pavilion.habitat",
+    "levels": 1,
+    "rooms": 1,
+    "objects": 88,
+    "netM2": 73.08,
+    "grossM2": 80.6,
+    "volumeM3": 244.82,
+    "checks": []
+  },
+  {
+    "name": "Inlet Gallery",
+    "file": "Inlet-Gallery.habitat",
+    "levels": 1,
+    "rooms": 1,
+    "objects": 74,
+    "netM2": 142.41,
+    "grossM2": 160.64,
+    "volumeM3": 769,
+    "checks": []
+  }
+]

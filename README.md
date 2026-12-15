@@ -1,31 +1,73 @@
 # Habitat
 
-A local-first architectural design studio for the browser. Draw a plan, modify the model in 3D, compare sunlight and publish a drawing sheet from one editable project.
+Habitat is a local-first architectural design studio. Draw a building, navigate it in 3D, compare options for light and movement, then issue an A3 drawing set from the same project.
 
-![Courtyard House in the plan editor](docs/gallery/plan.png)
+![Habitat with an editable Courtyard House](docs/gallery/home.png)
 
-## Getting started
+## Start a project
 
-Use Node 22.16 or newer. Run `npm ci` and `npm run dev`. The production build is static and uses relative paths. No account, backend or API key is required.
+Use Node 22.16 or newer. From the repository root, run the following commands.
 
-| Task | Command |
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. **Guide → Start a guided project** teaches the editor through an eight-step garden studio. **Open studio** restores the recent local design or starts from Courtyard House. Use a current desktop browser with WebGL 2 for the full experience. No account, API key or external asset service is needed.
+
+Browser storage is local to a site, port and profile. Export a **.habitat** backup before changing browsers, servers or devices. Never rely on browser storage as your only copy.
+
+## Explore
+
+| Workspace | What to try |
 |---|---|
-| Kernel tests | `npm test` |
-| Type check and bundle | `npm run build` |
-| Browser checks | `npm run e2e` |
-| Serve production build | `npm run preview` |
+| [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
+| [Interiors](docs/gallery/layout.png) | Select a room, preview a furniture arrangement and move, align or repeat its components. |
+| [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
+| [Study](docs/gallery/sunlight.png) | Check net and gross area, compare eight north angles and trace a [clear path](docs/gallery/route.png) between two points. |
+| [Sheets](docs/gallery/portfolio.png) | Compose a portfolio cover and print plans, elevations, a movable section and coordinated schedules. |
 
-The local Playwright suite uses Chrome. CI installs Chromium instead. Use the latest stable desktop browser with WebGL 2 for 3D. Project data lives in IndexedDB on the current origin. Export .habitat files for backups and moves between devices. This is a conceptual design tool, with indicative geometry and daylight studies. Obtain professional review before relying on drawings for construction.
+## Editable examples
 
-## Examples
+Each project opens as a new copy. Choose **Projects → Import .habitat** to open a downloaded file.
 
-The collection includes Courtyard House, Pine Cabin, Foundry Loft and Hillside Residence. Every design opens as an independent project. [Download Hillside](docs/examples/Hillside.habitat) or inspect the [drawing examples](docs/examples).
+| Design | Stories | Interior area | Focus |
+|---|---:|---:|---|
+| [Courtyard House](docs/examples/Courtyard-House.habitat) | 2 | 205.58 m² | Courtyard, screens, terrace and pool |
+| [Pine Cabin](docs/examples/Pine-Cabin.habitat) | 1 | 72.94 m² | Compact living under a pitched roof |
+| [Foundry Loft](docs/examples/Foundry-Loft.habitat) | 2 | 190.49 m² | Tall studio and mezzanine |
+| [Hillside Residence](docs/examples/Hillside.habitat) | 3 | 400.44 m² | Lower ground, double-height living and a bedroom gallery |
+| [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
+| [Inlet Gallery](docs/examples/Inlet-Gallery.habitat) | 1 | 142.41 m² | Gallery proportions and enclosure |
 
-## Documentation
+The last two designs are also adjustable generators under New project. The [collection measurements](docs/examples/collection.json) are calculated from exported models.
+
+![Hillside Residence in June](docs/examples/Hillside-June.png)
+
+Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
+
+## Development and verification
+
+| Command | Result |
+|---|---|
+| `npm test` | Geometry, persistence, physical reference cases and design operations |
+| `npm run build` | Type checking, static assets and versioned offline cache in dist |
+| `npm run preview` | Serve the built application locally |
+| `npm run e2e` | Browser workflows against Vite development mode |
+| `npm run verify` | Unit suite, production build and browser suite mounted at /Habitat/ |
+| `npm run format` | Format src and tests |
+
+Local browser tests use installed Chrome. CI uses Playwright Chromium. Use `npx playwright install chromium` and `CI=1 npm run verify` on systems without Chrome. See the [verification report](docs/VERIFICATION.md) for the other engines and release procedure. The included Pages workflow publishes only dist after successful checks in a repository configured for GitHub Actions Pages.
+
+## Scope and documentation
+
+Habitat is for conceptual design and education. Review drawings, dimensions and calculations independently before using them for real building decisions. The editor does not certify structure, accessibility, egress, daylight or energy compliance.
 
 - [Studio guide and shortcuts](docs/GUIDE.md)
-- [Architecture and calculation methods](docs/ARCHITECTURE.md)
+- [Architecture, calculation assumptions and storage](docs/ARCHITECTURE.md)
+- [Verification and deployment](docs/VERIFICATION.md)
+- [Limitations and prioritized roadmap](docs/ROADMAP.md)
 - [Development ledger](docs/PROGRESS.md)
-- [Third-party notices](public/notices.txt)
+- [Third-party licenses, fonts and assets](public/notices.txt)
 
-Orchard Pavilion and Inlet Gallery demonstrate procedural generation. Choose New project to adjust dimensions and create a fresh variation. The browser tests include challenge files, offline recovery and the site editor. To check production locally, run `npm run preview -- --host 127.0.0.1` and then `HABITAT_URL=http://127.0.0.1:4173/ npx playwright test production`.
+The application source, sample architecture and original artwork have no redistribution license selected. Third-party components retain their own terms.

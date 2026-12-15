@@ -1,0 +1,5 @@
+*.dxf -text -diff
+*.csv -text
+*.pdf binary
+*.webm binary
+*.png binary

@@ -1,0 +1,30 @@
+# Release scope and next work
+
+## Working today
+
+One local project drives measured plans, cut openings, material finishes, 3D scenes, saved views, room schedules, solar and circulation studies and print sheets. The editor also has floor duplication, basement insertion, polygon massing, segmented arcs, terrain, five roof forms with skylights, four stair layouts, furniture proposals, layout arrays, snapshots, camera recordings and an eight-step lesson. The [guide](GUIDE.md) covers operation. The [test report](VERIFICATION.md) records the exercised combinations.
+
+## Highest priority
+
+1. **Public release.** The local checkout has no remote. The user must explicitly approve public source and author history at the proposed GitHub destination before publication can proceed. Keep local work available and avoid modifying other repositories. After authorization, check the Pages job, open the public URL and repeat the saved-project, drawing, import and offline tests against that origin.
+2. **Junctions and constraints.** Wall solids still use box spans and square end caps. Partial overlaps, acute joins and coplanar faces may show seams or duplicate material estimates. Replace the render spans at junctions with constrained boundary faces. Preserve openings, finishes, anchors and adjacent dimensions in an edit corpus covering oblique walls and T-junctions.
+3. **Persistent relationships.** Slab openings, stair placements and roofs are editable independently. Moving a stair does not automatically carry its opening. Room tags use a fixed point. Moving enclosures can orphan a tag. Add optional relationships, visible broken-link diagnostics, automatic recovery previews and migration fixtures before changing the file version.
+4. **Drafting and print accuracy.** Elevations use depth sorting and cut context uses projected faces. Improve hidden-line removal for overlapping volumes and projected site grade. Add collision-aware dimension lanes, stable printed marks across edits, editable detail views and persisted sheet templates. Verify a calibration drawing with a physical print.
+
+## Design and analysis
+
+5. Replace the single slope plane with triangulated survey points, cut and fill, retaining edges and controllable site pads. Extend the roof kernel beyond rectangular local profiles and one rectangular aperture per roof. Add editable arc constraints alongside the existing segmented arcs.
+6. Extend indoor light studies to nearby obstructions, weather inputs and validated reference scenes. Window-center hours, projected exposure and vertical conduction are separate approximations. They cannot establish illuminance, comfort or annual energy demand. Add uncertainty and comparisons against independent simulation cases.
+7. Expand circulation across levels. Include door swing sectors, stair headroom and turning clearances. The current grid tests a single floor and the walkthrough omits collision with furniture, rails and terrain. Any future regulatory profile needs explicit jurisdiction, version and reviewed assumptions.
+8. Refine camera transitions, indirect lighting, shadow stability and physically scaled material output. Keep the current real-time mode available on laptops. The current generated textures, furnishings and vegetation are illustrative. Video depends on the browser recorder and uses a real-time canvas.
+
+## Interoperability and scale
+
+9. Test additional GLB and DXF readers. DXF uses basic ASCII R12 linework. GLB preserves geometry and material approximations. These are export formats. Native .habitat files provide the editable round trip. Explore IFC only after adding stable spatial hierarchies, typed construction layers and repeatable validation with independent readers.
+10. Measure 1,000–5,000-object projects, cap pathological procedural subdivisions, index spatial queries and move more polygon operations off the main thread. Profile repeated scene rebuilds and project switching. The current benchmark covers one small house and one computer.
+11. Extend keyboard-only geometry creation, announced canvas selection, touch-based plan navigation and physical-device coverage. Test high zoom, color vision differences and screen readers. Desktop is the primary target.
+12. Add optional encrypted project portability and inspectable migration history. Shared live editing, account synchronization and cross-device storage are outside this release. Keep the current standalone workflow.
+
+## Handoff
+
+Read [PROGRESS.md](PROGRESS.md) for completed milestones, run `git status` and `git log -5 --oneline`, then run `npm run verify`. Use a separate test profile. Do not clear a designer's browser storage or overwrite saved examples while debugging. Set RECORD=1 only for a deliberate refresh of the reference artifacts.

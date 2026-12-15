@@ -5,7 +5,10 @@ test('production asset cache, cold timing, orbit responsiveness and offline reco
   context,
   browser,
 }) => {
-  test.skip(!process.env.HABITAT_URL, 'Test the static production server only')
+  test.skip(
+    !process.env.HABITAT_URL && process.env.SERVE_DIST !== '1',
+    'Test the static production server only',
+  )
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -86,6 +89,7 @@ test('production asset cache, cold timing, orbit responsiveness and offline reco
   expect((await wait).suggestedFilename()).toMatch(/glb$/)
   const record = {
     browser: browser.version(),
+    pathname: new URL(page.url()).pathname,
     ...result,
     elapsedToPlanMs: plan - time,
     zoom: info,
