@@ -1,10 +1,10 @@
 import { ceiling, lining } from '../model/ceilings'
 import { roofHeight, roofPanels } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
-import { boundary, slopeVector } from '../model/site'
+import { terrain, terrainDepth, gradeDatum, slopeVector } from '../model/site'
 import * as T from 'three'
 import earcut from 'earcut'
-import pc, { type Polygon } from 'polygon-clipping'
+import { type Polygon } from 'polygon-clipping'
 import {
   elevation,
   walls,
@@ -14,7 +14,7 @@ import {
   type Opening,
   type Roof,
 } from '../model/schema'
-import { itemRing, angle, dot, geometry, lerp, rad, wallPieces, union } from '../model/geometry'
+import { itemRing, angle, dot, geometry, lerp, rad, wallPieces } from '../model/geometry'
 import { layer, type State } from '../store'
 import { random, texture } from './materials'
 type V = [number, number, number]
@@ -401,10 +401,8 @@ export function build(p: Project, s: Options) {
     } else if (k !== 'void') part(0, 0, 0.5, 1, 1, 1)
   }
   if (!s.hidden.includes('Site') && !s.isolated) {
-    const slope = slopeVector(p.site),
-      site = [boundary(p.site)]
-    const cuts = union(p.levels.flatMap((l, i) => (elevation(p, i) <= 0.01 ? geometry(l).slab : [])))
-    for (const poly of pc.difference(site, cuts)) slab(poly, -0.055, 0.33, p.site.mat, slope)
+    const slope = slopeVector(p.site)
+    for (const poly of terrain(p)) slab(poly, gradeDatum, terrainDepth, p.site.mat, slope)
   }
   p.levels.forEach((l, i) => {
     if (s.isolated && i !== s.i) return

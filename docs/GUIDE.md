@@ -83,9 +83,19 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 ![Hillside portfolio](gallery/portfolio.png)
 
+**Reading a grade section.** Choose Section, then change View and slide the cut through the plan locator. The olive band shows the modeled ground at this exact cut. Its elevation marks use the project datum and current units. Terrain stops at the excavations for ground and basement slabs. To keep a building legible on large plots, sections show a margin of terrain beyond the building. The site plan shows the entire plot. This is a single slope with a schematic ground thickness. Cut through a room to see inside it. A cut running along a solid wall fills its full profile.
+
+[Open the west section as an SVG](examples/Hillside-section.svg)
+
+![A section through Hillside Residence](gallery/hillside-cut.png)
+
 ### Keep work recoverable
 
 Edits save in IndexedDB in this browser, profile and origin. Your local development server and a published website have separate libraries. Private browsing, clearing storage and browser eviction can remove data. Wait for Saved. Export the project to a .habitat file regularly. Use Versions to save a named snapshot or create a copy. Opening a snapshot, imported file or example creates a new project ID. An existing library entry opens for editing in place. A stale tab reports a conflict instead of overwriting a more recent revision. Click Save failed to open Versions. Choose Save as a copy or export your tab's state. Automatic recovery holds up to four prior states across three-minute time buckets. Named snapshots stay separate. Search by name in Projects. Archiving a local design is reversible through Archive.
+
+### Update an offline copy
+
+Keep the studio open on a working connection until it finishes caching. If the browser permits service workers it can reopen the cached application offline. When **Update Habitat** appears, wait for **Saved** and close other Habitat tabs before choosing the update. Updates reload the page, so finish any active drawing or export first. Reopen the project through **Open studio**. Saving files separately protects them against browser cleanup.
 
 ### Move a library
 

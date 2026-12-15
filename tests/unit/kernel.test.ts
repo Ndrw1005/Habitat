@@ -104,7 +104,7 @@ for (const create of samples)
   })
 import { arcPoints, dist, footprint } from '../../src/model/geometry'
 import { outlineProperties } from '../../src/model/operations'
-import { projection, slices } from '../../src/model/drawings'
+import { groundSection, projection, slices } from '../../src/model/drawings'
 test('arc wall interpolates a semicircle in either direction', () => {
   for (const side of [-1, 1]) {
     const pts = arcPoints([-3, 0], [0, side * 3], [3, 0])
@@ -238,7 +238,11 @@ test('non-rectangular plot sets coverage and supports rotated contours', () => {
   expect(boundary(p.site)).toHaveLength(3)
   const lines = contours(p.site)
   expect(lines.length).toBeGreaterThan(2)
-  for (const line of lines) expect(line.a[0]).toBeCloseTo(line.b[0])
+  for (const line of lines) {
+    expect(line.a[0]).toBeCloseTo(line.b[0])
+    expect(gradeAt(p.site, line.a)).toBeCloseTo(line.z)
+    expect(gradeAt(p.site, line.b)).toBeCloseTo(line.z)
+  }
 })
 import { archive } from '../../src/io/storage'
 test('recovery checkpoint survives archive and stale writes cannot restore the project', async () => {
@@ -504,4 +508,48 @@ test('guided routes keep their distance at low frame rates while manual steps st
   expect(duration(10, 400)).toBeCloseTo(duration(240, 1000 / 60))
   expect(walkSeconds(400, false)).toBeCloseTo(0.06)
   expect(walkSeconds(-10, true)).toBe(0)
+})
+test('ground sections share the 3D excavation, rotation and elevation datum', () => {
+  const { p } = fixture()
+  p.site.w = 20
+  p.site.d = 14
+  p.site.slope = 30
+  const front = groundSection(p, 0, 1)
+  expect(front).toHaveLength(2)
+  expect(front[0].a[0]).toBeCloseTo(-10)
+  expect(front[0].b[0]).toBeCloseTo(-3.1)
+  expect(front[1].a[0]).toBeCloseTo(3.1)
+  expect(front[1].b[1]).toBeCloseTo(-gradeAt(p.site, [10, 1]))
+  const side = groundSection(p, 1, 0, [-5, 5])
+  expect(side).toHaveLength(2)
+  expect(side[0].b[0]).toBeCloseTo(-2.1)
+  expect(side[1].b[1]).toBeCloseTo(-gradeAt(p.site, [0, 5]))
+  expect(side[0].a[1]).toBeGreaterThan(side[1].b[1])
+  expect(groundSection(p, 1, 15)).toEqual([])
+  p.base = 3.2
+  expect(groundSection(p, 0, 1)).toHaveLength(1)
+})
+test('concave ground sections preserve separate islands and reversed cuts', () => {
+  const p = blank()
+  p.site.w = 12
+  p.site.d = 10
+  p.site.slope = -12
+  p.site.boundary = [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, 0.5],
+    [0.25, 0.5],
+    [0.25, 0],
+    [-0.25, 0],
+    [-0.25, 0.5],
+    [-0.5, 0.5],
+  ]
+  const a = groundSection(p, 0, 1),
+    b = groundSection(p, 2, -1)
+  expect(a.map(({ a, b }) => [a[0], b[0]])).toEqual([
+    [-6, -3],
+    [3, 6],
+  ])
+  expect(b).toHaveLength(2)
+  expect(a[0].a[1]).toBeCloseTo(b[1].b[1])
 })

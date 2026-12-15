@@ -1,5 +1,6 @@
-import type { Project, P } from './schema'
-import { rad, rot, box, bounds, dot } from './geometry'
+import pc from 'polygon-clipping'
+import { elevation, type Project, type P } from './schema'
+import { rad, rot, box, bounds, dot, geometry, union } from './geometry'
 type Site = Project['site']
 export function boundary(site: Site) {
   const [x, y] = site.center ?? [0, 0]
@@ -10,8 +11,15 @@ export function boundary(site: Site) {
 export function slopeVector(site: Site) {
   return rot([0, Math.tan(site.slope * rad)], (site.aspect || 0) * rad)
 }
+export const terrainDepth = 0.33
+export const gradeDatum = -0.055
+// A shared excavation mask keeps ground out of basement and ground-floor slabs.
+export function terrain(p: Project) {
+  const cuts = union(p.levels.flatMap((l, i) => (elevation(p, i) <= 0.01 ? geometry(l).slab : [])))
+  return pc.difference([boundary(p.site)], cuts)
+}
 export function gradeAt(site: Site, pt: P) {
-  return dot(pt, slopeVector(site)) - 0.055
+  return dot(pt, slopeVector(site)) + gradeDatum
 }
 export function contours(site: Site) {
   const angle = (site.aspect || 0) * rad
@@ -22,7 +30,8 @@ export function contours(site: Site) {
   if (!k) return lines
   const step = Math.max(0.5, Math.ceil(Math.abs(b.d * k) / 24))
   const inc = step / Math.abs(k)
-  for (let y = Math.ceil(b.y / inc) * inc; y < b.y + b.d; y += inc) {
+  const offset = -gradeDatum / k
+  for (let y = Math.ceil((b.y - offset) / inc) * inc + offset; y < b.y + b.d; y += inc) {
     const hits: number[] = []
     for (let j = 0; j < ring.length; j++) {
       const p = ring[j],
@@ -32,7 +41,11 @@ export function contours(site: Site) {
     hits.sort((a, b) => a - b)
     for (let j = 0; j < hits.length - 1; j += 2)
       if (hits[j + 1] - hits[j] > 0.01)
-        lines.push({ a: rot([hits[j], y], angle), b: rot([hits[j + 1], y], angle), z: y * k })
+        lines.push({
+          a: rot([hits[j], y], angle),
+          b: rot([hits[j + 1], y], angle),
+          z: Math.round((y * k + gradeDatum) / step) * step,
+        })
   }
   return lines
 }

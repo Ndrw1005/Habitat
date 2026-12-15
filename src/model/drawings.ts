@@ -1,3 +1,4 @@
+import { terrain, gradeAt, terrainDepth } from './site'
 import { ceiling, lining } from './ceilings'
 import { roofHeight, roofPanels } from './roofs'
 import { worldStairs } from './stairs'
@@ -18,6 +19,24 @@ export function slices(poly: P[][], y: number) {
   for (let i = 0; i < hits.length - 1; i += 2)
     if (hits[i + 1] - hits[i] > 0.00001) pairs.push([hits[i], hits[i + 1]])
   return pairs
+}
+// Section coordinates use horizontal drawing position and negative world height.
+export function groundSection(p: Project, direction: number, cut: number, window?: P) {
+  const angle = (direction * Math.PI) / 2
+  const point = (u: number): P => [u, -gradeAt(p.site, rot([u, cut], angle))]
+  const runs: { a: P; b: P; band: P[] }[] = []
+  for (const region of terrain(p)) {
+    const rings = region.map((r) => r.map((v) => rot(v, -angle)))
+    for (const [left, right] of slices(rings, cut)) {
+      const x = Math.max(window?.[0] ?? -Infinity, left)
+      const y = Math.min(window?.[1] ?? Infinity, right)
+      if (y - x < 1e-5) continue
+      const a = point(x),
+        b = point(y)
+      runs.push({ a, b, band: [a, b, [y, b[1] + terrainDepth], [x, a[1] + terrainDepth]] })
+    }
+  }
+  return runs.sort((r, s) => r.a[0] - s.a[0])
 }
 export function projection(p: Project, direction = 0, cut?: number) {
   const result: Face[] = []

@@ -10,7 +10,7 @@ import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucid
 import { commit, useStore, level, notify } from '../store'
 import { Drawing, pointstr, Dim } from './Drawing'
 import { bounds, footprint } from '../model/geometry'
-import { directions, projection } from '../model/drawings'
+import { directions, projection, groundSection } from '../model/drawings'
 import { metrics, interior } from '../model/analysis'
 import { type Project, fmt, elevation, openings } from '../model/schema'
 import { download } from '../io/download'
@@ -85,7 +85,18 @@ function Frame({
     : site
       ? [...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))]
       : l.entities.flatMap((e) => footprint(e, l))
-  const b = bounds(pts),
+  const model = bounds(pts)
+  const margin = Math.max(3, model.w * 0.18)
+  const ground =
+    kind === 'Section'
+      ? groundSection(
+          p,
+          direction,
+          cut,
+          pts.length ? [model.x - margin, model.x + model.w + margin] : undefined,
+        )
+      : []
+  const b = ground.length ? bounds([...pts, ...ground.flatMap((g) => g.band)]) : model,
     pad = vertical ? (annotated ? 3.5 : 1.2) : 1.95,
     fit = Math.min(w / (b.w + pad * 2), h / (b.d + pad * 2)),
     { scale, ratio } = w > 800 ? sheetScale(fit) : { scale: fit, ratio: 0 }
@@ -157,7 +168,37 @@ function Frame({
                   </g>
                 )
               })}
-            <path d={`M${b.x - 0.8} 0h${b.w + 1.6}`} stroke={ink} strokeWidth={1.5 / scale} />
+            {ground.map(({ a, b, band }, idx) => {
+              const right = idx === ground.length - 1 && idx > 0
+              const [x, y] = right ? b : a
+              const mark = annotated && (idx === 0 || right) && (b[0] - a[0]) * scale > 48
+              return (
+                <g key={idx} data-grade="section">
+                  <polygon points={pointstr(band)} fill="#c3c4af" />
+                  <polyline
+                    points={pointstr([a, b])}
+                    fill="none"
+                    stroke="#46503e"
+                    strokeWidth={1.8 / scale}
+                  />
+                  {mark && (
+                    <>
+                      <circle cx={x} cy={y} r={2.5 / scale} fill="#46503e" />
+                      <path d={`M${x} ${y}v${13 / scale}`} stroke="#63705b" strokeWidth={1 / scale} />
+                      <text
+                        x={x}
+                        y={y + 26 / scale}
+                        textAnchor={right ? 'end' : 'start'}
+                        fontSize={11 / scale}
+                        fill="#48533f"
+                      >
+                        {(-y > 0 ? '+' : '') + fmt(-y, p.units)}
+                      </text>
+                    </>
+                  )}
+                </g>
+              )
+            })}
           </g>
         ) : kind === 'Ceiling plan' ? (
           <>

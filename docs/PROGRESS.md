@@ -97,3 +97,7 @@ Added Projects → Transfer library to move selected projects between local, hos
 The first Actions run passed 21 of 22 Chromium scenarios. The remaining route test caught guided movement capped at 60 ms per frame, causing slow software renderers to lag behind real time. Guided playback now samples the path by elapsed visible time, separately from the bounded manual collision step. Added a regression exercise at 2.5 and 60 frames per second. The local kernel suite passes all 43 tests.
 
 Built pages include the source revision when supplied by Actions. The workflow checks the revision returned by the public URL after deployment. Offline installation checks the digest of every asset before replacing a working build. A waiting release offers an explicit update and retains the current session when there are unsaved changes or another Habitat tab is open.
+
+## Ground sections and offline upgrades
+
+Shared the terrain subtraction between WebGL and section drawings. Sections now show the slope, excavation gaps, ground thickness and outer elevation marks. Contour positions now include the same 55 mm datum adjustment. All 45 kernel tests and strict TypeScript passed. Chrome switched direction, moved the hillside section plane and exported the illustrated SVG. A second production test served an incomplete build between two coherent releases, reopened offline, blocked an update with a second tab open and retained the design after the upgrade.
