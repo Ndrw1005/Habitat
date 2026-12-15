@@ -1770,3 +1770,84 @@ dialog h4 {
     grid-template-columns: 1fr;
   }
 }
+.divider {
+  display: none;
+}
+@media (min-width: 1100px) {
+  aside.left,
+  aside.right {
+    width: min(var(--panel), 28vw);
+    position: relative;
+  }
+  .divider {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    z-index: 5;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .left .divider {
+    right: -4px;
+  }
+  .right .divider {
+    left: -4px;
+  }
+  .divider:hover,
+  .divider:focus-visible {
+    background: var(--acc);
+    opacity: 0.45;
+  }
+}
+.lesson {
+  position: absolute;
+  top: 61px;
+  right: 15px;
+  z-index: 4;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 12px 10px;
+  width: 285px;
+  max-width: 92%;
+}
+.lesson .row {
+  justify-content: space-between;
+}
+.lesson p {
+  line-height: 1.5;
+  margin: 4px 3px 9px;
+  font-size: 12px;
+}
+.lesson button {
+  padding: 5px 3px;
+}
+.lesson small,
+.lessonAction {
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lessonTitle strong {
+  font-weight: 600;
+}
+.lesson svg {
+  width: 14px;
+}
+@media (max-width: 720px) {
+  .lesson {
+    width: 92%;
+    right: 4%;
+    max-height: 143px;
+    overflow: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

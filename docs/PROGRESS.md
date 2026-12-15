@@ -59,3 +59,7 @@ Replaced floor-only wall ray checks with a worker projecting three-dimensional o
 ## Clearance and route playback
 
 Circulation estimates floor clearance with a bounded distance field. A flood fill maps connected space and a sample route across open doorways. Walk route plays the path in 3D with a live location marker, and a touch movement pad complements keyboard and drag. Start a free walk by right-clicking in the plan. Chrome exercised a clear route, a partition that blocked it, insertion of a door and playback through the restored opening. All 39 kernel cases passed.
+
+## Guided project and workspace controls
+
+Guide now opens a separate Garden studio lesson with eight steps linked to real editing and study actions. Desktop panels have pointer and keyboard resizing with locally saved widths. The command palette supports arrow navigation and direct study commands. The Chrome lesson test drove a blank project through drafting, furniture, roof, sunlight, 3D and a portfolio sheet, then tested keyboard panel sizing and command search.

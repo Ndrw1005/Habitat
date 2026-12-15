@@ -1,3 +1,4 @@
+import { Divider } from './Divider'
 import { openingMarks } from '../model/documentation'
 import { dock, dockable } from '../model/layout'
 import { volumeOf, conduction, envelope } from '../model/envelope'
@@ -134,7 +135,7 @@ export function Section({
   return (
     <section>
       <div className="sectionTitle">
-        <button onClick={() => toggle(!hide)}>
+        <button aria-expanded={!hide} onClick={() => toggle(!hide)}>
           <ChevronDown className={hide ? 'fold' : ''} />
           {name}
         </button>
@@ -387,6 +388,7 @@ export function Left() {
   const { left, tool } = useStore()
   return (
     <aside className="left">
+      <Divider side="left" />
       <div className="tabs">
         {(
           [
@@ -1349,6 +1351,7 @@ export function Right() {
   const { right } = useStore()
   return (
     <aside className="right">
+      <Divider side="right" />
       <div className="tabs">
         {(
           [
@@ -1359,6 +1362,7 @@ export function Right() {
         ).map(([id, label, Icon]) => (
           <button
             key={id}
+            aria-pressed={right === id}
             className={right === id ? 'on' : ''}
             onClick={() => set({ right: id, ...(id === 'view' ? { mode: '3D', tool: 'select' } : {}) })}
           >

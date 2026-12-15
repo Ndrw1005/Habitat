@@ -702,7 +702,7 @@ export function Plan() {
           </button>
         </div>
       )}
-      {l.entities.length === 0 && tool === 'select' && (
+      {!s.guided && l.entities.length === 0 && tool === 'select' && (
         <div className="starter">
           <strong>Sketch the first room</strong>
           <p>Choose two opposite corners, or click once and enter width,depth.</p>

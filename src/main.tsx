@@ -1,3 +1,4 @@
+import { Lesson } from './ui/Lesson'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useMemo } from 'react'
 import {
@@ -72,6 +73,7 @@ async function openStudio() {
 function Home() {
   const [idx, change] = useState(0),
     p = useMemo(() => samples[idx](), [idx])
+  const collection = useMemo(() => samples.map((make) => make()), [])
   const next = (n: number) => change((idx + n + samples.length) % samples.length)
   return (
     <main className="landing">
@@ -144,13 +146,13 @@ function Home() {
           {samples.map((make, j) => (
             <button key={j} onClick={() => start(make())}>
               <div>
-                <ProjectPreview p={make()} />
+                <ProjectPreview p={collection[j]} />
               </div>
               <strong>
                 {titles[j]}
                 <ArrowUpRight />
               </strong>
-              <span>{make().description}</span>
+              <span>{collection[j].description}</span>
             </button>
           ))}
         </div>
@@ -267,6 +269,7 @@ function Studio() {
               </button>
             </div>
           ) : null}
+          {s.guided && mode !== 'Sheets' && <Lesson />}
           {mode === 'Plan' ? <Plan /> : mode === '3D' ? <Model /> : <Sheets />}
         </div>
         {show && s.showRight && <Right />}

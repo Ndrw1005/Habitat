@@ -59,6 +59,7 @@ export type State = {
   dialog: Dialog
   past: Project[]
   future: Project[]
+  guided: boolean
   home: boolean
   status: string
   toast: string
@@ -102,6 +103,7 @@ export const useStore = create<State>(() => ({
   dialog: null,
   past: [],
   future: [],
+  guided: false,
   home: true,
   status: 'Saved',
   toast: '',

@@ -1,3 +1,4 @@
+import { lesson } from './Lesson'
 import { Orientation } from './SunPath'
 import { arrangements, repeatItems, settings, type Setting, type Pattern } from '../model/layout'
 import { geometry } from '../model/geometry'
@@ -718,6 +719,11 @@ function Facade() {
 export function Help() {
   return (
     <div className="guide">
+      <button className="wide primary" onClick={lesson}>
+        Start a guided project
+        <ArrowUpRight />
+      </button>
+      <p>Design a garden studio in eight steps. The lesson opens a separate project.</p>
       <p>Start with a room. Then try a wall through the middle and watch the floor areas change.</p>
       <h4>01 · Draft a plan</h4>
       <p>
@@ -764,7 +770,8 @@ export function Help() {
   )
 }
 function Command() {
-  const [q, filter] = useState('')
+  const [q, filter] = useState(''),
+    [idx, highlight] = useState(0)
   const list: [string, () => unknown][] = [
     ...tools.map(([id, name]) => [name, () => choose(id)] as [string, () => void]),
     ['Projects', () => set({ dialog: 'projects' })],
@@ -775,7 +782,26 @@ function Command() {
     ['Sheets', () => switchMode('Sheets')],
     ['Toggle theme', () => set({ dark: !get().dark })],
     ['Guide', () => set({ dialog: 'help' })],
+    ['Start a guided project', lesson],
+    [
+      'Study building',
+      () => {
+        switchMode('Plan')
+        set({ right: 'analysis', showRight: true })
+      },
+    ],
+    ['Compare orientations', () => set({ dialog: 'orientation' })],
+    [
+      'Test clear paths',
+      () => {
+        switchMode('Plan')
+        set({ tool: 'route', waypoints: [], right: 'analysis', showRight: true, exposureMap: false })
+      },
+    ],
   ]
+  useEffect(() => {
+    document.querySelector('dialog.command .listButton.active')?.scrollIntoView({ block: 'nearest' })
+  }, [idx, q])
   const results = list.filter(([name]) => name.toLowerCase().includes(q.toLowerCase()))
   return (
     <>
@@ -784,18 +810,26 @@ function Command() {
         placeholder="Search actions…"
         autoFocus
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && results[0]) {
+          if (results.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault()
+            highlight((idx + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length)
+          }
+          if (e.key === 'Enter' && results[idx]) {
             close()
-            results[0][1]()
+            results[idx][1]()
           }
         }}
         value={q}
-        onChange={(e) => filter(e.target.value)}
+        onChange={(e) => {
+          filter(e.target.value)
+          highlight(0)
+        }}
       />
-      {results.map(([name, fn]) => (
+      {!results.length && <p>No matching action. Search by tool or view name.</p>}
+      {results.map(([name, fn], j) => (
         <button
           key={name}
-          className="listButton"
+          className={j === idx ? 'listButton active' : 'listButton'}
           onClick={() => {
             close()
             fn()
