@@ -101,3 +101,7 @@ Built pages include the source revision when supplied by Actions. The workflow c
 ## Ground sections and offline upgrades
 
 Shared the terrain subtraction between WebGL and section drawings. Sections now show the slope, excavation gaps, ground thickness and outer elevation marks. Contour positions now include the same 55 mm datum adjustment. All 45 kernel tests and strict TypeScript passed. Chrome switched direction, moved the hillside section plane and exported the illustrated SVG. A second production test served an incomplete build between two coherent releases, reopened offline, blocked an update with a second tab open and retained the design after the upgrade.
+
+## Snapshot comparison
+
+Versions can compare the current project to any named snapshot or automatic recovery entry. Shared plan framing and stable level IDs keep comparisons aligned after a basement insertion. Whole-project metric deltas use the current unit system. Chrome tested a wall edit, level switching, opening the earlier design as a new project and reopening the original changed wall at 0.42 m. The fixture lost 1.36 m² of net area while gross area grew by 1.51 m². Strict TypeScript and 46 unit tests passed.

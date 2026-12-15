@@ -1934,3 +1934,105 @@ button.release {
 button.release:hover {
   background: #384a42;
 }
+
+.versionRow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.versionRow .listButton {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.versionRow > button + button {
+  color: var(--deep);
+  font-size: 12px;
+}
+dialog.versions:has(.comparison) {
+  width: min(850px, 95vw);
+}
+.comparison .row {
+  flex-wrap: wrap;
+}
+.compareControls,
+.changes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+.compareControls select {
+  max-width: 60%;
+}
+.compareControls label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.comparePlans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.comparePlans figure {
+  margin: 0;
+}
+.comparePlans figcaption {
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.comparePlans svg,
+.emptyLevel {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(140px, 25vh, 270px);
+  background: #f6f5ef;
+  color: #686864;
+  border-radius: 5px;
+  pointer-events: none;
+  margin-bottom: 6px;
+}
+.comparePlans small,
+.changes span {
+  color: var(--dim);
+  font-size: 11px;
+}
+.comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.comparison :is(th, td) {
+  text-align: right;
+  padding: 7px 5px;
+  border-top: 1px solid var(--line);
+}
+.comparison th {
+  font-weight: 500;
+}
+.comparison th:first-child {
+  text-align: left;
+}
+.comparison thead th {
+  color: var(--dim);
+}
+@media (max-width: 580px) {
+  .comparePlans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison :is(th, td) {
+    font-size: 10px;
+    padding: 7px 2px;
+  }
+}

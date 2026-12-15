@@ -553,3 +553,25 @@ test('concave ground sections preserve separate islands and reversed cuts', () =
   expect(b).toHaveLength(2)
   expect(a[0].a[1]).toBeCloseTo(b[1].b[1])
 })
+import { compareLevels, compareProjects } from '../../src/model/compare'
+test('snapshot comparisons match level IDs after inserting a basement and express deltas in current units', () => {
+  const { p, l } = fixture()
+  const next = newLevel(structuredClone(p), 0, 'below')
+  next.units = 'ft'
+  const level = next.levels[1]
+  walls(level)[0].t = 0.42
+  level.entities.push(makeItem('chair', [0, 0]))
+  const { levels, metricsRows } = compareProjects(p, next)
+  expect(levels[0].left).toBeUndefined()
+  expect(levels[1].left).toBe(l)
+  expect(levels[1].right).toBe(level)
+  expect(levels[1].name).toBe(l.name)
+  const area = metricsRows.find((r) => r.label === 'Net floor')!
+  expect(area.previous).toMatch(/ft²$/)
+  expect(area.delta).toBe('-6.87 ft²')
+  expect(compareLevels(l, level).added).toHaveLength(1)
+  expect(compareLevels(l, level).edited).toHaveLength(1)
+  expect(compareLevels(level, l).removed).toHaveLength(1)
+  expect(compareProjects(next, p).levels[1].right).toBeUndefined()
+  expect(compareLevels(l, decode(p).levels[0]).edited).toHaveLength(0)
+})

@@ -93,6 +93,14 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 Edits save in IndexedDB in this browser, profile and origin. Your local development server and a published website have separate libraries. Private browsing, clearing storage and browser eviction can remove data. Wait for Saved. Export the project to a .habitat file regularly. Use Versions to save a named snapshot or create a copy. Opening a snapshot, imported file or example creates a new project ID. An existing library entry opens for editing in place. A stale tab reports a conflict instead of overwriting a more recent revision. Click Save failed to open Versions. Choose Save as a copy or export your tab's state. Automatic recovery holds up to four prior states across three-minute time buckets. Named snapshots stay separate. Search by name in Projects. Archiving a local design is reversible through Archive.
 
+### Compare a design with a snapshot
+
+Before a major change, open **Versions**, type a name and choose **Save**. After editing, use **Compare** beside that snapshot or an automatic recovery entry. The paired plans share scale and position. Choose a level to see the objects added, edited or removed there. On the snapshot side, highlights include removed objects. On the current side they include additions. Both show directly edited objects. A material definition or story change can affect many objects without changing their own properties.
+
+The table covers the whole project in its current units. Change means current minus snapshot. Choose **Open snapshot as copy** to start an independent branch, or return to Versions to keep working on the current design. Separate copies have separate histories.
+
+![Comparing a thicker basement wall with the saved envelope](gallery/comparison.png)
+
 ### Update an offline copy
 
 Keep the studio open on a working connection until it finishes caching. If the browser permits service workers it can reopen the cached application offline. When **Update Habitat** appears, wait for **Saved** and close other Habitat tabs before choosing the update. Updates reload the page, so finish any active drawing or export first. Reopen the project through **Open studio**. Saving files separately protects them against browser cleanup.

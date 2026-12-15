@@ -18,6 +18,8 @@ The application uses React, TypeScript, Zustand, SVG and Three.js. Vite builds r
 | scene/build.ts, viewport.ts, materials.ts | Mesh generation, instancing, lighting, cameras and pick references |
 | model/drawings.ts, ui/Drawing.tsx, ui/Sheets.tsx | SVG drafting, projection, sections and drawing sheets |
 | store.ts, io/storage.ts | Edit transactions, undo, optimistic storage and snapshots |
+| io/library.ts, ui/Transfer.tsx | Versioned library backups, ownership validation and copy restoration |
+| model/compare.ts, ui/Compare.tsx | Level matching, object comparison and building metric deltas |
 | io/exchange.ts | DXF, CSV and on-demand binary glTF |
 | scripts/offline.mjs | Static asset manifest and scoped cache generated after bundling |
 

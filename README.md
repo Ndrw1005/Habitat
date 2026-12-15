@@ -15,7 +15,7 @@ npm run dev
 
 Open the local address printed by Vite. **Guide → Start a guided project** teaches the editor through an eight-step garden studio. **Open studio** restores the recent local design or starts from Courtyard House. Use a current desktop browser with WebGL 2 for the full experience. No account, API key or external asset service is needed.
 
-Browser storage is local to a site, port and profile. Export a **.habitat** backup before changing browsers, servers or devices. Never rely on browser storage as your only copy.
+Browser storage is local to a site, port and profile. Export **.habitat** for one current design or use **Projects → Transfer library** for a [backup with version history](docs/GUIDE.md#move-a-library). Never rely on browser storage as your only copy.
 
 ## Explore
 

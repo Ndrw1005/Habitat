@@ -1,3 +1,4 @@
+import { Compare } from './Compare'
 import { Transfer } from './Transfer'
 import { Render } from './Render'
 import { Specimen } from './Finish'
@@ -326,7 +327,9 @@ function Versions() {
   const refresh = () => {
     snapshots(p.id).then(load).catch(notify)
   }
+  const [comparison, compare] = useState<Snapshot>()
   useEffect(refresh, [p.id])
+  if (comparison) return <Compare version={comparison} back={() => compare(undefined)} />
   return (
     <>
       <button
@@ -354,16 +357,20 @@ function Versions() {
           <Save /> Save
         </button>
       </div>
-      <p>Open any snapshot as a separate project.</p>
+      <p>Compare a snapshot or open it as a separate project.</p>
       {entries.map((x) => (
-        <button
-          key={x.id}
-          className="listButton"
-          onClick={() => start({ ...x.project, id: uid(), name: x.label })}
-        >
-          {x.label}
-          <small>{new Date(x.modified).toLocaleString()}</small>
-        </button>
+        <div className="versionRow" key={x.id}>
+          <button
+            className="listButton"
+            onClick={() => start({ ...x.project, id: uid(), name: x.label })}
+          >
+            {x.label}
+            <small>{new Date(x.modified).toLocaleString()}</small>
+          </button>
+          <button aria-label={'Compare ' + x.label} onClick={() => compare(x)}>
+            Compare
+          </button>
+        </div>
       ))}
     </>
   )
