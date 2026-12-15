@@ -1,12 +1,12 @@
 # Verification report
 
-Local run on 15 December 2026, macOS on Apple M2 Pro, Node 22.16.0. The release candidate passed the following checks.
+Local run on 16 December 2026, macOS on Apple M2 Pro, Node 22.16.0. The release candidate passed the following checks.
 
 | Check | Result |
 |---|---|
-| Vitest | 39 of 39 cases passed |
+| Vitest | 41 of 41 cases passed |
 | Strict TypeScript and Vite production bundle | Passed |
-| Chrome 159, full production suite | 18 of 18 passed in 50.2 seconds at the /Habitat/ subpath |
+| Chrome 159, full production suite | 22 of 22 passed in approximately one minute at the /Habitat/ subpath |
 | Playwright WebKit | 5 of 5 selected workflows passed with WebGL |
 | Playwright Firefox 162 | 5 of 5 selected workflows passed with WebGL |
 | Khronos GLB validation | 5,980,932 bytes, zero errors and zero warnings. Informational messages include unused texture coordinates. |
@@ -27,7 +27,7 @@ A development run caught an offline cache mismatch caused by Vary headers. The c
 
 ## Performance
 
-The [raw sample](benchmark.json) is a local measurement, with the asset cache initialized during the test. Chrome reported the Apple Metal renderer. From navigation, the first checked WebGL frame including service worker readiness took 322 ms. The test opened Courtyard House in Plan at 412 ms elapsed. It then drove 36 alternating wheel inputs through OrbitControls at 956 × 808, waiting for an animation frame and GL completion per input. This took 604 ms, averaging 16.8 ms per sample. This is one run on a local server. It does not measure a sustained frame rate, first-time public network load, walking, intense edits or large buildings.
+The [raw sample](benchmark.json) is a local measurement, with the asset cache initialized during the test. Chrome reported the Apple Metal renderer. From navigation, the first checked WebGL frame including service worker readiness took 344 ms. The test opened Courtyard House in Plan at 437 ms elapsed. It then drove 36 alternating wheel inputs through OrbitControls at 956 × 808, waiting for an animation frame and GL completion per input. This took 604 ms, averaging 16.8 ms per sample. This is one run on a local server. It does not measure a sustained frame rate, first-time public network load, walking, intense edits or large buildings.
 
 ## Reproduce
 
@@ -48,6 +48,4 @@ By default, browser outputs go to test-results. Use `RECORD=1 BENCHMARK=1 npm ru
 
 ## Publication
 
-Local Git history and the [Pages workflow](../.github/workflows/pages.yml) are prepared. Automatic approval review rejected the creation and initial push of a new public repository because making all files and Git author history public at Ndrw1005/Habitat required explicit destination approval. No repository or remote has been created. The local subpath test is the only Pages-style deployment verification to date.
-
-After explicit authorization, verify the account and the proposed repository name again. Create a dedicated public repository only if the name is still available. Set the Pages source to GitHub Actions, push main, inspect the build and deployment job, then visit the published URL in a clean browser profile. Verify asset loading and the end-to-end workflows using HABITAT_URL. Record the working repository and site URLs here only after public verification. Keep personal projects out of source control.
+The [public repository](https://github.com/Ndrw1005/Habitat) is configured for Pages via GitHub Actions. The [workflow](../.github/workflows/pages.yml) builds from main and tests the actual static bundle under /Habitat/ before uploading only dist. Release verification includes a separate check of the live site in a clean browser profile. Personal projects remain in the local browser.

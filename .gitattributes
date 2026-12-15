@@ -1,5 +1,5 @@
 *.dxf -text -diff
-*.csv -text
+*.csv -text whitespace=cr-at-eol
 *.pdf binary
 *.webm binary
 *.png binary

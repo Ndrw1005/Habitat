@@ -1,9 +1,9 @@
 {
   "browser": "159.0.8154.59",
   "pathname": "/Habitat/",
-  "msToFirstWebGL": 322,
+  "msToFirstWebGL": 344,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "elapsedToPlanMs": 412,
+  "elapsedToPlanMs": 437,
   "zoom": {
     "frames": 36,
     "durationMs": 604,

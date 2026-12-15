@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "id": "9b2aabb1-b370-4fdf-a926-64f1df1554fb",
+  "id": "289715d5-73e3-4b6e-b11b-8c88d1c166b6",
   "name": "Orchard Pavilion",
   "units": "m",
   "levels": [
     {
-      "id": "2454f037-b3d2-482b-a913-7823150da68d",
+      "id": "3a3d9cb5-818a-431b-bfec-a3a59f72d99f",
       "name": "Ground floor",
       "height": 3.35,
       "slab": 0.2,
       "entities": [
         {
-          "id": "6cccedb4-1f02-46be-80f0-ca949888de38",
+          "id": "0c839a7d-80a5-4232-8507-a27d9ce5c0fe",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -27,7 +27,7 @@
           "h": 0
         },
         {
-          "id": "e11dee9b-fe7b-45f0-9e8a-45f1794ed712",
+          "id": "43177b5f-ecf0-4ebc-a123-279dcec44581",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -43,11 +43,11 @@
           "h": 0
         },
         {
-          "id": "e5c21d61-909b-4494-b941-d29a102ccd39",
+          "id": "ccff4347-7c53-44fc-b05a-e02e8dcffdb6",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "6cccedb4-1f02-46be-80f0-ca949888de38",
+          "host": "0c839a7d-80a5-4232-8507-a27d9ce5c0fe",
           "u": 0.5,
           "w": 5.48,
           "h": 2.87,
@@ -58,11 +58,11 @@
           "frame": 0.055
         },
         {
-          "id": "53f77278-77f3-46e8-a662-64f9fee08288",
+          "id": "3a9a4501-971d-42fc-b20d-527f132b2bc1",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "e11dee9b-fe7b-45f0-9e8a-45f1794ed712",
+          "host": "43177b5f-ecf0-4ebc-a123-279dcec44581",
           "u": 0.5,
           "w": 5.48,
           "h": 2.87,
@@ -73,7 +73,7 @@
           "frame": 0.055
         },
         {
-          "id": "bebd08bf-eea2-45c1-9cbf-5bc95b95e731",
+          "id": "d796766b-6a9b-44fc-adcf-855d91291bfc",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -89,11 +89,11 @@
           "h": 0
         },
         {
-          "id": "f6c9dc1b-6c50-487c-a852-778d6085892c",
+          "id": "92ec2d0a-dc0f-4f87-a61c-eb05661d32c0",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "bebd08bf-eea2-45c1-9cbf-5bc95b95e731",
+          "host": "d796766b-6a9b-44fc-adcf-855d91291bfc",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -104,7 +104,7 @@
           "frame": 0.055
         },
         {
-          "id": "d62271fc-718b-4f51-8a5d-092883e29f5c",
+          "id": "2224f203-ced7-49ab-9c9a-34822fcc176c",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -120,11 +120,11 @@
           "h": 0
         },
         {
-          "id": "da9e4921-fb71-4591-a12d-f715b8b6003a",
+          "id": "dc73b7f5-c274-443c-9eab-2c89fe178241",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "d62271fc-718b-4f51-8a5d-092883e29f5c",
+          "host": "2224f203-ced7-49ab-9c9a-34822fcc176c",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -135,7 +135,7 @@
           "frame": 0.055
         },
         {
-          "id": "471b2610-4753-4d33-9d79-3ea5d96dfd2c",
+          "id": "7fa07517-e481-4393-abcd-557a943ae0b2",
           "name": "Fin screen",
           "mat": "cedar",
           "p": [
@@ -153,7 +153,7 @@
           "light": 0
         },
         {
-          "id": "3104af34-dcb4-4f52-be5c-e004fdec5e99",
+          "id": "ed3897e4-f824-49ca-a791-60e75109c69e",
           "name": "Beam",
           "mat": "teak",
           "p": [
@@ -171,7 +171,7 @@
           "light": 0
         },
         {
-          "id": "68e2476f-ce21-4f80-a5f9-262b2f7597a7",
+          "id": "d798c43c-7b48-47c1-8d72-d9f7a485c4e5",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -187,11 +187,11 @@
           "h": 0
         },
         {
-          "id": "8b1118b8-bdf2-40be-83fc-b28873faaf1a",
+          "id": "2b66d3d4-5e49-47ac-8aae-19e0c32da887",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "68e2476f-ce21-4f80-a5f9-262b2f7597a7",
+          "host": "d798c43c-7b48-47c1-8d72-d9f7a485c4e5",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -202,7 +202,7 @@
           "frame": 0.055
         },
         {
-          "id": "2e0187a9-e1e0-442b-aead-fc09a8a9a195",
+          "id": "c30fce2a-bf40-4132-af38-e28dda812e80",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -218,11 +218,11 @@
           "h": 0
         },
         {
-          "id": "f5b43804-d806-4139-ad16-9a3d5934e2d1",
+          "id": "d4242286-2b01-41a4-b0b2-ede94be8827f",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "2e0187a9-e1e0-442b-aead-fc09a8a9a195",
+          "host": "c30fce2a-bf40-4132-af38-e28dda812e80",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -233,7 +233,7 @@
           "frame": 0.055
         },
         {
-          "id": "6c86a4af-b267-4c98-8f2a-4ba24d17c54e",
+          "id": "bb9a3c5b-9395-4c6c-8b06-aa039c8839f9",
           "name": "Beam",
           "mat": "teak",
           "p": [
@@ -251,7 +251,7 @@
           "light": 0
         },
         {
-          "id": "f1e35bfd-0468-47fe-a483-fc0d5ecc1165",
+          "id": "b7b182f5-ae1c-4cd5-a7b8-acbb7b852f38",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -267,11 +267,11 @@
           "h": 0
         },
         {
-          "id": "6a76eb75-ec47-4d89-8392-e2b7d375b210",
+          "id": "8b598acb-e886-426d-9f20-c3771dcd6179",
           "name": "Door",
           "mat": "walnut",
           "type": "door",
-          "host": "f1e35bfd-0468-47fe-a483-fc0d5ecc1165",
+          "host": "b7b182f5-ae1c-4cd5-a7b8-acbb7b852f38",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -282,7 +282,7 @@
           "frame": 0.055
         },
         {
-          "id": "cb7b4ffc-4843-48aa-b4aa-491f78870376",
+          "id": "2b2a2f86-c603-4afd-8492-0117b374762b",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -298,11 +298,11 @@
           "h": 0
         },
         {
-          "id": "11bb3abf-dd81-4b2d-8fd3-349a38695f45",
+          "id": "db6de89b-db72-4522-92c0-4e3835a400b3",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "cb7b4ffc-4843-48aa-b4aa-491f78870376",
+          "host": "2b2a2f86-c603-4afd-8492-0117b374762b",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -313,7 +313,7 @@
           "frame": 0.055
         },
         {
-          "id": "0e528a31-920c-4044-8770-138da8be9fe1",
+          "id": "d48dff82-3c33-4ebb-a0fb-2c45d09c2404",
           "name": "Beam",
           "mat": "teak",
           "p": [
@@ -331,7 +331,7 @@
           "light": 0
         },
         {
-          "id": "ed782db5-db13-4357-bfe1-0c04eb67ae6d",
+          "id": "12280460-f533-41ec-9844-10dbbc75a3f6",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -347,11 +347,11 @@
           "h": 0
         },
         {
-          "id": "f014f5ec-5d54-4162-8343-5f0df0809de8",
+          "id": "571f37a0-a9b7-460e-bd93-12da4e365225",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "ed782db5-db13-4357-bfe1-0c04eb67ae6d",
+          "host": "12280460-f533-41ec-9844-10dbbc75a3f6",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -362,7 +362,7 @@
           "frame": 0.055
         },
         {
-          "id": "355e0f46-52f2-4934-99d5-f4c240d20271",
+          "id": "34cfe315-67ec-4045-be1a-ef2298d16275",
           "name": "Wall",
           "mat": "teak",
           "type": "wall",
@@ -378,11 +378,11 @@
           "h": 0
         },
         {
-          "id": "66df7e3c-3b7f-4788-a89f-d625ac60e26e",
+          "id": "f5053f97-9bc7-4603-86c1-95bd834cb8a1",
           "name": "Window",
           "mat": "walnut",
           "type": "window",
-          "host": "355e0f46-52f2-4934-99d5-f4c240d20271",
+          "host": "34cfe315-67ec-4045-be1a-ef2298d16275",
           "u": 0.5,
           "w": 2.68,
           "h": 2.87,
@@ -393,7 +393,7 @@
           "frame": 0.055
         },
         {
-          "id": "585c3bca-5f3a-4c41-9581-d63f5a7cb5a9",
+          "id": "049fd5a8-8c9e-4da8-80aa-50105d3ad1c9",
           "name": "Fin screen",
           "mat": "cedar",
           "p": [
@@ -411,7 +411,7 @@
           "light": 0
         },
         {
-          "id": "c7499b7a-b535-4902-b0d9-7ebf8d863629",
+          "id": "cf7893d0-35d3-473b-b106-ed8fea306f97",
           "name": "Beam",
           "mat": "teak",
           "p": [
@@ -429,7 +429,7 @@
           "light": 0
         },
         {
-          "id": "584dbcc6-76f6-4bca-9e81-a6bf6bdfd0b7",
+          "id": "8f1259d1-fcab-4f02-afd0-cf387bd7544b",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -447,7 +447,7 @@
           "light": 0
         },
         {
-          "id": "b29ba818-78ed-4163-bff9-dc09fb6242ea",
+          "id": "33f54c00-038d-4f7f-a0c6-9be8ac3fcdbf",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -465,7 +465,7 @@
           "light": 0
         },
         {
-          "id": "9509c0ab-dcbd-4589-96fc-a57fc485e8e0",
+          "id": "212c165b-fd3f-45a8-b1a0-dd257e5cec49",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -483,7 +483,7 @@
           "light": 0
         },
         {
-          "id": "5cb9b98e-2e6a-4ff7-8b1a-3ddf9637a260",
+          "id": "273f749c-1946-48a8-821e-9c32a1405cc2",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -501,7 +501,7 @@
           "light": 0
         },
         {
-          "id": "78b7da3c-7fee-4c11-95b5-dffac25f5bf8",
+          "id": "72bba6fd-5b15-45fa-8373-fee0d650bfe5",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -519,7 +519,7 @@
           "light": 0
         },
         {
-          "id": "ebb1b5b3-32ac-4616-97ed-5f33741c6f66",
+          "id": "87a62b7e-fc29-4bc4-92c0-b7e09ebb92f9",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -537,7 +537,7 @@
           "light": 0
         },
         {
-          "id": "b77fa0ec-cdc4-4d34-8063-4bae32e38bbf",
+          "id": "66f36a3f-f184-4243-b476-adca720b004f",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -555,7 +555,7 @@
           "light": 0
         },
         {
-          "id": "40872028-d999-4bc4-8fc2-0bbd60615b3a",
+          "id": "234658c5-a1f0-4df0-9820-cdd97f36fb31",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -573,7 +573,7 @@
           "light": 0
         },
         {
-          "id": "ff35ea83-f8f2-408f-97b3-01cd869edc7a",
+          "id": "553e2b78-64d7-4e4a-9795-94b70577571b",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -591,7 +591,7 @@
           "light": 0
         },
         {
-          "id": "d1450af4-98a9-4b3a-bda9-016b4568aaf2",
+          "id": "87fc74d0-e0cf-40f3-ae8c-4ffc9eaab3de",
           "name": "Column",
           "mat": "teak",
           "p": [
@@ -609,7 +609,7 @@
           "light": 0
         },
         {
-          "id": "bab5cc98-065a-469a-99b7-14929cd67278",
+          "id": "123c9596-232f-4b9c-997f-d5e852b8d35c",
           "name": "Roof",
           "mat": "coal",
           "p": [
@@ -627,7 +627,7 @@
           "over": 1.4
         },
         {
-          "id": "f2dbe38f-1800-4555-b740-1e1163dcb6ff",
+          "id": "621f6d01-4d29-4f96-a1b9-cf5f58c502f4",
           "name": "Terrace",
           "mat": "oak",
           "p": [
@@ -645,7 +645,7 @@
           "light": 0
         },
         {
-          "id": "1aa9d801-aa8d-40fc-b16c-cea8f6a43cb6",
+          "id": "9d9f477a-47da-4030-b4df-21741d1d0873",
           "name": "Terrace",
           "mat": "oak",
           "p": [
@@ -663,7 +663,7 @@
           "light": 0
         },
         {
-          "id": "d850c9d8-080c-44c6-874d-0e474288ccf7",
+          "id": "51d3c028-d498-4ee2-b315-a9500fee3b4c",
           "name": "Pool",
           "mat": "water",
           "p": [
@@ -681,7 +681,7 @@
           "light": 0
         },
         {
-          "id": "55b672f1-5c71-455f-9fc1-fb95e9737dce",
+          "id": "3e56f7c6-9697-4518-8847-7f931cb6bbb5",
           "name": "Sofa",
           "mat": "linen",
           "p": [
@@ -699,7 +699,7 @@
           "light": 0
         },
         {
-          "id": "9171a50f-1079-479c-a27f-b6a360448dc9",
+          "id": "102188b4-1e7c-4d8e-8fdd-bd7cd4f2487e",
           "name": "Rug",
           "mat": "sand",
           "p": [
@@ -717,7 +717,7 @@
           "light": 0
         },
         {
-          "id": "06582fdd-beb1-4402-8b14-e8f769287e67",
+          "id": "5440f9ba-b603-4521-8ba9-8ad47445a6ca",
           "name": "Dining table",
           "mat": "walnut",
           "p": [
@@ -735,7 +735,7 @@
           "light": 0
         },
         {
-          "id": "71e8bc24-a611-4f01-9899-9abe6c1797a4",
+          "id": "d0d7e773-5aa1-491d-986a-312965b706ce",
           "name": "Lamp",
           "mat": "bronze",
           "p": [
@@ -753,7 +753,7 @@
           "light": 180
         },
         {
-          "id": "3d14caca-d040-42a7-9d0d-3e5e2eef2cad",
+          "id": "05c5533d-f5fc-4add-8bf9-91c7edb6ca2e",
           "name": "Dining table",
           "mat": "oak",
           "p": [
@@ -771,7 +771,7 @@
           "light": 0
         },
         {
-          "id": "24c8a6b9-d568-4710-b6be-dd6a04714230",
+          "id": "cf4a40aa-9981-428d-a7b2-da63ad52b94b",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -789,7 +789,7 @@
           "light": 0
         },
         {
-          "id": "956089ec-2b24-46b6-ae54-71ad0c7c1579",
+          "id": "6ef5ab9e-c7c4-4603-81f4-dc28f64feef2",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -807,7 +807,7 @@
           "light": 0
         },
         {
-          "id": "a8c42f4a-98c7-4828-b782-30a81ededd92",
+          "id": "f3c70cda-d529-44fe-82bd-28512c3435fa",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -825,7 +825,7 @@
           "light": 0
         },
         {
-          "id": "114cb7af-9a3b-459c-96dd-ec032b953c1a",
+          "id": "89e718f6-f526-48bc-833f-05deefb4b88e",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -843,7 +843,7 @@
           "light": 0
         },
         {
-          "id": "41e33811-aeb3-49c9-a74b-d7ff961e0966",
+          "id": "9cc5f9bc-dd65-4ad7-9313-d99f588dd448",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -861,7 +861,7 @@
           "light": 0
         },
         {
-          "id": "12a269aa-7c67-4000-b4cc-408b3699ceae",
+          "id": "038ca93b-640c-42b8-8210-0802689b52dc",
           "name": "Chair",
           "mat": "teak",
           "p": [
@@ -879,7 +879,7 @@
           "light": 0
         },
         {
-          "id": "ce311185-e98f-4ff4-9c7e-4c6a691ed008",
+          "id": "dc98e389-5065-4dda-abc6-c059c878426b",
           "name": "Garden room",
           "mat": "oak",
           "type": "room",
@@ -890,7 +890,7 @@
           "usage": "Interior"
         },
         {
-          "id": "1e75189d-9f90-448c-8b50-8ca300dff58b",
+          "id": "44919f24-8b25-4a9c-89e3-61543f386cf2",
           "name": "Tree",
           "mat": "leaf",
           "p": [
@@ -908,7 +908,7 @@
           "light": 0
         },
         {
-          "id": "0b48c08a-82bb-4383-91a6-0c1146fca0f5",
+          "id": "56492276-13bd-41f3-ba18-1639d33c5ad3",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -926,7 +926,7 @@
           "light": 0
         },
         {
-          "id": "8d972be7-b247-4af5-81fa-47634ea18b15",
+          "id": "7dce1d30-9084-44a6-af15-9b4e39d69a0a",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -944,7 +944,7 @@
           "light": 0
         },
         {
-          "id": "ab4ba3e9-b85b-49cb-9da1-7e8c629abd18",
+          "id": "ccea62c8-e47a-433b-8335-2eba524a25cc",
           "name": "Tree",
           "mat": "spruce",
           "p": [
@@ -962,7 +962,7 @@
           "light": 0
         },
         {
-          "id": "36da1b6d-e92e-41fc-908b-a2a056ec57d3",
+          "id": "bf4ced22-2b01-4f8a-8962-be8728440b50",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -980,7 +980,7 @@
           "light": 0
         },
         {
-          "id": "a5a0e607-3c0e-48f1-a0a7-8d985933fda0",
+          "id": "15493e22-0c93-4391-95c9-133af9d47441",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -998,7 +998,7 @@
           "light": 0
         },
         {
-          "id": "4922a913-1bc0-4211-a113-aee861887e40",
+          "id": "2304d2db-1c3c-453e-9a91-f2e58a7dc358",
           "name": "Tree",
           "mat": "moss",
           "p": [
@@ -1016,7 +1016,7 @@
           "light": 0
         },
         {
-          "id": "db022bdf-c85b-438c-9a40-bc3028838278",
+          "id": "b6eb5923-3f25-4907-9258-8c2fa6f19b14",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1034,7 +1034,7 @@
           "light": 0
         },
         {
-          "id": "795984f6-6678-48a9-8a4e-1ef0da5ae9c3",
+          "id": "191c5498-28f1-4b5d-a9cf-e93af693f90c",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1052,7 +1052,7 @@
           "light": 0
         },
         {
-          "id": "7dc44d6c-e55a-40a1-8f84-1117c1929909",
+          "id": "58565a69-46e0-4f05-9e1e-c5a55b7d5e81",
           "name": "Tree",
           "mat": "leaf",
           "p": [
@@ -1070,7 +1070,7 @@
           "light": 0
         },
         {
-          "id": "d7badcd1-605e-42be-ada5-83a19f47b9ff",
+          "id": "bf330543-82c5-4def-aa8d-4fa7434885c8",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1088,7 +1088,7 @@
           "light": 0
         },
         {
-          "id": "8af565ef-b305-47f0-9a5b-d593ecdd324d",
+          "id": "1de0c5f0-accf-48f8-b54e-d73a284f4ade",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1106,7 +1106,7 @@
           "light": 0
         },
         {
-          "id": "1e5c857a-a2a7-43e0-a1c6-885f38c1ea41",
+          "id": "6a606b02-772c-4fbc-b5a0-b84dba9ff31d",
           "name": "Tree",
           "mat": "spruce",
           "p": [
@@ -1124,7 +1124,7 @@
           "light": 0
         },
         {
-          "id": "1b0705ca-1df6-4951-a297-f1f3a9e156d8",
+          "id": "6ea52883-5737-47f3-98da-e1fcc0b3b7e8",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1142,7 +1142,7 @@
           "light": 0
         },
         {
-          "id": "e2869968-4690-4895-b1b6-9eaa58d7e006",
+          "id": "128c3d37-0346-476f-864d-48782cd3038f",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1160,7 +1160,7 @@
           "light": 0
         },
         {
-          "id": "53f7dacf-73ca-4b5c-88cf-6857eef6c78c",
+          "id": "60e930dc-094f-45da-8e75-25d755b40a4d",
           "name": "Tree",
           "mat": "moss",
           "p": [
@@ -1178,7 +1178,7 @@
           "light": 0
         },
         {
-          "id": "8e79ae9d-3975-47d4-a49c-88372b43b5e3",
+          "id": "a3fec314-c749-4670-af7c-0082eca61031",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1196,7 +1196,7 @@
           "light": 0
         },
         {
-          "id": "e8778053-8618-4789-864e-aaceb8309a37",
+          "id": "bf5f7b21-4af7-438b-9214-7802efb59e43",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1214,7 +1214,7 @@
           "light": 0
         },
         {
-          "id": "689ad4d2-8ccc-42d1-ad9d-cae68f1c8ea5",
+          "id": "48c42077-f7d7-4332-ad48-3439b2fd3c2f",
           "name": "Tree",
           "mat": "leaf",
           "p": [
@@ -1232,7 +1232,7 @@
           "light": 0
         },
         {
-          "id": "8ff022a3-7620-4904-be5a-a515683e2c79",
+          "id": "b9937023-5efb-4b54-98d3-98286dc6e486",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1250,7 +1250,7 @@
           "light": 0
         },
         {
-          "id": "2ab9fcdf-414a-46f2-a4fd-3dbebe51b76b",
+          "id": "f377788b-122b-4376-88c7-9994ccd7091c",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1268,7 +1268,7 @@
           "light": 0
         },
         {
-          "id": "d46125a0-3c60-4b35-ba10-85a89c7748ad",
+          "id": "6b65ede1-1f0f-4f48-ab1d-2f992372b6d7",
           "name": "Tree",
           "mat": "spruce",
           "p": [
@@ -1286,7 +1286,7 @@
           "light": 0
         },
         {
-          "id": "17e40902-66f1-438f-801a-1959b5d53130",
+          "id": "a8915887-3739-4c97-9d4d-0fd70410a00d",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1304,7 +1304,7 @@
           "light": 0
         },
         {
-          "id": "2d511399-b2fd-48d8-869b-cdb5c970b08f",
+          "id": "a55fa4ea-d64a-4783-bec1-f39ea31298bc",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1322,7 +1322,7 @@
           "light": 0
         },
         {
-          "id": "b232c2e0-9a52-4c4a-ba43-c7b983ca65c2",
+          "id": "47ee7849-81ac-4b26-95e1-886d2a617a8e",
           "name": "Tree",
           "mat": "moss",
           "p": [
@@ -1340,7 +1340,7 @@
           "light": 0
         },
         {
-          "id": "ae72b9a2-4628-4252-b3e2-a3bb54ff4f23",
+          "id": "b4253f1a-571d-40c6-adc6-40014094d55d",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1358,7 +1358,7 @@
           "light": 0
         },
         {
-          "id": "2f95b4fc-5d5b-48a5-a489-9c6a0e0251a9",
+          "id": "0eeef3e2-5fda-452d-ba87-0cbdf274e833",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1376,7 +1376,7 @@
           "light": 0
         },
         {
-          "id": "b94027d4-4594-42d9-97c0-a406c0794d82",
+          "id": "7301af21-7129-4f9c-a22b-c6e2f1ce7d9b",
           "name": "Tree",
           "mat": "leaf",
           "p": [
@@ -1394,7 +1394,7 @@
           "light": 0
         },
         {
-          "id": "f3c77816-6e63-461f-bdce-c9a858c8d240",
+          "id": "eeedcdf6-ad00-4899-b4c0-6c88b2c563c8",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1412,7 +1412,7 @@
           "light": 0
         },
         {
-          "id": "f61f5d41-eb40-4f38-b329-8105a198c918",
+          "id": "5687f510-9c44-48ab-a626-e1cca1d65054",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1430,7 +1430,7 @@
           "light": 0
         },
         {
-          "id": "ec4215f9-39b4-42e3-a648-2c3fc3766252",
+          "id": "6e60f18a-403a-4a79-be0e-57f4b5456f62",
           "name": "Tree",
           "mat": "spruce",
           "p": [
@@ -1448,7 +1448,7 @@
           "light": 0
         },
         {
-          "id": "793b32a7-2689-4832-9ff2-cea3ecd72f3b",
+          "id": "f1a25a3b-b470-45a8-b4b8-b5ac33f2bb22",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1466,7 +1466,7 @@
           "light": 0
         },
         {
-          "id": "e25b74b1-beea-41f9-81ea-00a23523ee91",
+          "id": "9fcbe5fd-02af-4c37-9459-f7063c749c52",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1484,7 +1484,7 @@
           "light": 0
         },
         {
-          "id": "142bb15e-bd5a-45a8-8f02-7fef017a97a2",
+          "id": "9594a8f5-ab80-4d0a-9f15-473008b7b1b3",
           "name": "Tree",
           "mat": "moss",
           "p": [
@@ -1502,7 +1502,7 @@
           "light": 0
         },
         {
-          "id": "5e7a8280-d94e-4d07-b1f3-c575d5bee682",
+          "id": "61dd9145-d6f1-44a0-a3f4-495f131a6b01",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1520,7 +1520,7 @@
           "light": 0
         },
         {
-          "id": "fefd626c-e864-4bac-866b-8e1c0303c8cf",
+          "id": "9ac94b4a-4e55-4c8f-8352-25bbc6ef09e3",
           "name": "Boulder",
           "mat": "ash",
           "p": [
@@ -1830,6 +1830,126 @@
       "name": "Umber",
       "color": "#876b50",
       "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "carrara": {
+      "name": "Carrara marble",
+      "color": "#e7e3de",
+      "texture": "marble",
+      "rough": 0.31,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "verde": {
+      "name": "Green marble",
+      "color": "#395951",
+      "texture": "marble",
+      "rough": 0.29,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "aggregate": {
+      "name": "Exposed aggregate",
+      "color": "#a9a193",
+      "texture": "gravel",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "granite": {
+      "name": "Flamed granite",
+      "color": "#63605c",
+      "texture": "granite",
+      "rough": 0.58,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "opal": {
+      "name": "Terrazzo",
+      "color": "#e5ddd2",
+      "texture": "terrazzo",
+      "rough": 0.4,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rose": {
+      "name": "Rose terrazzo",
+      "color": "#ba7969",
+      "texture": "terrazzo",
+      "rough": 0.55,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "roofslate": {
+      "name": "Slate shingles",
+      "color": "#47545c",
+      "texture": "slate",
+      "rough": 0.77,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "steel": {
+      "name": "Brushed steel",
+      "color": "#aeb5b7",
+      "texture": "plain",
+      "rough": 0.29,
+      "metal": 0.88,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "aluminium": {
+      "name": "Aluminium",
+      "color": "#ccd0cc",
+      "texture": "metal",
+      "rough": 0.34,
+      "metal": 0.75,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "copper": {
+      "name": "Weathered copper",
+      "color": "#50827a",
+      "texture": "metal",
+      "rough": 0.59,
+      "metal": 0.55,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "smoke": {
+      "name": "Bronze glazing",
+      "color": "#80593a",
+      "texture": "plain",
+      "rough": 0.14,
+      "metal": 0.28,
+      "opacity": 0.42,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "indigo": {
+      "name": "Indigo twill",
+      "color": "#2e4867",
+      "texture": "fabric",
       "rough": 0.84,
       "metal": 0,
       "opacity": 1,

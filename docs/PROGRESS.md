@@ -83,3 +83,7 @@ The material editor now renders a beveled panel and a sphere with the actual tex
 ## Tiled presentation renders
 
 Export in 3D can integrate 4, 12 or 24 subpixel and sun direction samples into independent HDR render targets. Progressive output supports 1,600, 3,000 or 4,096 pixels on the long side. The live camera and its GPU buffers remain separate. Chrome verified cancellation, repeated rendering, 1,600-pixel PNG encoding and return to plan. The result was visually inspected across the tile boundaries.
+
+## Public release preparation, 16 December 2026
+
+After destination approval and the included usage reset, created Ndrw1005/Habitat as an empty public repository and configured Pages to publish via Actions. Inspected the local file history for credentials before publishing. The complete local release suite passed 41 kernel tests and 22 Chrome production workflows at /Habitat/. Refreshed drawings, demonstrations and the performance record. The application has no server-side project storage.

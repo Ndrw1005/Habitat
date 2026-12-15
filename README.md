@@ -44,7 +44,7 @@ The last two designs are also adjustable generators under New project. The [coll
 
 ![Hillside Residence in June](docs/examples/Hillside-June.png)
 
-Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
+Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [supersampled courtyard](docs/examples/Courtyard-presentation.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
 
 ## Development and verification
 
