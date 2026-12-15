@@ -1,0 +1,2522 @@
+{
+  "version": 1,
+  "id": "f63901e9-d258-4637-b6e3-b72e976d425c",
+  "name": "Hillside Residence",
+  "units": "m",
+  "levels": [
+    {
+      "id": "d608fb52-8c42-43df-a531-39d7a6377e1c",
+      "name": "Lower ground",
+      "height": 3.2,
+      "slab": 0.2,
+      "entities": [
+        {
+          "id": "6d72584f-2c66-41a1-ae08-1e2d5ddd5ec6",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -7,
+            0
+          ],
+          "b": [
+            7,
+            0
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "ed355d0c-a56f-4f61-9fe2-0b66e16471fb",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            7,
+            0
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "d0ff91b9-dabb-4358-b9fd-a05c2c2633b8",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -7,
+            8
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "b68a2068-117e-4e29-a732-1d703d47ce5e",
+          "name": "Wall",
+          "mat": "cement",
+          "type": "wall",
+          "a": [
+            -7,
+            0
+          ],
+          "b": [
+            -7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "97a71c31-f3c8-413c-b4ca-79d1d980a44b",
+          "name": "Door",
+          "mat": "coal",
+          "type": "door",
+          "host": "d0ff91b9-dabb-4358-b9fd-a05c2c2633b8",
+          "u": 0.22,
+          "w": 4.8,
+          "h": 2.64,
+          "z": 0,
+          "style": "sliding",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "61bdca2e-9a12-468e-9ad2-f00dd7757ea6",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "d0ff91b9-dabb-4358-b9fd-a05c2c2633b8",
+          "u": 0.75,
+          "w": 6.12,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "e2f70654-4d0d-4123-ba07-9b19407aa977",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "ed355d0c-a56f-4f61-9fe2-0b66e16471fb",
+          "u": 0.79,
+          "w": 2.8,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "872b7f5d-d8e0-4376-85c8-5885240c9eaa",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            0,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "362c8e5a-1383-44d1-8eee-60074482432a",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "872b7f5d-d8e0-4376-85c8-5885240c9eaa",
+          "u": 0.72,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "3b6d8c16-f4dd-4d58-ab9a-581a109025d5",
+          "name": "Guest suite",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            -2,
+            5
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "d48b018d-734c-400d-a94f-45f00fedfaa2",
+          "name": "Family room",
+          "mat": "tile",
+          "type": "room",
+          "p": [
+            3,
+            5
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "bc2ada65-9818-4007-b58b-fc54efe15aea",
+          "name": "Rug",
+          "mat": "sand",
+          "p": [
+            3.2,
+            5.3
+          ],
+          "r": 0,
+          "w": 3.6,
+          "d": 2.6,
+          "h": 0.025,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "19658e07-4071-4a4f-a5e5-9d1cffc5a68b",
+          "name": "Sofa",
+          "mat": "linen",
+          "p": [
+            3.2,
+            4.31
+          ],
+          "r": 0,
+          "w": 2.9,
+          "d": 1,
+          "h": 0.78,
+          "z": 0,
+          "type": "item",
+          "kind": "sofa",
+          "count": 3,
+          "light": 0
+        },
+        {
+          "id": "cfc62c05-5cc5-4ff3-8e77-4f548ee0c1a1",
+          "name": "Dining table",
+          "mat": "teak",
+          "p": [
+            3.2,
+            5.45
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.65,
+          "h": 0.36,
+          "z": 0,
+          "type": "item",
+          "kind": "table",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "882fda2e-2069-4756-b867-d810d9bc568e",
+          "name": "Chair",
+          "mat": "olive",
+          "p": [
+            4.65,
+            5.75
+          ],
+          "r": 110,
+          "w": 0.7,
+          "d": 0.68,
+          "h": 0.74,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "c0fea6b9-4f79-4923-ad4f-035e896db5ca",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            1.5500000000000003,
+            4.57
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "d626975e-07fb-418b-9a0f-4c9e57638bff",
+          "name": "Rug",
+          "mat": "linen",
+          "p": [
+            -3.6,
+            4.05
+          ],
+          "r": 0,
+          "w": 2.8,
+          "d": 2,
+          "h": 0.02,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "40e5e314-a470-431c-a61c-05b655eca949",
+          "name": "Bed",
+          "mat": "linen",
+          "p": [
+            -3.6,
+            3.5
+          ],
+          "r": 0,
+          "w": 1.8,
+          "d": 2.1,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "bed",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "46882b30-088a-4dc6-944c-b1bf1c1931a2",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            -4.88,
+            2.85
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "647b9c96-acc1-4a7e-b22b-8944d3bf216e",
+          "name": "Desk",
+          "mat": "teak",
+          "p": [
+            -3.6,
+            5.4
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.68,
+          "h": 0.75,
+          "z": 0,
+          "type": "item",
+          "kind": "desk",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "99cf326a-f89c-4205-b2a5-fc8d1c6c33a4",
+          "name": "Stair",
+          "mat": "teak",
+          "p": [
+            -5.8,
+            3
+          ],
+          "r": 180,
+          "w": 1.26,
+          "d": 4.5,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "stair",
+          "count": 18,
+          "light": 0
+        }
+      ]
+    },
+    {
+      "id": "39420851-3128-43ed-8848-dbb98fa07075",
+      "name": "Garden floor",
+      "height": 3.2,
+      "slab": 0.22,
+      "entities": [
+        {
+          "id": "4e82bfe1-a412-4863-a8d8-c4ce0f2198d9",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            7,
+            -5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "c67e4e9d-f78e-4ece-8c12-af0c2e49c50e",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            7,
+            -5
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "4bb0a614-02c1-48d1-9a61-ff6f7ac0a3b7",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -7,
+            8
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "ed40fe35-3a28-4041-bca2-9f50485bda8a",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            -7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "26731ff3-2107-4f40-8440-e63693059ab8",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "4bb0a614-02c1-48d1-9a61-ff6f7ac0a3b7",
+          "u": 0.21,
+          "w": 5.4,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "7cc5e36c-83d0-4b68-90d8-fb74206c1e35",
+          "name": "Door",
+          "mat": "coal",
+          "type": "door",
+          "host": "4bb0a614-02c1-48d1-9a61-ff6f7ac0a3b7",
+          "u": 0.5,
+          "w": 2.16,
+          "h": 2.86,
+          "z": 0,
+          "style": "sliding",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "04e7505b-7378-4bea-87de-5cb9eb0f0217",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "4bb0a614-02c1-48d1-9a61-ff6f7ac0a3b7",
+          "u": 0.774,
+          "w": 5.46,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "6ab2bfd4-a1b2-4689-adaa-6ee92d5490ab",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "c67e4e9d-f78e-4ece-8c12-af0c2e49c50e",
+          "u": 0.63,
+          "w": 8.3,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "36f92d67-822a-4726-81ca-93a07e1f677c",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "ed40fe35-3a28-4041-bca2-9f50485bda8a",
+          "u": 0.7,
+          "w": 6,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "37e6d9ed-d5db-4493-b9bf-2581109d8685",
+          "name": "Door",
+          "mat": "coal",
+          "type": "door",
+          "host": "4e82bfe1-a412-4863-a8d8-c4ce0f2198d9",
+          "u": 0.36,
+          "w": 1.45,
+          "h": 2.24,
+          "z": 0,
+          "style": "double",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "4bbfb588-34c4-4821-9e1d-7caaf0dfaccc",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "4e82bfe1-a412-4863-a8d8-c4ce0f2198d9",
+          "u": 0.68,
+          "w": 6.92,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "9ccf5d1a-60e1-4a3a-a026-273ee69a02f6",
+          "name": "Slab opening",
+          "mat": "chalk",
+          "p": [
+            -5.8,
+            3
+          ],
+          "r": 0,
+          "w": 1.32,
+          "d": 4.56,
+          "h": 0.1,
+          "z": 0,
+          "type": "item",
+          "kind": "void",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "1aff2142-040e-47e8-a332-37b12ccebef6",
+          "name": "Stair",
+          "mat": "teak",
+          "p": [
+            -4.24,
+            3
+          ],
+          "r": 180,
+          "w": 1.26,
+          "d": 4.5,
+          "h": 3.2,
+          "z": 0,
+          "type": "item",
+          "kind": "stair",
+          "count": 18,
+          "light": 0
+        },
+        {
+          "id": "294a0b96-1088-48f8-8ec3-71c7e6e8554c",
+          "name": "Cabinet",
+          "mat": "oak",
+          "p": [
+            2.75,
+            -4.32
+          ],
+          "r": 0,
+          "w": 3.4,
+          "d": 0.75,
+          "h": 0.91,
+          "z": 0,
+          "type": "item",
+          "kind": "island",
+          "count": 4,
+          "light": 0
+        },
+        {
+          "id": "eb948b16-53d1-4e49-b2a0-3ba629c7afe1",
+          "name": "Cooktop",
+          "mat": "coal",
+          "p": [
+            2.1,
+            -4.32
+          ],
+          "r": 0,
+          "w": 0.72,
+          "d": 0.53,
+          "h": 0.06,
+          "z": 0.91,
+          "type": "item",
+          "kind": "range",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "76014da0-aed2-47e6-9138-6e009d39bcf1",
+          "name": "Basin",
+          "mat": "chalk",
+          "p": [
+            3.57,
+            -4.32
+          ],
+          "r": 0,
+          "w": 0.76,
+          "d": 0.57,
+          "h": 0.12,
+          "z": 0.91,
+          "type": "item",
+          "kind": "sink",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "81e5dcc2-f7fa-4d4f-87c5-14ce257b2cc8",
+          "name": "Fridge",
+          "mat": "zinc",
+          "p": [
+            4.970000000000001,
+            -4.32
+          ],
+          "r": 0,
+          "w": 0.85,
+          "d": 0.72,
+          "h": 1.94,
+          "z": 0,
+          "type": "item",
+          "kind": "fridge",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a1704e2f-c244-4f95-97c3-fea30eab2406",
+          "name": "Cabinet",
+          "mat": "sand",
+          "p": [
+            2.75,
+            -2.5200000000000005
+          ],
+          "r": 0,
+          "w": 3.2,
+          "d": 0.9,
+          "h": 0.93,
+          "z": 0,
+          "type": "item",
+          "kind": "island",
+          "count": 4,
+          "light": 0
+        },
+        {
+          "id": "6f204910-6532-439c-9ae3-13f15c457001",
+          "name": "Dining table",
+          "mat": "oak",
+          "p": [
+            2,
+            -0.4
+          ],
+          "r": 0,
+          "w": 2,
+          "d": 0.92,
+          "h": 0.76,
+          "z": 0,
+          "type": "item",
+          "kind": "table",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "4414b386-e03e-48ab-8936-ada86d219710",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            1.35,
+            -1.17
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a15e10dd-9812-41fa-b10a-15bfa161994d",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            1.35,
+            0.37
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e77e8a2c-ad02-4079-8cf0-bd9f19ed0c2f",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2,
+            -1.17
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "7fe7c4c5-119d-4f01-b1c5-b86e3b27c0db",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2,
+            0.37
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d13fdc3a-d109-4929-be80-b1537ec025f1",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2.65,
+            -1.17
+          ],
+          "r": 0,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "c91c4f79-bbe5-42a9-8f31-6e88a607d41d",
+          "name": "Chair",
+          "mat": "walnut",
+          "p": [
+            2.65,
+            0.37
+          ],
+          "r": 180,
+          "w": 0.48,
+          "d": 0.49,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a28d2f87-c626-436a-89d8-4e2255d64fd9",
+          "name": "Rug",
+          "mat": "sand",
+          "p": [
+            3.48,
+            5.35
+          ],
+          "r": 0,
+          "w": 3.6,
+          "d": 2.6,
+          "h": 0.025,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "7c86f527-331e-481c-81f3-5f5c53838ab9",
+          "name": "Sofa",
+          "mat": "linen",
+          "p": [
+            3.48,
+            4.359999999999999
+          ],
+          "r": 0,
+          "w": 2.9,
+          "d": 1,
+          "h": 0.78,
+          "z": 0,
+          "type": "item",
+          "kind": "sofa",
+          "count": 3,
+          "light": 0
+        },
+        {
+          "id": "3b221bb7-db08-46b8-a21c-7484c5d70557",
+          "name": "Dining table",
+          "mat": "teak",
+          "p": [
+            3.48,
+            5.5
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.65,
+          "h": 0.36,
+          "z": 0,
+          "type": "item",
+          "kind": "table",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "719ae2fb-8d3e-4bd6-8f83-c30a95efc792",
+          "name": "Chair",
+          "mat": "olive",
+          "p": [
+            4.93,
+            5.8
+          ],
+          "r": 110,
+          "w": 0.7,
+          "d": 0.68,
+          "h": 0.74,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d3ae2cb7-9801-4bce-9801-02efd99a84c1",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            1.83,
+            4.619999999999999
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "5951ee2d-87e7-4261-8265-ca46fdf44974",
+          "name": "Living hall",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            1,
+            1
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "b4baaee2-08fa-49d4-9a5c-a61741f02544",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -3.4,
+            -5
+          ],
+          "b": [
+            -3.4,
+            -1.3
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "9d968501-2c06-4acf-8eb3-587003d5b9d6",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "b4baaee2-08fa-49d4-9a5c-a61741f02544",
+          "u": 0.5,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "1ddae4ee-dcbd-4b56-9e5c-0bf8e63f032d",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -7,
+            -1.3
+          ],
+          "b": [
+            -3.4,
+            -1.3
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "038111a4-236f-429f-b9a3-385972ea5e08",
+          "name": "Toilet",
+          "mat": "chalk",
+          "p": [
+            -5.84,
+            -4.1
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.69,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "wc",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a0ce52c3-3eb1-499e-b5e8-3c29247cf89c",
+          "name": "Basin",
+          "mat": "chalk",
+          "p": [
+            -4.71,
+            -4.15
+          ],
+          "r": 0,
+          "w": 0.82,
+          "d": 0.48,
+          "h": 0.84,
+          "z": 0,
+          "type": "item",
+          "kind": "sink",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "1b6afe60-1608-44bc-a46e-aae83d4feac6",
+          "name": "Bathtub",
+          "mat": "chalk",
+          "p": [
+            -5.16,
+            -2.21
+          ],
+          "r": 0,
+          "w": 1.72,
+          "d": 0.78,
+          "h": 0.62,
+          "z": 0,
+          "type": "item",
+          "kind": "bath",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "2fa83e25-c520-4473-9860-c9901acfac15",
+          "name": "Bath",
+          "mat": "tile",
+          "type": "room",
+          "p": [
+            -5,
+            -3
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "0d4a1c92-8ca8-41bd-b25a-74942dbd74bf",
+          "name": "Terrace",
+          "mat": "teak",
+          "p": [
+            0,
+            9.35
+          ],
+          "r": 0,
+          "w": 15,
+          "d": 2.75,
+          "h": 0.3,
+          "z": -0.3,
+          "type": "item",
+          "kind": "deck",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "56ea67c1-ba3d-452c-aa34-e226fc0c513c",
+          "name": "Railing",
+          "mat": "glass",
+          "p": [
+            0,
+            10.67
+          ],
+          "r": 0,
+          "w": 15,
+          "d": 0.07,
+          "h": 1.04,
+          "z": 0,
+          "type": "item",
+          "kind": "rail",
+          "count": 12,
+          "light": 0
+        },
+        {
+          "id": "d643d46e-b743-468b-a1df-75a93c29d833",
+          "name": "Pergola",
+          "mat": "teak",
+          "p": [
+            -3.7,
+            9.29
+          ],
+          "r": 0,
+          "w": 7.2,
+          "d": 2.75,
+          "h": 3,
+          "z": 0,
+          "type": "item",
+          "kind": "pergola",
+          "count": 14,
+          "light": 0
+        },
+        {
+          "id": "d9271ec2-d6bb-4222-a4ec-744489b77b8a",
+          "name": "Column",
+          "mat": "cement",
+          "p": [
+            -6.85,
+            10.51
+          ],
+          "r": 0,
+          "w": 0.32,
+          "d": 0.32,
+          "h": 3.2,
+          "z": -3.2,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "35540cc2-db28-47cd-93cc-649c81b49f9a",
+          "name": "Column",
+          "mat": "cement",
+          "p": [
+            -0.4,
+            10.51
+          ],
+          "r": 0,
+          "w": 0.32,
+          "d": 0.32,
+          "h": 3.2,
+          "z": -3.2,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "64f5b39f-237c-4072-b424-33883b28f05c",
+          "name": "Column",
+          "mat": "cement",
+          "p": [
+            6.85,
+            10.51
+          ],
+          "r": 0,
+          "w": 0.32,
+          "d": 0.32,
+          "h": 3.2,
+          "z": -3.2,
+          "type": "item",
+          "kind": "column",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "c5a7d0b5-b768-4023-9007-d77911551506",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            -6,
+            9.7
+          ],
+          "r": 0,
+          "w": 0.35,
+          "d": 0.35,
+          "h": 0.77,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "aed870a4-9dbd-4ce8-a545-a103098bce12",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            5,
+            9.7
+          ],
+          "r": 0,
+          "w": 0.35,
+          "d": 0.35,
+          "h": 0.77,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "8343c1e6-2442-4ef9-ad77-2258c89a8ea0",
+          "name": "Lamp",
+          "mat": "coal",
+          "p": [
+            6,
+            9.7
+          ],
+          "r": 0,
+          "w": 0.35,
+          "d": 0.35,
+          "h": 0.77,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "a7e89748-705a-48be-b590-7c109474cb86",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            -10.46,
+            -10
+          ],
+          "r": 0,
+          "w": 1.1099999999999999,
+          "d": 1.1099999999999999,
+          "h": 3,
+          "z": 2.867453857588079,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "01d20128-e397-48aa-81b3-309866ecc811",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            -9.197793522788157,
+            -7.8
+          ],
+          "r": 0,
+          "w": 2.84,
+          "d": 2.72,
+          "h": 4,
+          "z": 2.2366140089187017,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "0d0c57c8-f301-4662-958d-5b35a8bbf2d5",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            -9.09605385976148,
+            -5.6
+          ],
+          "r": 0,
+          "w": 1.85,
+          "d": 1.85,
+          "h": 5,
+          "z": 1.6057741602493243,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "165601cc-67d4-4058-b5cd-2a2bf4ac5465",
+          "name": "Tree",
+          "mat": "moss",
+          "p": [
+            -10.2483199879102,
+            -3.3999999999999995
+          ],
+          "r": 0,
+          "w": 4.26,
+          "d": 4.08,
+          "h": 6,
+          "z": 0.9749343115799468,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "cd15a9d8-0554-4af2-ba17-53d94ad74ce2",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            -11.595203742961893,
+            -1.1999999999999993
+          ],
+          "r": 0,
+          "w": 2.59,
+          "d": 2.59,
+          "h": 7,
+          "z": 0.34409446291056933,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "57668e68-0d0b-45c9-94b2-70da3568e72b",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            -11.898386411994709,
+            1
+          ],
+          "r": 0,
+          "w": 2.13,
+          "d": 2.04,
+          "h": 3,
+          "z": -0.2867453857588079,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f380c2f6-f99a-4461-b511-cd98105a6d3c",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            -10.87912324729839,
+            3.200000000000001
+          ],
+          "r": 0,
+          "w": 1.48,
+          "d": 1.48,
+          "h": 4,
+          "z": -0.9175852344281856,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "0672de8f-e44f-4761-a7a7-3a8d5cd3fb1a",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            -9.474520101921817,
+            5.400000000000002
+          ],
+          "r": 0,
+          "w": 3.55,
+          "d": 3.4000000000000004,
+          "h": 5,
+          "z": -1.5484250830975634,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e250116c-ef59-4875-9360-f997a78b3b74",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            -8.975962630064927,
+            7.600000000000001
+          ],
+          "r": 0,
+          "w": 2.2199999999999998,
+          "d": 2.2199999999999998,
+          "h": 6,
+          "z": -2.179264931766941,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "8c661d44-c1b6-480d-93af-4e5caa839730",
+          "name": "Tree",
+          "mat": "moss",
+          "p": [
+            -9.841822272137366,
+            9.8
+          ],
+          "r": 0,
+          "w": 4.97,
+          "d": 4.760000000000001,
+          "h": 7,
+          "z": -2.8101047804363177,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "f11e5f00-0896-40a1-9d6f-0260f0be56c1",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            9.643968333665946,
+            -10
+          ],
+          "r": 0,
+          "w": 1.1099999999999999,
+          "d": 1.1099999999999999,
+          "h": 3,
+          "z": 2.867453857588079,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "a66b650f-474e-4a39-85a2-2b54cfdf5a6a",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            8.960014690173946,
+            -7.8
+          ],
+          "r": 0,
+          "w": 2.84,
+          "d": 2.72,
+          "h": 4,
+          "z": 2.2366140089187017,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "3da4d985-0797-4f18-abc7-9d7322b3accb",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            9.655140622999347,
+            -5.6
+          ],
+          "r": 0,
+          "w": 1.85,
+          "d": 1.85,
+          "h": 5,
+          "z": 1.6057741602493243,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "0cb7b139-a32c-4d23-b8b6-3a9214809217",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            11.090250555239962,
+            -3.3999999999999995
+          ],
+          "r": 0,
+          "w": 4.26,
+          "d": 4.08,
+          "h": 6,
+          "z": 0.9749343115799468,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d9552735-2ff0-41b9-9065-84238754512e",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            11.945911033542306,
+            -1.1999999999999993
+          ],
+          "r": 0,
+          "w": 2.59,
+          "d": 2.59,
+          "h": 7,
+          "z": 0.34409446291056933,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "b42e0e0c-4813-4701-b198-b9b18cd5dd52",
+          "name": "Tree",
+          "mat": "moss",
+          "p": [
+            11.435431760235677,
+            1
+          ],
+          "r": 0,
+          "w": 2.13,
+          "d": 2.04,
+          "h": 3,
+          "z": -0.2867453857588079,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "be919d4b-3cd3-442e-99e4-9fd84811dea5",
+          "name": "Pine",
+          "mat": "leaf",
+          "p": [
+            10.028145025002402,
+            3.200000000000001
+          ],
+          "r": 0,
+          "w": 1.48,
+          "d": 1.48,
+          "h": 4,
+          "z": -0.9175852344281856,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "e2d0a894-f530-4702-8f94-b8e03b8220b3",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            9.017903762180666,
+            5.400000000000002
+          ],
+          "r": 0,
+          "w": 3.55,
+          "d": 3.4000000000000004,
+          "h": 5,
+          "z": -1.5484250830975634,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "ea9f1acc-1327-40bf-a263-02d9bd9d555c",
+          "name": "Pine",
+          "mat": "moss",
+          "p": [
+            9.333519129842486,
+            7.600000000000001
+          ],
+          "r": 0,
+          "w": 2.2199999999999998,
+          "d": 2.2199999999999998,
+          "h": 6,
+          "z": -2.179264931766941,
+          "type": "item",
+          "kind": "pine",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "540b0f68-93e3-4f25-90b1-ce1b72a15803",
+          "name": "Tree",
+          "mat": "leaf",
+          "p": [
+            10.68481581449443,
+            9.8
+          ],
+          "r": 0,
+          "w": 4.97,
+          "d": 4.760000000000001,
+          "h": 7,
+          "z": -2.8101047804363177,
+          "type": "item",
+          "kind": "tree",
+          "count": 1,
+          "light": 0
+        }
+      ]
+    },
+    {
+      "id": "dd441e2f-bc9c-45d6-8f63-1a9451ef823d",
+      "name": "Bedroom floor",
+      "height": 3.2,
+      "slab": 0.22,
+      "entities": [
+        {
+          "id": "18edc173-4891-4592-9ad7-bd3492a8bbb2",
+          "name": "Wall",
+          "mat": "teak",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            7,
+            -5
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "8dd1922e-56bd-44db-9a45-64e451628e93",
+          "name": "Wall",
+          "mat": "teak",
+          "type": "wall",
+          "a": [
+            7,
+            -5
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "576fd463-b8a6-4110-88f8-5b6aad6da9df",
+          "name": "Wall",
+          "mat": "teak",
+          "type": "wall",
+          "a": [
+            -7,
+            8
+          ],
+          "b": [
+            7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "f90e8b23-06b4-43b4-9516-221cc2fb1060",
+          "name": "Wall",
+          "mat": "teak",
+          "type": "wall",
+          "a": [
+            -7,
+            -5
+          ],
+          "b": [
+            -7,
+            8
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "ca5e83ca-1512-4e72-9aa6-dc16cc57ce25",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "576fd463-b8a6-4110-88f8-5b6aad6da9df",
+          "u": 0.52,
+          "w": 12.9,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "c2d3c9d4-a0a6-42b0-8c4f-aa392714f391",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "8dd1922e-56bd-44db-9a45-64e451628e93",
+          "u": 0.68,
+          "w": 7.5,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "12fb7212-ed36-4d7a-930f-7b32c0d624bd",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "18edc173-4891-4592-9ad7-bd3492a8bbb2",
+          "u": 0.16,
+          "w": 3.84,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "67f99494-577f-4c2c-86bf-b29de07778d7",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "18edc173-4891-4592-9ad7-bd3492a8bbb2",
+          "u": 0.5,
+          "w": 4.4,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "3af3b763-9958-41e2-aebe-67ec6728babc",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "18edc173-4891-4592-9ad7-bd3492a8bbb2",
+          "u": 0.84,
+          "w": 3.84,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "8b5937ca-cd8b-4ae0-a980-201764db4004",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "f90e8b23-06b4-43b4-9516-221cc2fb1060",
+          "u": 0.68,
+          "w": 7.5,
+          "h": 2.82,
+          "z": 0.04,
+          "style": "curtain",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "632781fc-180e-48f4-842d-cee13dbc8d80",
+          "name": "Slab opening",
+          "mat": "chalk",
+          "p": [
+            -4.24,
+            3
+          ],
+          "r": 0,
+          "w": 1.32,
+          "d": 4.56,
+          "h": 0.1,
+          "z": 0,
+          "type": "item",
+          "kind": "void",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "5aed440e-d7ba-4764-b9e4-fa78923b823e",
+          "name": "Slab opening",
+          "mat": "chalk",
+          "p": [
+            3.4,
+            5
+          ],
+          "r": 0,
+          "w": 6.8,
+          "d": 5.68,
+          "h": 0.1,
+          "z": 0,
+          "type": "item",
+          "kind": "void",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "9d39df03-9c14-49ce-a198-7aca551e69e1",
+          "name": "Railing",
+          "mat": "coal",
+          "p": [
+            3.4,
+            2
+          ],
+          "r": 0,
+          "w": 6.8,
+          "d": 0.06,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "rail",
+          "count": 18,
+          "light": 0
+        },
+        {
+          "id": "c20b5c83-5481-430d-85da-dcf667094c03",
+          "name": "Railing",
+          "mat": "coal",
+          "p": [
+            -0.1,
+            5
+          ],
+          "r": 90,
+          "w": 5.86,
+          "d": 0.06,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "rail",
+          "count": 18,
+          "light": 0
+        },
+        {
+          "id": "cefe923b-f022-40d9-b9ea-869aa90dbb70",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -7,
+            -0.18
+          ],
+          "b": [
+            -2.5,
+            -0.18
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "2b412fb8-b9bf-4164-b130-ad3fabebe428",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "cefe923b-f022-40d9-b9ea-869aa90dbb70",
+          "u": 0.8,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "4d2fb915-451e-4ec0-a4ed-3c92c4e755a2",
+          "name": "Bedroom 1",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            -4.75,
+            -2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "02b67b34-e9cb-4f8f-ac6c-5aadf4070504",
+          "name": "Rug",
+          "mat": "linen",
+          "p": [
+            -4.75,
+            -2.79
+          ],
+          "r": 0,
+          "w": 2.8,
+          "d": 2,
+          "h": 0.02,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "1928d825-1cad-4455-9a47-b0b34875d17b",
+          "name": "Bed",
+          "mat": "linen",
+          "p": [
+            -4.75,
+            -3.34
+          ],
+          "r": 0,
+          "w": 1.8,
+          "d": 2.1,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "bed",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "9c1dde8e-a3e6-4a2d-923b-f57c7fbcca89",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            -6.03,
+            -3.9899999999999998
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "42b3048b-b030-435d-8cee-b46ac749ffdf",
+          "name": "Desk",
+          "mat": "teak",
+          "p": [
+            -4.75,
+            -1.44
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.68,
+          "h": 0.75,
+          "z": 0,
+          "type": "item",
+          "kind": "desk",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "9b5e2569-aba6-4603-a027-559566584bc8",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -2.5,
+            -0.18
+          ],
+          "b": [
+            2.5,
+            -0.18
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "5f626cd1-4753-4799-861a-c93f66dfa470",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "9b5e2569-aba6-4603-a027-559566584bc8",
+          "u": 0.8,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "0eed4d89-be44-4322-9f37-1929ae7bea4c",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -2.5,
+            -5
+          ],
+          "b": [
+            -2.5,
+            -0.18
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "bf372399-cf55-4b96-bb61-59f6526d459c",
+          "name": "Bath",
+          "mat": "tile",
+          "type": "room",
+          "p": [
+            0,
+            -2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "479fff79-0ba8-42a3-b7bd-62c80ffc9e21",
+          "name": "Toilet",
+          "mat": "chalk",
+          "p": [
+            -0.68,
+            -3.8099999999999996
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.69,
+          "h": 0.79,
+          "z": 0,
+          "type": "item",
+          "kind": "wc",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "358046e6-7e84-46a3-a8b8-532e5e9169c2",
+          "name": "Basin",
+          "mat": "chalk",
+          "p": [
+            0.45,
+            -3.86
+          ],
+          "r": 0,
+          "w": 0.82,
+          "d": 0.48,
+          "h": 0.84,
+          "z": 0,
+          "type": "item",
+          "kind": "sink",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "8b695d85-95f7-4bd1-b522-1042a063c3b1",
+          "name": "Bathtub",
+          "mat": "chalk",
+          "p": [
+            0,
+            -1.92
+          ],
+          "r": 0,
+          "w": 1.72,
+          "d": 0.78,
+          "h": 0.62,
+          "z": 0,
+          "type": "item",
+          "kind": "bath",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "bbcc2334-34b8-47f4-863a-47e479bd6f44",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            2.5,
+            -0.18
+          ],
+          "b": [
+            7,
+            -0.18
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "205c84ec-0dde-44f9-aea2-c89911772b1b",
+          "name": "Door",
+          "mat": "walnut",
+          "type": "door",
+          "host": "bbcc2334-34b8-47f4-863a-47e479bd6f44",
+          "u": 0.8,
+          "w": 0.96,
+          "h": 2.24,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "a927bbc6-26f8-4e66-ba78-2c84a6904730",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            2.5,
+            -5
+          ],
+          "b": [
+            2.5,
+            -0.18
+          ],
+          "t": 0.22,
+          "h": 0
+        },
+        {
+          "id": "1e0f7bab-b500-45e9-9ee5-4b18780eabc8",
+          "name": "Bedroom 2",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            4.75,
+            -2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "6e6af283-cfe0-48f8-88f4-f983a7a5fd00",
+          "name": "Rug",
+          "mat": "linen",
+          "p": [
+            4.75,
+            -2.79
+          ],
+          "r": 0,
+          "w": 2.8,
+          "d": 2,
+          "h": 0.02,
+          "z": 0,
+          "type": "item",
+          "kind": "rug",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "d5594fbd-2ae2-459c-a8ab-ebfcbde881b9",
+          "name": "Bed",
+          "mat": "linen",
+          "p": [
+            4.75,
+            -3.34
+          ],
+          "r": 0,
+          "w": 1.8,
+          "d": 2.1,
+          "h": 1,
+          "z": 0,
+          "type": "item",
+          "kind": "bed",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "6dc071b0-87b5-4205-acc0-7b6b40975ce5",
+          "name": "Lamp",
+          "mat": "bronze",
+          "p": [
+            3.4699999999999998,
+            -3.9899999999999998
+          ],
+          "r": 0,
+          "w": 0.42,
+          "d": 0.42,
+          "h": 1.6,
+          "z": 0,
+          "type": "item",
+          "kind": "lamp",
+          "count": 1,
+          "light": 180
+        },
+        {
+          "id": "7092743b-fb71-44ee-b096-3f1887f77cfb",
+          "name": "Desk",
+          "mat": "teak",
+          "p": [
+            4.75,
+            -1.44
+          ],
+          "r": 0,
+          "w": 1.45,
+          "d": 0.68,
+          "h": 0.75,
+          "z": 0,
+          "type": "item",
+          "kind": "desk",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "defd4d77-53cf-45ca-844d-6e222a7ab5f6",
+          "name": "Gallery",
+          "mat": "oak",
+          "type": "room",
+          "p": [
+            -2,
+            2
+          ],
+          "usage": "Interior"
+        },
+        {
+          "id": "6e67b64e-5bba-4ebc-b092-c3ee63e0418c",
+          "name": "Desk",
+          "mat": "teak",
+          "p": [
+            -2,
+            6.53
+          ],
+          "r": 0,
+          "w": 2.5,
+          "d": 0.68,
+          "h": 0.75,
+          "z": 0,
+          "type": "item",
+          "kind": "desk",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "81147c84-33b0-42e8-a422-e197cd13fd20",
+          "name": "Chair",
+          "mat": "oak",
+          "p": [
+            -2,
+            5.85
+          ],
+          "r": 0,
+          "w": 0.52,
+          "d": 0.54,
+          "h": 0.83,
+          "z": 0,
+          "type": "item",
+          "kind": "chair",
+          "count": 1,
+          "light": 0
+        },
+        {
+          "id": "11f3c402-5929-4689-8205-03994558a820",
+          "name": "Shelves",
+          "mat": "walnut",
+          "p": [
+            -5.44,
+            7.46
+          ],
+          "r": 0,
+          "w": 1.8,
+          "d": 0.38,
+          "h": 2.1,
+          "z": 0,
+          "type": "item",
+          "kind": "shelf",
+          "count": 5,
+          "light": 0
+        },
+        {
+          "id": "0975977f-31f3-41c3-9165-2b3bea7b8767",
+          "name": "Roof",
+          "mat": "coal",
+          "p": [
+            0,
+            -2.4
+          ],
+          "r": 0,
+          "w": 14,
+          "d": 5.2,
+          "h": 0.23,
+          "z": 0,
+          "type": "roof",
+          "shape": "shed",
+          "pitch": 12,
+          "over": 0.5
+        },
+        {
+          "id": "f1baf8ee-c993-4f81-8d9e-9962ee2b6b15",
+          "name": "Roof",
+          "mat": "lime",
+          "p": [
+            0,
+            4.25
+          ],
+          "r": 0,
+          "w": 14,
+          "d": 7.5,
+          "h": 0.3,
+          "z": 0,
+          "type": "roof",
+          "shape": "flat",
+          "pitch": 18,
+          "over": 0.64
+        }
+      ]
+    }
+  ],
+  "base": -3.2,
+  "site": {
+    "w": 28,
+    "d": 24,
+    "slope": -16,
+    "north": 0,
+    "latitude": 35,
+    "mat": "lawn"
+  },
+  "sun": {
+    "day": 90,
+    "time": 15,
+    "sky": "Clear",
+    "exposure": 1
+  },
+  "materials": {
+    "lime": {
+      "name": "Lime plaster",
+      "color": "#eeeae0",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "chalk": {
+      "name": "Porcelain",
+      "color": "#faf9f6",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "sand": {
+      "name": "Travertine",
+      "color": "#d4c3aa",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cement": {
+      "name": "Cast concrete",
+      "color": "#b9b7ae",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ash": {
+      "name": "Ash concrete",
+      "color": "#88847f",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "brick": {
+      "name": "Fired brick",
+      "color": "#ab6346",
+      "texture": "brick",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "coal": {
+      "name": "Graphite",
+      "color": "#383a39",
+      "texture": "metal",
+      "rough": 0.48,
+      "metal": 0.33,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "zinc": {
+      "name": "Zinc",
+      "color": "#757876",
+      "texture": "metal",
+      "rough": 0.4,
+      "metal": 0.5,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "oak": {
+      "name": "White oak",
+      "color": "#d0a171",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cedar": {
+      "name": "Red cedar",
+      "color": "#ac6037",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "teak": {
+      "name": "Teak",
+      "color": "#995e35",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "walnut": {
+      "name": "Black walnut",
+      "color": "#66432d",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "birch": {
+      "name": "Birch ply",
+      "color": "#e3c296",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "clay": {
+      "name": "Terracotta",
+      "color": "#b55539",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "slate": {
+      "name": "Basalt",
+      "color": "#48494a",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "tile": {
+      "name": "Limestone tile",
+      "color": "#dfd7c7",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "linen": {
+      "name": "Oat linen",
+      "color": "#dbcfbc",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "olive": {
+      "name": "Olive wool",
+      "color": "#727553",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rust": {
+      "name": "Paprika",
+      "color": "#bb563c",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ink": {
+      "name": "Midnight",
+      "color": "#34424e",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "glass": {
+      "name": "Smoke glass",
+      "color": "#859b99",
+      "texture": "plain",
+      "rough": 0.15,
+      "metal": 0.15,
+      "opacity": 0.39,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "water": {
+      "name": "Water",
+      "color": "#6bacaf",
+      "texture": "water",
+      "rough": 0.22,
+      "metal": 0.1,
+      "opacity": 0.86,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "lawn": {
+      "name": "Meadow",
+      "color": "#99a271",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "gravel": {
+      "name": "Pale gravel",
+      "color": "#d8cfbb",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "leaf": {
+      "name": "Laurel",
+      "color": "#627243",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "spruce": {
+      "name": "Juniper",
+      "color": "#384f39",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "moss": {
+      "name": "Moss",
+      "color": "#899439",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "earth": {
+      "name": "Umber",
+      "color": "#876b50",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "bronze": {
+      "name": "Bronze",
+      "color": "#ba9157",
+      "texture": "metal",
+      "rough": 0.38,
+      "metal": 0.65,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    }
+  },
+  "views": [],
+  "description": "A stepped home on a south-facing slope. A double-height living space opens toward the valley, below a bridge of bedrooms."
+}

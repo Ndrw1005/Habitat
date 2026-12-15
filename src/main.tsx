@@ -90,3 +90,6 @@ function App(){
  return <div className={dark&&!home?'dark':''}>{home?<Home/>:<Studio/>}<Dialogs/>{toast&&<div className="toast" role="status">{toast}</div>}</div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline cache unavailable'))
+}

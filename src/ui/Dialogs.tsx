@@ -1,3 +1,4 @@
+import {glb,dxf,schedules} from '../io/exchange'
 import {useEffect,useRef,useState} from 'react'
 import {X,Plus,Download,Copy,Upload,Save,ArrowUpRight,Trash2,FolderOpen,FileJson,Image,Camera,History,SquareDashed} from 'lucide-react'
 import {get,set,useStore,notify,start,choose,commit,switchMode,level,persist,addEntities,update} from '../store'
@@ -59,6 +60,9 @@ function Exports(){
  return <><p>Save a portable backup with all levels, finishes and viewpoints.</p>
  <button className="wide primary" onClick={()=>download(serialize(p),p.name+'.habitat','application/json')}><FileJson/> Habitat project</button>
  {mode==='3D'&&active&&<button className="wide" onClick={async()=>{try{download(await active!.png(),p.name+'.png')}catch(e){notify(e)}}}><Image/>PNG · 3000 px</button>}
+ <button className="wide" onClick={async()=>{try{download(await glb(p),p.name+'.glb')}catch(e){notify(e)}}}>3D model · GLB</button>
+ <button className="wide" onClick={()=>download(dxf(p,get().i),p.name+'.dxf','application/dxf')}>Level DXF · metres</button>
+ <button className="wide" onClick={()=>download(schedules(p),p.name+'.csv','text/csv')}>Schedules CSV</button>
  <button className="wide" onClick={()=>{switchMode('Sheets');close()}}><SquareDashed/>Drawings & print</button>
  <button className="wide" onClick={()=>set({dialog:'versions'})}><History/>Versions & copies</button>
  </>}
@@ -112,10 +116,10 @@ function Command(){
 }
 const dialogs={projects:['Projects',Projects],new:['New project',NewProject],help:['Studio guide',Help],versions:['Versions',Versions],export:['Export',Exports],level:['Manage levels',Levels],material:['Material editor',Material],command:['Commands',Command],facade:['Window array',Facade]} as const
 export function Dialogs(){
- const {dialog}=useStore()
+ const {dialog,toast}=useStore()
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{if(dialog)ref.current?.showModal();else ref.current?.close()},[dialog])
  if(!dialog)return null
  const [title,Component]=dialogs[dialog]
- return <dialog ref={ref} className={dialog} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div><div className="dialogTitle"><h2>{title}</h2><button title="Close" onClick={close}><X/></button></div><Component/></div></dialog>
+ return <dialog ref={ref} className={dialog} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div><div className="dialogTitle"><h2>{title}</h2><button title="Close" onClick={close}><X/></button></div><Component/>{toast&&<p role="status">{toast}</p>}</div></dialog>
 }

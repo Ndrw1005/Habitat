@@ -40,17 +40,17 @@ function courtyard(){
  const {p,floor,wall,rect,label,item,open,glass,roof,tree,dining,living,kitchen,bath,bed}=builder('Courtyard House',24,19)
  p.description='A sheltered garden mediates between the living pavilion and a quiet sleeping wing. Oak fins filter afternoon light across the pool terrace.'
  const [north,east,south,west]=rect(-8,-6,8,4)
- glass(north,.35,8);glass(east,.44,7);glass(south,.255,7.45);open(south,.594,2.5,'sliding',2.86);glass(south,.86,3.6);glass(west)
+ glass(north,.35,8);glass(east,.23,3.65);glass(east,.73,4.75);glass(south,.255,7.45);open(south,.594,2.5,'sliding',2.86);glass(south,.86,3.6);glass(west)
  const [n,e,s,w]=rect(-2,-2,2,1.6,'teak')
  for(const a of [n,e,s,w])glass(a)
- label(0,0,'Garden','gravel',true);tree(0,-.2,4.9,'moss')
+ label(0,0,'Garden','gravel',true);tree(0,-.2,2.75,'moss')
  label(-5,2,'Living & dining')
  const part=wall(3,-6,3,4,'lime',.14);open(part,.24);open(part,.76)
  const cut=wall(3,-1.5,8,-1.5,'lime',.14);open(cut,.3)
  label(5,-4,'Kitchen','tile');label(5,1,'Study')
  kitchen(5.12,-5.3);living(-5.4,1.45);dining(-5.38,-3.6)
  item('shelf',5.6,-1,3.2);item('desk',5.52,1.2,2,.88);item('chair',5.5,.45);item('plant',7.3,3.22)
- item('stair',.4,-4.8,1.2,4.5,3.2,'oak',-90)
+ item('stair',.4,-4.8,1.2,4.5,3.2,'oak',90)
  roof(-8,-6,-2,4,'lime',.31,.53);roof(-2,1.6,2,4,'lime',.31,.52)
  roof(-2,-6,2,-2,'lime',.24,.13);roof(2,-6,8,4,'lime',.28,.53)
  item('deck',0,5.3,17,2.6,.23,'teak');item('pool',-3.7,7.22,9.5,2.5,.16)
@@ -64,11 +64,11 @@ function courtyard(){
  for(const [x,y,h,m] of [[-10,3,5,0],[-10,-4,7,1],[-7,-7,4,1],[-3,-7.8,6,0],[4,-7.3,6.8,1],[7.5,-7.2,5,0],[9.8,-5.4,7.2,1],[10,-.4,4.8,0],[9,6.6,3.6,0],[-9.95,7.42,2.9,1]]){
  tree(x,y,h,m?'leaf':'moss');tree(x-.65,y+.38,h*.5,'spruce')
  }
- for(const x of [-10.1,10.12]){item('deck',x,0,3.1,17,.11,'lawn',0,-.118);for(let i=0;i<14;i++)item('plant',x+Math.sin(i*45),i*1.21-8,1.1,1.1,.75+i%4*.24,i%2?'moss':'leaf')}
+ for(const x of [-10.1,10.12]){item('deck',x,0,3.1,17,.11,'lawn',0,-.118);for(let i=0;i<14;i++)tree(x+Math.sin(i*45)*.86,i*1.21-8,1.45+i%4*.24,i%2?'moss':'leaf',false,-.52)}
  floor('Private floor',3)
  const [a,b,c,d]=rect(-3,-6,7.95,1.36,'teak')
- glass(a,.6,7,2.52);glass(c,.58,8.6,2.72);glass(b,.5,5.8,2.74);open(d,.55,2.4,'fixed',1.65,.92)
- const part2=wall(2,-6,2,1.36,'lime',.15);open(part2,.52)
+ glass(a,.725,5.24,2.52);glass(c,.725,5.28,2.72);glass(c,.22,3.73,2.72);glass(b,.5,5.8,2.74);open(d,.75,2.4,'fixed',1.65,.92)
+ const part2=wall(2,-6,2,1.36,'lime',.15);open(part2,.38)
  const bathwall=wall(-3,-2.16,2,-2.16,'lime',.15); open(bathwall,.76)
  item('void',.39,-4.8,1.24,4.51,.05,'chalk',-90)
  label(-1,-3,'Landing');label(-1,0,'Bath','tile');label(5,0,'Principal suite');bath(-.6,-.43);bed(5,-3.74)
@@ -106,13 +106,13 @@ function loft(){
  if(i)floor('Mezzanine')
  const [n,e,s,w]=rect(-7,-5,7,5,'brick')
  for(let k=0;k<6;k++){glass(s,(k+.5)/6,1.94,2.5,.38);glass(n,(k+.5)/6,1.94,2.5,.38)}
- for(let k=0;k<4;k++){glass(e,(k+.5)/4,2.1,2.5,.38);if(!i&&!k)open(w,.125,1.48,'double');else glass(w,(k+.5)/4,2.1,2.5,.38)}
+ for(let k=0;k<4;k++){glass(e,(k+.5)/4,k===1&&i?1.36:2.1,2.5,.38);if(!i&&!k)open(w,.125,1.48,'double');else glass(w,(k+.5)/4,2.1,2.5,.38)}
  for(const x of [-4.6,0,4.6]){item('column',x,-.4,.22,.22,3.2,'coal');item('beam',x,0,10,.21,.26,'coal',90,2.94)}
  if(!i){kitchen(1.5,-4.3);dining(3.52,1.86);living(-2.6,2.32);item('stair',-6,-1.86,1.2,4.8,3.2,'walnut');label(1,1,'Studio','cement');item('shelf',-2.5,-4.55,3)}
  else{
  item('void',0,2.28,13.9,5.35);item('void',-6,-2.32,1.22,3.88)
  item('rail',.76,-.52,12.28)
- open(wall(3,-5,3,-.4),.78)
+ open(wall(2.33333,-5,2.33333,-.4),.78);wall(2.33333,-.4,7,-.4)
  label(-2,-2,'Bedroom');label(5,-2,'Bath','tile');bed(-1,-3.5);bath(5.1,-2.78)
  roof(-7,-5,7,5,'zinc',.2,.16,'shed',7)
  }
@@ -122,15 +122,15 @@ function loft(){
 function hillside(){
  const {p,rect,wall,open,glass,item,tree,roof,label,floor,bed,dining,kitchen,living,bath}=builder('Hillside Residence',28,24,-3.2)
  p.description='A stepped home on a south-facing slope. A double-height living space opens toward the valley, below a bridge of bedrooms.'
- p.site.slope=-16;p.site.mat='lawn';p.site.latitude=35
- const [a,b,c]=rect(-7,0,7,8,'cement');open(c,.22,4.8,'sliding',2.64);glass(c,.72,6.2);glass(b,.79,2.8)
+ p.levels[0].name='Lower ground';p.site.slope=-16;p.site.mat='lawn';p.site.latitude=35
+ const [a,b,c]=rect(-7,0,7,8,'cement');open(c,.22,4.8,'sliding',2.64);glass(c,.75,6.12);glass(b,.79,2.8)
  open(wall(0,0,0,8),.72);label(-2,5,'Guest suite');label(3,5,'Family room','tile');living(3.2,5.3);bed(-3.6,3.5)
  const stairs=()=>item('stair',-5.8,3,1.26,4.5,3.2,'teak',180)
  stairs()
  const cut=()=>item('void',-5.8,3,1.32,4.56)
  floor('Garden floor')
  const [n,e,s,w]=rect(-7,-5,7,8,'lime')
- glass(s,.5,13.25);glass(e,.63,8.3);glass(w,.7,6);open(n,.14,1.45,'double');glass(n,.64,7)
+ glass(s,.21,5.4);open(s,.5,2.16,'sliding',2.86);glass(s,.774,5.46);glass(e,.63,8.3);glass(w,.7,6);open(n,.36,1.45,'double');glass(n,.68,6.92)
  cut();item('stair',-4.24,3,1.26,4.5,3.2,'teak',180)
  kitchen(2.75,-4.32);dining(2,-.4);living(3.48,5.35);label(1,1,'Living hall','oak')
  const bathwall=wall(-3.4,-5,-3.4,-1.3);open(bathwall,.5);wall(-7,-1.3,-3.4,-1.3)
@@ -143,7 +143,7 @@ function hillside(){
  for(let i=0;i<20;i++){const x=i<10?-10.46:10.46,y=(i%10)*2.2-10;tree(x+Math.sin(i)*1.5,y,3+i%5,i%3?'leaf':'moss',i%2===0,y*Math.tan(-16*Math.PI/180))}
  floor('Bedroom floor')
  const [N,E,S,W]=rect(-7,-5,7,8,'teak')
- glass(S,.52,12.9);glass(E,.6,9);glass(N,.5,12.9);glass(W,.6,8.6)
+ glass(S,.52,12.9);glass(E,.68,7.5);glass(N,.16,3.84);glass(N,.5,4.4);glass(N,.84,3.84);glass(W,.68,7.5)
  item('void',-4.24,3,1.32,4.56);item('void',3.4,5,6.8,5.68);item('rail',3.4,2,6.8);item('rail',-.1,5,5.86,.06,1,'coal',90)
  const pts=[-7,-2.5,2.5,7]
  for(let i=0;i<3;i++){const x=(pts[i]+pts[i+1])/2;open(wall(pts[i],-.18,pts[i+1],-.18),.8);if(i)wall(pts[i],-5,pts[i],-.18);label(x,-2,i===1?'Bath':'Bedroom '+(i?2:1),i===1?'tile':'oak');if(i===1)bath(x,-2.86);else bed(x,-3.34)}

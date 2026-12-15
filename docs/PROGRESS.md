@@ -13,3 +13,9 @@ Use npm ci, npm test, npm run build and npm run e2e. GitHub has no existing Habi
 ## Milestone 2 — connected workspace
 
 Implemented SVG drafting and precision entry, inspector and layers, four editable designs, WebGL instancing and materials, walkthrough, project library, snapshots, backup, diagnostic and study panels. npm test passes 13 cases. Production build and Chrome visual run passed at 1440×900 and 390×844. Captures are in docs/gallery. Initial Sheets mode has a dimensioned plan. Next: drawing generation, challenge verification, tighten example junctions, regression coverage, offline packaging and publish.
+
+## Drawing and exchange milestone
+
+Plan creation, numerical dimensions, door edits, undo and redo, duplication, browser storage and native round trips tested through Chrome. Four example designs now clear the implemented geometry warnings. Added A3 drawing sheets with generated elevations, sections, schedules, portfolio, SVG, CSV, DXF and GLB exports. Switched GLB to ordinary shared-mesh nodes for wider reader compatibility. Initial challenge exposed a test that clicked an intersecting wall instead of the intended edge. Updated the pick location.
+
+Chrome challenge passed, including parsed DXF, validated GLB (zero errors or warnings), SVG, PNG, seasonal render comparison, human-scale navigation, area and section synchronization and exact level data round trip. Production build is split into runtime, React, Three.js, app and on-demand GLB chunks with an offline cache. Notices are compiled from installed packages.
