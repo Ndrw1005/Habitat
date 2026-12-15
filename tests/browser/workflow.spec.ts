@@ -137,7 +137,7 @@ test('parameterized gallery makes editable solids with no model errors', async (
   expect(faults).toEqual([])
 })
 test('3D hosted window manipulation edits the real opening and returns to plan', async ({ page }) => {
-  page.setDefaultTimeout(15000)
+  if (!process.env.CI) page.setDefaultTimeout(15000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('./')
@@ -180,7 +180,7 @@ test('3D hosted window manipulation edits the real opening and returns to plan',
   expect(errors).toEqual([])
 })
 test('custom boundary, bent stair, terrain and library archive recovery', async ({ page }) => {
-  page.setDefaultTimeout(14000)
+  if (!process.env.CI) page.setDefaultTimeout(14000)
   await page.goto('./')
   await button(page, 'New project').click()
   await button(page, 'Create project').click()
@@ -216,7 +216,7 @@ test('custom boundary, bent stair, terrain and library archive recovery', async 
   expect((await backup(page)).p).toEqual(p)
 })
 test('inspect generated skylight, update section and roll back a pitch edit', async ({ page }) => {
-  page.setDefaultTimeout(12000)
+  if (!process.env.CI) page.setDefaultTimeout(12000)
   await page.goto('./')
   await page.getByRole('button', { name: /Pine Cabin/ }).click()
   await button(page, 'Layers').click()
@@ -357,7 +357,9 @@ test('test a route, insert a partition, and reopen the passage with a door', asy
   await page.screenshot({ path: artifacts + '/gallery/route.png' })
   await button(page, 'Walk route').click()
   await expect(page.getByText(/Following route/)).toBeVisible()
-  await expect(page.getByText(/Following route/)).toHaveCount(0, { timeout: 18000 })
+  await expect(page.getByText(/Following route/)).toHaveCount(0, {
+    timeout: process.env.CI ? 45000 : 18000,
+  })
   await expect(page.locator('[data-walk-pin]')).toHaveAttribute('transform', /translate/)
   await page.screenshot({ path: artifacts + '/gallery/walk-route.png' })
   await button(page, 'Exit walk').click()

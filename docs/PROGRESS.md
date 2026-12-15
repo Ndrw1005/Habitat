@@ -105,3 +105,7 @@ Shared the terrain subtraction between WebGL and section drawings. Sections now 
 ## Snapshot comparison
 
 Versions can compare the current project to any named snapshot or automatic recovery entry. Shared plan framing and stable level IDs keep comparisons aligned after a basement insertion. Whole-project metric deltas use the current unit system. Chrome tested a wall edit, level switching, opening the earlier design as a new project and reopening the original changed wall at 0.42 m. The fixture lost 1.36 m² of net area while gross area grew by 1.51 m². Strict TypeScript and 46 unit tests passed.
+
+## Hosted renderer timing
+
+The next hosted run passed the route and 21 other tests. The first camera click timed out at 14 seconds while the headless runner prepared WebGL. The complete local production run at 58bacc9 passed 46 unit and 26 Chrome scenarios, including the camera and route. Hosted tests now run in three independent shards. Software rendering has longer action and video budgets, with one CI retry. Publication waits for all shards. Only the publish job receives the Pages deployment permission.

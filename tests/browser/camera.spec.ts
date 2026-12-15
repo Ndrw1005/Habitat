@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 test('compose saved perspectives, record a decodable path, print an exploded view', async ({ page }) => {
-  page.setDefaultTimeout(14000)
+  if (!process.env.CI) page.setDefaultTimeout(14000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const folder = process.env.RECORD === '1' ? 'docs' : 'test-results/artifacts'
@@ -18,7 +18,7 @@ test('compose saved perspectives, record a decodable path, print an exploded vie
   await page.screenshot({ path: folder + '/gallery/camera.png' })
   await mkdir(folder + '/examples', { recursive: true })
   if (await button('Video').count()) {
-    const dl = page.waitForEvent('download', { timeout: 18000 })
+    const dl = page.waitForEvent('download', { timeout: process.env.CI ? 45000 : 18000 })
     await button('Video').click()
     const video = await dl
     const data = await readFile(await video.path())
@@ -67,7 +67,7 @@ test('cancel a progressive render then export a tiled presentation PNG', async (
   await page.getByRole('button', { name: /Cancel render/ }).click()
   await page.getByLabel('Long edge (px)').selectOption('1600')
   await page.getByLabel('Samples').selectOption('4')
-  const wait = page.waitForEvent('download', { timeout: 50000 })
+  const wait = page.waitForEvent('download', { timeout: process.env.CI ? 110000 : 50000 })
   await button('Render PNG').click()
   const download = await wait
   const png = await readFile(await download.path())

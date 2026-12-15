@@ -10,14 +10,14 @@ import { openings, walls } from '../../src/model/schema'
 import validator from 'gltf-validator'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function file(p: Page, locator: Locator) {
-  const wait = p.waitForEvent('download', { timeout: 24000 })
+  const wait = p.waitForEvent('download', { timeout: process.env.CI ? 60000 : 24000 })
   await locator.click()
   return await readFile(await (await wait).path())
 }
 test('three-story challenge · drawings, lighting, walk, GLB, DXF, backup and major edit', async ({
   page,
 }) => {
-  test.setTimeout(150000)
+  test.setTimeout(process.env.CI ? 250000 : 150000)
   const errors: string[] = []
   page.on('pageerror', (e) => {
     errors.push(e.message)
