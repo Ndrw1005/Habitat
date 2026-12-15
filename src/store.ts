@@ -4,7 +4,7 @@ import {uid,type Entity,type Project,type Level,type Kind,type P,type View} from
 import {decode,replaceLevel,remove,subset,cloneSet,shift,changed,validate} from './model/operations'
 import {save,snapshot} from './io/storage'
 import {geometry} from './model/geometry'
-export type Tool='select'|'pan'|'room'|'wall'|'window'|'door'|'roof'|'dimension'|'note'|Kind
+export type Tool='select'|'pan'|'room'|'wall'|'window'|'door'|'roof'|'dimension'|'note'|'arc'|Kind
 export type Mode='Plan'|'3D'|'Sheets'
 export type Panel='design'|'library'|'layers'|'inspect'|'analysis'|'view'
 export type Layer='Walls'|'Openings'|'Roofs'|'Rooms'|'Objects'|'Notes'|'Site'
@@ -17,12 +17,12 @@ export type State={
  hidden:Layer[],locked:Layer[],snap:boolean,grid:number,underlay:boolean,fit:number,
  roof:boolean,isolated:boolean,explode:boolean,ortho:boolean,cut:number|null,style:'Materials'|'Clay'|'Wireframe',
  dark:boolean,focus:boolean,walking:boolean,eye:number,fov:number,view?:View,rotate:number,
- showLeft:boolean,showRight:boolean,labels:boolean
+ exposureMap:boolean,showLeft:boolean,showRight:boolean,labels:boolean
 }
 export const useStore=create<State>(()=>({
  p:blank(),i:0,sel:[],tool:'select',mode:'Plan',left:'design',right:'inspect',dialog:null,
  past:[],future:[],home:true,status:'Saved',toast:'',clipboard:[],hidden:[],locked:[],snap:true,grid:.1,underlay:false,fit:0,
- roof:true,isolated:false,explode:false,ortho:true,cut:null,style:'Materials',dark:false,focus:false,walking:false,eye:1.62,fov:55,rotate:0,showLeft:true,showRight:true,labels:true
+ roof:true,isolated:false,explode:false,ortho:true,cut:null,style:'Materials',dark:false,focus:false,walking:false,eye:1.62,fov:55,rotate:0,exposureMap:false,showLeft:true,showRight:true,labels:true
 }))
 export const get=useStore.getState,set=useStore.setState
 export const current=()=>get().p.levels[get().i]
@@ -109,7 +109,7 @@ export function keyboard(e:KeyboardEvent){
  const action:Record<string,()=>unknown>=mod?{
  z:()=>history(e.shiftKey),y:()=>history(true),c:copy,v:paste,d:duplicate,s:()=>persist().then(ok=>ok&&notify('Saved on this device')),k:()=>set({dialog:'command'}),a:()=>select(current().entities.filter(e=>!s.hidden.includes(layer(e))).map(e=>e.id))
  }:{
- v:()=>choose('select'),w:()=>choose('wall'),b:()=>choose('room'),d:()=>choose('door'),n:()=>choose('window'),m:()=>choose('dimension'),h:()=>choose('pan'),r:rotate,delete:erase,backspace:erase,'1':()=>switchMode('Plan'),'2':()=>switchMode('3D'),'3':()=>switchMode('Sheets'),f:()=>set({fit:s.fit+1}),g:()=>set({snap:!s.snap}),'?':()=>set({dialog:'help'}),'\\':()=>set({focus:!s.focus})
+ v:()=>choose('select'),w:()=>choose('wall'),a:()=>choose('arc'),p:()=>choose('mass'),b:()=>choose('room'),d:()=>choose('door'),n:()=>choose('window'),m:()=>choose('dimension'),h:()=>choose('pan'),r:rotate,delete:erase,backspace:erase,'1':()=>switchMode('Plan'),'2':()=>switchMode('3D'),'3':()=>switchMode('Sheets'),f:()=>set({fit:s.fit+1}),g:()=>set({snap:!s.snap}),'?':()=>set({dialog:'help'}),'\\':()=>set({focus:!s.focus})
  }
  const arrows:Record<string,P>={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}
  if(action[key]){e.preventDefault();action[key]()}

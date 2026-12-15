@@ -23,7 +23,7 @@ export function Model({hero}:{hero?:Project}){
  <button title="Show roofs" className={s.roof?'active':''} onClick={()=>set({roof:!s.roof})}><House/></button>
  <button title="Isolate level" className={s.isolated?'active':''} onClick={()=>set({isolated:!s.isolated})}><Layers3/></button>
  <i/></>}
- <button className={s.walking?'active':''} onClick={()=>set({walking:!s.walking,view:undefined,explode:false,sel:[]})}><Footprints/>{s.walking?'Exit walk':'Walk'}</button>
+ <button className={s.walking?'active':''} onClick={()=>set({walking:!s.walking,view:undefined,explode:false,isolated:false,cut:null,sel:[]})}><Footprints/>{s.walking?'Exit walk':'Walk'}</button>
  <button title="Save image" onClick={async()=>{try{download(await view.current!.png(),s.p.name+'.png')}catch(e){notify(e)}}}><Camera/></button></div>
  {s.walking&&<div className="precision">W A S D to move · Drag to look · Esc to exit</div>}</>}
  </>

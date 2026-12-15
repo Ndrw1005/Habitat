@@ -2,11 +2,11 @@ import * as T from 'three'
 import earcut from 'earcut'
 import pc,{type Polygon} from 'polygon-clipping'
 import {elevation,walls,openings,type Project,type Item,type P,type Entity,type Opening,type Roof} from '../model/schema'
-import {angle,box,geometry,lerp,rad,roofFaces,wallPieces,union} from '../model/geometry'
+import {itemRing,angle,box,geometry,lerp,rad,roofFaces,wallPieces,union} from '../model/geometry'
 import {layer,type State} from '../store'
 import {random,texture} from './materials'
 type V=[number,number,number]
-type Options=Pick<State,'i'|'hidden'|'roof'|'isolated'|'explode'|'style'|'sel'>
+type Options=Pick<State,'i'|'hidden'|'roof'|'isolated'|'explode'|'style'|'sel'> & {walking?:boolean}
 export type Ref={id:string,index:number}
 export function dispose(group:T.Object3D){
  const materials=new Set<T.Material>()
@@ -111,6 +111,7 @@ export function build(p:Project,s:Options){
  for(let i=0;i<=n;i++)cube((w-f)*(i/n-.5),0,h/2,f,t*.92,h,frame)
  for(const y of [f/2,h-f/2])cube(0,0,y,w,t*.94,f,frame)
  if(o.style==='ribbon'||o.style==='casement')cube(0,0,h*.7,w,t*.89,f,m)
+ if(s.walking&&o.type==='door')return
  if(glazed)cube(0,0,h/2,w-2*f,.018,h-2*f,'glass')
  else{
  cube(0,0,h/2,w-2*f,.06,h-2*f,m)
@@ -136,7 +137,8 @@ export function build(p:Project,s:Options){
  const {w,d,h,mat:m,kind:k,count:n}=e
  const part=(x:number,y:number,z:number,a:number,b:number,c:number,mt=m)=>cube(x*w,y*d,z*h,a*w,b*d,c*h,mt)
  const legs=(z:number,mt='walnut')=>{for(const a of [-1,1])for(const b of [-1,1])cube(a*w*.424,b*d*.412,h*z/2,.056,.056,h*z,mt)}
- if(k==='tree'||k==='plant'||k==='pine')vegetation(e)
+ if(k==='mass')slab([itemRing(e)],h,h,m)
+ else if(k==='tree'||k==='plant'||k==='pine')vegetation(e)
  else if(k==='stone')instance(leaf,m,0,0,h*.35,w/2,d/2,h*.64)
  else if(k==='screen'||k==='pergola'){
  for(let i=0;i<n;i++)part((i+.5)/n-.5,0,k==='screen'?.5:.96,.56/n,1,k==='screen'?1:.08)

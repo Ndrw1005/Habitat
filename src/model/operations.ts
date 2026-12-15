@@ -1,5 +1,5 @@
 import {uid,walls,openings,schema,type Entity,type Level,type P,type Project,type Wall} from './schema'
-import {add,sub,mul,dist,length,lerp,precise,openingIssue,project,dot,perp,unit,eps} from './geometry'
+import {itemRing,simple,bounds,add,sub,mul,dist,length,lerp,precise,openingIssue,project,dot,perp,unit,eps} from './geometry'
 export function validate(p:Project){
  const ids=new Set<string>()
  for(const l of p.levels){
@@ -8,6 +8,9 @@ export function validate(p:Project){
  ids.add(e.id)
  }
  for(const e of l.entities)if(!Object.hasOwn(p.materials,e.mat))throw Error('Missing material.')
+ for(const e of l.entities)if(e.type==='item'&&e.kind==='mass'){
+ if(!e.outline||!simple(itemRing(e))||e.outline.some(pt=>pt.some(n=>Math.abs(n)>.501)))throw Error('Polygon edges cannot cross or collapse.')
+ }
  for(const w of walls(l))if(length(w)<.05)throw Error('Walls must be at least 5 cm long.')
  for(const o of openings(l)){const err=openingIssue(l,o);if(err)throw Error(err)}
  }
@@ -39,6 +42,9 @@ export function cloneSet(es:Entity[],delta:P=[0,0]):Entity[]{
 }
 export function shift(l:Level,ids:string[],delta:P,handle?:'a'|'b'){
  const moved=new Map<string,P>()
+ for(const e of l.entities)if(e.type==='item'&&e.kind==='mass'){
+ if(!e.outline||!simple(itemRing(e))||e.outline.some(pt=>pt.some(n=>Math.abs(n)>.501)))throw Error('Polygon edges cannot cross or collapse.')
+ }
  for(const w of walls(l))if(ids.includes(w.id))for(const k of ['a','b'] as const)if(!handle||k===handle)moved.set(precise(w[k]).join(),precise(add(w[k],delta)))
  const ws=walls(l)
  return {...l,entities:l.entities.map((e):Entity=>{
@@ -82,4 +88,10 @@ export function newLevel(p:Project,index:number,mode:'copy'|'above'|'below'){
  const l={...from,id:uid(),name:below?'Basement':'Level '+(index+2),entities:mode==='copy'?cloneSet(from.entities):[]}
  const levels=p.levels.slice();levels.splice(below?0:index+1,0,l)
  return {...p,levels,base:p.base-(below?l.height:0)}
+}
+
+export function outlineProperties(pts:P[]){
+ const b=bounds(pts)
+ if(Math.min(b.w,b.d)<.025||!simple(pts))throw Error('Pick at least three corners without crossing edges.')
+ return {p:b.c,w:b.w,d:b.d,outline:pts.map(pt=>[(pt[0]-b.c[0])/b.w,(pt[1]-b.c[1])/b.d] as P)}
 }

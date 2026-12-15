@@ -1,5 +1,5 @@
 import {z} from 'zod'
-export const kinds=['block','column','beam','deck','pergola','rail','stair','void','sofa','bed','chair','table','desk','shelf','island','range','fridge','sink','bath','wc','rug','lamp','plant','tree','pine','pool','path','stone','screen','bench'] as const
+export const kinds=['block','column','beam','deck','pergola','rail','stair','void','sofa','bed','chair','table','desk','shelf','island','range','fridge','sink','bath','wc','rug','lamp','plant','tree','pine','pool','path','stone','screen','bench','mass'] as const
 export type Kind=typeof kinds[number]
 export const roofTypes=['flat','gable','shed','butterfly','hip'] as const
 export const styles=['single','double','sliding','glass','pocket','fixed','casement','ribbon','curtain'] as const
@@ -8,7 +8,7 @@ const base={id,name,mat:id}
 const wall=z.object({...base,type:z.literal('wall'),a:point,b:point,t:positive.max(5),h:number.min(0).max(100)})
 const opening=z.object({...base,type:z.enum(['door','window']),host:id,u:number.min(0).max(1),w:positive,h:positive,z:number.min(0),style:z.enum(styles),flip:z.boolean(),reverse:z.boolean().default(false),frame:positive.max(.3).default(.055)})
 const volume={...base,p:point,r:number,w:positive,d:positive,h:positive,z:number}
-const item=z.object({...volume,type:z.literal('item'),kind:z.enum(kinds),count:z.number().int().min(1).max(100),light:number.min(0).max(5000).default(0),group:id.optional()})
+const item=z.object({...volume,type:z.literal('item'),kind:z.enum(kinds),count:z.number().int().min(1).max(100),light:number.min(0).max(5000).default(0),group:id.optional(),outline:z.array(point).min(3).max(128).optional()})
 const roof=z.object({...volume,type:z.literal('roof'),shape:z.enum(roofTypes),pitch:number.min(0).max(75),over:number.min(0).max(10)})
 const annotation=z.object({...base,type:z.enum(['note','dimension']),a:point,b:point})
 const room=z.object({...base,type:z.literal('room'),p:point,usage:z.enum(['Interior','Outside','Void']).default('Interior')})

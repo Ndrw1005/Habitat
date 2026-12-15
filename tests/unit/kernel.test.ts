@@ -83,3 +83,54 @@ for(const create of samples)test(create.name,()=>{
  expect(issues(p)).toEqual([])
  expect(metrics(p).net).toBeGreaterThan(50)
 })
+import {arcPoints,dist,footprint,simple} from '../../src/model/geometry'
+import {outlineProperties} from '../../src/model/operations'
+import {projection,slices} from '../../src/model/drawings'
+test('arc wall interpolates a semicircle in either direction',()=>{
+ for(const side of [-1,1]){
+ const pts=arcPoints([-3,0],[0,side*3],[3,0])
+ expect(pts[0]).toEqual([-3,0]);expect(pts.at(-1)).toEqual([3,0])
+ expect(pts[Math.floor(pts.length/2)][1]*side).toBeGreaterThan(2.9)
+ for(const p of pts)expect(dist(p,[0,0])).toBeCloseTo(3,5)
+ }
+ expect(arcPoints([0,0],[1,1],[2,2])).toEqual([])
+})
+test('concave editable volumes and multi-interval cuts',()=>{
+ const outline=outlineProperties([[0,0],[5,0],[5,3],[4,3],[4,1],[1,1],[1,3],[0,3]])
+ const {l}=fixture(),e=makeItem('mass',[0,0],outline)
+ expect(slices([footprint(e,l)],2)).toEqual([[0,1],[4,5]])
+ expect(()=>outlineProperties([[0,0],[4,2],[0,2],[4,0]])).toThrow()
+})
+test('horizontal section crosses two end walls and slab',()=>{
+ const {p}=fixture()
+ expect(projection(p,0,0)).toHaveLength(3)
+ expect(projection(p,0,20)).toHaveLength(0)
+})
+import {wallBlocks,walkStep,type Walker} from '../../src/model/walk'
+test('walk respects solid walls and allows door passage',()=>{
+ const {p,l,w}=fixture()
+ expect(wallBlocks(p,0,[0,-1.66],[0,-1.8],1.65)).toBe(true)
+ l.entities.push(makeOpening(w.id,.5,'door'))
+ expect(wallBlocks(p,0,[0,-1.66],[0,-1.8],1.65)).toBe(false)
+})
+test('walk traverses stairs in both directions with an upper slab cut',()=>{
+ const {p,l}=fixture()
+ l.entities.push(makeItem('stair',[0,0],{d:3}))
+ const q=newLevel(p,0,'above')
+ q.levels[1].entities.push(makeItem('void',[0,0],{d:3}))
+ let walker:Walker={i:0,p:[0,1.6],z:0}
+ for(let i=0;i<32;i++)walker=walkStep(q,walker,[0,-.1],1.65)
+ expect(walker.z).toBeCloseTo(3.2);expect(walker.i).toBe(1)
+ for(let i=0;i<32;i++)walker=walkStep(q,walker,[0,.1],1.65)
+ expect(walker.z).toBeCloseTo(0);expect(walker.i).toBe(0)
+})
+import {floorExposure,solarPath} from '../../src/model/daylight'
+test('floor exposure distinguishes closed shell from full-height south glazing',()=>{
+ const {p,l}=fixture()
+ p.site.latitude=40
+ expect(floorExposure(p,l,355).lit).toBe(0)
+ const q=structuredClone(l)
+ q.entities.push(makeOpening(walls(q)[2].id,.5,'window',{w:5.6,z:0,h:3}))
+ expect(floorExposure(p,q,355).lit).toBeGreaterThan(.55)
+ expect(solarPath(p,355).length).toBeLessThan(solarPath(p,172).length)
+})

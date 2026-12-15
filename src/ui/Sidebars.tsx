@@ -1,5 +1,6 @@
+import {SunPath} from './SunPath'
 import {useState,type ReactNode} from 'react'
-import {MousePointer2,Hand,BrickWall,SquareDashed,DoorOpen,PanelsTopLeft,House,Type,MoveHorizontal,Armchair,Layers,PenTool,Plus,Copy,Trash2,Eye,EyeOff,Lock,LockOpen,ChevronDown,ChartNoAxesCombined,Settings2,Sun,RotateCw,Columns2,Box,ScanLine,ArrowUpRight,Group,Ungroup,AlignHorizontalSpaceAround,AlignVerticalSpaceAround,Split,Merge,SquareStack} from 'lucide-react'
+import {Pentagon,Spline,MousePointer2,Hand,BrickWall,SquareDashed,DoorOpen,PanelsTopLeft,House,Type,MoveHorizontal,Armchair,Layers,PenTool,Plus,Copy,Trash2,Eye,EyeOff,Lock,LockOpen,ChevronDown,ChartNoAxesCombined,Settings2,Sun,RotateCw,Columns2,Box,ScanLine,ArrowUpRight,Group,Ungroup,AlignHorizontalSpaceAround,AlignVerticalSpaceAround,Split,Merge,SquareStack} from 'lucide-react'
 import {useStore,set,get,select,choose,level,layers,layer,erase,duplicate,commit,update,rotate,patch,notify,addEntities,type Tool,type Layer} from '../store'
 import {catalog,makeItem,makeRoof} from '../model/catalog'
 import {fmt,elevation,round,uid,kinds,roofTypes,styles,walls,type Entity,type Kind,type P,type Level,type Project,type Item} from '../model/schema'
@@ -9,9 +10,9 @@ import {newLevel,split,merge,changed,shift} from '../model/operations'
 import {active} from '../scene/viewport'
 import {Symbol2D} from './Drawing'
 export const tools=[
- ['select','Select',MousePointer2,'V'],['pan','Pan',Hand,'H'],['wall','Wall',BrickWall,'W'],['room','Room',SquareDashed,'B'],['door','Door',DoorOpen,'D'],['window','Window',PanelsTopLeft,'N'],['roof','Roof',House,''],['stair','Stair',SquareStack,''],['dimension','Measure',MoveHorizontal,'M'],['note','Text',Type,'']
+ ['select','Select',MousePointer2,'V'],['pan','Pan',Hand,'H'],['wall','Wall',BrickWall,'W'],['room','Room',SquareDashed,'B'],['door','Door',DoorOpen,'D'],['window','Window',PanelsTopLeft,'N'],['roof','Roof',House,''],['stair','Stair',SquareStack,''],['arc','Arc wall',Spline,'A'],['mass','Polygon',Pentagon,'P'],['dimension','Measure',MoveHorizontal,'M'],['note','Text',Type,'']
 ] as const
-export const hints:Partial<Record<Tool,string>>={select:'Select or drag · Shift adds · Space pans · Scroll zooms',pan:'Drag to pan · Scroll to zoom',room:'Pick opposite corners · Type width,depth after first click',wall:'Click points · Shift locks angles · Type length · Esc finishes',door:'Click on a wall to insert a door',window:'Click on a wall to insert a window',roof:'Pick two corners of the roof footprint',dimension:'Pick two points to place a dimension',note:'Click to place text · Edit it in the inspector'}
+export const hints:Partial<Record<Tool,string>>={arc:'Click start, a point on the arc, then end · Creates editable straight segments',mass:'Click corners · Enter closes polygon · Backspace removes last point',select:'Select or drag · Shift adds · Space pans · Scroll zooms',pan:'Drag to pan · Scroll to zoom',room:'Pick opposite corners · Type width,depth after first click',wall:'Click points · Shift locks angles · Type length · Esc finishes',door:'Click on a wall to insert a door',window:'Click on a wall to insert a window',roof:'Pick two corners of the roof footprint',dimension:'Pick two points to place a dimension',note:'Click to place text · Edit it in the inspector'}
 export function Section({name,children,action,closed=false}:{name:string,children:ReactNode,action?:ReactNode,closed?:boolean}){
  const [hide,toggle]=useState(closed)
  return <section><div className="sectionTitle"><button onClick={()=>toggle(!hide)}><ChevronDown className={hide?'fold':''}/>{name}</button>{action}</div>{!hide&&children}</section>
@@ -157,6 +158,7 @@ function Analysis(){
  return <><Section name="Building totals">{Object.entries({'Gross slab':a(m.gross),'Net area':a(m.net),'Footprint':a(m.footprint),'Room volume':fmt(m.volume,p.units,3,1),'Site coverage':round(100*m.coverage,1)+'%','Floor area ratio':round(m.far,2),'Window area':a(m.glazing),'Windows / walls':round(m.wwr*100,1)+'%'}).map(([k,v])=><div className="field" key={k}><span>{k}</span><b>{v}</b></div>)}<p>All levels and walls, including partitions. Concept estimates only.</p></Section>
  <Section name={'Checks · '+warnings.length}>{warnings.length?warnings.map((w,j)=><button key={j} className="listButton" onClick={()=>{level(w.index);select([w.id])}}>{w.text}<ArrowUpRight/></button>):<p>No flagged overlaps, free wall ends or stair conflicts. No code review.</p>}</Section>
  <Light/>
+ <Section name="Sun path"><SunPath/></Section>
  <Section name="Window sunlight"><p>Estimated hours at opening center, both sides. Same-level wall shading only.</p>{windows.map(([id,label])=><button className="listButton" key={id} onClick={()=>select([id])}>{label}</button>)}</Section>
  <Section name="Surface quantities">{[...m.quantities].map(([key,v])=><div key={key} className="field"><span>{p.materials[key].name}</span><b>{a(v)}</b></div>)}<p>Room floors and both wall faces less openings. Excludes end caps and reveals.</p></Section></>
 }

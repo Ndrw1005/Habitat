@@ -23,3 +23,7 @@ Chrome challenge passed, including parsed DXF, validated GLB (zero errors or war
 ## Offline verification
 
 Static-build browser test found that Vary headers prevented cached cross-origin-mode JavaScript from matching during an offline reload. Fixed matching in the scoped asset cache. Verified an offline reload, local project restoration and lazy GLB export. Timings in benchmark.json cover one isolated warmup and zoom test, not a universal frame rate. Automatic approval review blocked public source publication pending explicit approval of the destination. No GitHub repo has been created.
+
+## Modeling and sunlight
+
+Editable concave polygons with corner handles and arc chains now share plan, solids, cut drawings and exchange. Walk mode handles straight stair ramps, slab clearance, wall collision and traversable doors. A background worker traces hourly rays to produce a floor sunlight map. The study inspector includes solar paths and a window table. Tests now include analytic ray cases, arc orientation, shape validation, stair traversal, snapshot branches, material duplication and browser editing. All 19 kernel tests and five desktop workflow tests passed.

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {walkStep} from '../model/walk'
 import {build,dispose,type Ref} from './build'
 import {solar} from '../model/analysis'
 import {elevation,openings,walls,type Project,type View,type P} from '../model/schema'
@@ -24,7 +25,7 @@ export class Viewport{
  next=0;time=0
  keys=new Set<string>()
  down?:{x:number,y:number,hit?:Ref,drag?:P}
- yaw=0;pitch=0
+ yaw=0;pitch=0;walkZ=0
  constructor(canvas:HTMLCanvasElement,s:State,hero=false){
  this.canvas=canvas;this.hero=hero;this.settings=s
  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
@@ -69,7 +70,7 @@ export class Viewport{
  update(s:State,first=false){
  const prev=this.settings;this.settings=s
  const {p,walking}=s
- if(first||prev.p.levels!==p.levels||prev.p.materials!==p.materials||prev.p.site!==p.site||prev.p.base!==p.base||prev.i!==s.i||prev.sel!==s.sel||prev.roof!==s.roof||prev.isolated!==s.isolated||prev.hidden!==s.hidden||prev.explode!==s.explode||prev.style!==s.style){
+ if(first||prev.p.levels!==p.levels||prev.p.materials!==p.materials||prev.p.site!==p.site||prev.p.base!==p.base||prev.walking!==s.walking||s.isolated&&prev.i!==s.i||prev.sel!==s.sel||prev.roof!==s.roof||prev.isolated!==s.isolated||prev.hidden!==s.hidden||prev.explode!==s.explode||prev.style!==s.style){
  const next=build(p,s)
  this.scene.remove(this.model);dispose(this.model);this.model=next;this.scene.add(next)
  }
@@ -91,7 +92,7 @@ export class Viewport{
  this.controls=this.orbit();this.controls.enabled=!walking
  this.home()
  if(walking){
- this.camera.position.set(0,elevation(p,s.i)+s.eye,p.site.d*.43);this.yaw=0;this.pitch=0;this.keys.clear();this.time=performance.now()
+ this.walkZ=elevation(p,s.i);this.camera.position.set(0,this.walkZ+s.eye,p.site.d*.43);this.yaw=0;this.pitch=0;this.keys.clear();this.time=performance.now()
  }else if(s.view){this.camera.position.fromArray(s.view.eye);this.controls.target.fromArray(s.view.target);this.controls.update()}
  }else if(s.fit!==prev.fit||prev.p.id!==p.id||s.isolated!==prev.isolated||s.explode!==prev.explode||s.isolated&&s.i!==prev.i)this.home()
  this.projection();this.request()
@@ -114,13 +115,12 @@ export class Viewport{
  this.yaw+=(down('arrowleft')-down('arrowright'))*dt*1.52
  c.rotation.set(this.pitch,this.yaw,0,'YXZ')
  const delta=rot([(down('d')-down('a'))*dt*3,(down('s')-down('w')+down('arrowdown')-down('arrowup'))*dt*3],-this.yaw)
- const l=p.levels[i],from:P=[c.position.x,c.position.z],to:P=[from[0]+delta[0],from[1]+delta[1]]
- const blocked=(q:P)=>walls(l).some(w=>{
- const t=project(q,w),d=dist(q,lerp(w.a,w.b,t))
- if(d>w.t/2+.16||d>=dist(from,lerp(w.a,w.b,project(from,w))))return false
- return !openings(l,w.id).some(o=>o.type==='door'&&o.z<.2&&o.h>eye&&Math.abs(t-o.u)*length(w)<o.w/2-.12)})
- if(!blocked(to)){c.position.x=to[0];c.position.z=to[1]}
- c.position.y=elevation(p,i)+eye
+ if(delta[0]||delta[1]){
+ const next=walkStep(p,{i,p:[c.position.x,c.position.z],z:this.walkZ},delta,eye)
+ c.position.x=next.p[0];c.position.z=next.p[1];this.walkZ=next.z
+ if(next.i!==i)set({i:next.i})
+ }
+ c.position.y=this.walkZ+eye
  }
  ray(e:PointerEvent){
  const b=this.canvas.getBoundingClientRect(),ray=new T.Raycaster()

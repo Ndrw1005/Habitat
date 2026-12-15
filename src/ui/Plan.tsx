@@ -1,13 +1,14 @@
+import {DaylightMap} from './SunPath'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Minus,Plus,Scan,Magnet,Grid2X2,Compass} from 'lucide-react'
 import {get,set,useStore,select,choose,addEntities,layer,notify,update} from '../store'
 import {type P,type Level,type Entity,uid,fmt,walls,round,type Kind} from '../model/schema'
-import {add,sub,dist,box,angle,bounds,footprint,geometry,intersect,mul,precise,lerp,nearest,clamp,rot,rad,type Room} from '../model/geometry'
+import {arcPoints,add,sub,dist,box,angle,bounds,footprint,geometry,intersect,mul,precise,lerp,nearest,clamp,rot,rad,type Room} from '../model/geometry'
 import {catalog,makeItem,makeWall,makeOpening,makeRoof} from '../model/catalog'
-import {shift} from '../model/operations'
+import {shift,changed,outlineProperties} from '../model/operations'
 import {Drawing,Dim,Symbol2D,accent,pointstr} from './Drawing'
 
-interface Drag {p:P,initial:P,kind:'pan'|'move'|'marquee',ids:string[],handle?:'a'|'b'}
+interface Drag {p:P,initial:P,kind:'pan'|'move'|'marquee',ids:string[],handle?:'a'|'b',vertex?:number}
 const draw=['wall','room','dimension','roof']
 export function Plan(){
  const s=useStore(),{p,i,sel,tool,grid,snap}=s,l=p.levels[i]
@@ -16,13 +17,14 @@ export function Plan(){
  const [center,look]=useState<P>([0,0]),[scale,zoom]=useState(40)
  const [anchor,begin]=useState<P>(),[cursor,point]=useState<P>([0,0]),[hint,indicate]=useState('')
  const [drag,hold]=useState<Drag>(),[preview,show]=useState<Level>(),[typed,type]=useState('')
+ const [vertices,plot]=useState<P[]>([])
  const [space,grab]=useState(false)
  const origin=sub(center,[width/scale/2,height/scale/2]),ws=walls(l)
  const view=(ps:P[])=>{const b=bounds(ps);look(b.c);zoom(clamp(Math.min(width/(b.w+3),height/(b.d+3)),4,250))}
  useLayoutEffect(()=>{const observer=new ResizeObserver(([e])=>resize([e.contentRect.width,e.contentRect.height]));observer.observe(svg.current!);return ()=>observer.disconnect()},[])
  useEffect(()=>{const es=l.entities.filter(e=>!sel.length||sel.includes(e.id))
  view(es.length?es.flatMap(e=>footprint(e,l)):box([0,0],p.site.w,p.site.d))},[s.fit,i,p.id,width,height])
- useEffect(()=>{begin(undefined);type('');show(undefined);hold(undefined)},[tool,i])
+ useEffect(()=>{begin(undefined);type('');show(undefined);hold(undefined);plot([])},[tool,i])
  useEffect(()=>{
  const onWheel=(e:WheelEvent)=>{e.preventDefault();const q=local(e),k=clamp(scale*Math.exp(-e.deltaY*.0018),3,650)
  look(add(center,mul(sub(q,center),1-scale/k)));zoom(k)}
@@ -49,6 +51,11 @@ export function Plan(){
  }
  indicate(label);return precise(r)
  }
+ function polygon(pts:P[]){
+ try{
+ if(addEntities([makeItem('mass',[0,0],outlineProperties(pts))])){plot([]);set({tool:'select'})}
+ }catch(e){notify(e)}
+ }
  function finish(q:P){
  if(!anchor){begin(q);return}
  if(dist(anchor,q)<.05)return
@@ -67,7 +74,12 @@ export function Plan(){
  useEffect(()=>{
  const down=(e:KeyboardEvent)=>{
  if(s.dialog||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
- if(e.key==='Escape'){begin(undefined);type('');hold(undefined);show(undefined)}
+ if(tool==='mass'&&vertices.length&&['Enter','Backspace','Delete'].includes(e.key)){
+ e.preventDefault();e.stopImmediatePropagation()
+ if(e.key==='Enter')polygon(vertices);else plot(vertices.slice(0,-1))
+ return
+ }
+ if(e.key==='Escape'){plot([]);begin(undefined);type('');hold(undefined);show(undefined)}
  if(e.code==='Space'){e.preventDefault();grab(true)}
  if(!anchor||e.metaKey||e.ctrlKey)return
  if(e.key==='Enter'){
@@ -87,6 +99,18 @@ export function Plan(){
  svg.current!.setPointerCapture(e.pointerId)
  const drag=(kind:Drag['kind'],ids:string[]=[],handle?:Drag['handle'])=>hold({p:raw,initial:[e.clientX,e.clientY],kind,ids,handle})
  if(space||tool==='pan'||e.button===1){drag('pan');return}
+ if(tool==='arc'){
+ if(vertices.length<2){plot([...vertices,q]);return}
+ const pts=arcPoints(vertices[0],vertices[1],q)
+ if(!pts.length||pts.some((pt,j)=>j>0&&dist(pts[j-1],pt)<.05)){notify('Choose three distinct points on a wider arc.');plot([]);return}
+ if(addEntities(pts.slice(1).map((v,j)=>makeWall(pts[j],v)))){plot([]);set({tool:'select'})}
+ return
+ }
+ if(tool==='mass'){
+ if(vertices.length>2&&dist(q,vertices[0])*scale<10){polygon(vertices);return}
+ if(!vertices.length||dist(q,vertices.at(-1)!)>.025)plot([...vertices,q])
+ return
+ }
  if(draw.includes(tool)){finish(q);return}
  if(tool==='door'||tool==='window'){
  const near=nearest(raw,ws)
@@ -105,6 +129,7 @@ export function Plan(){
  return
  }
  if(id){
+ if(target.hasAttribute('data-vertex')){hold({kind:'move',ids:[id],p:raw,initial:[e.clientX,e.clientY],vertex:Number(target.getAttribute('data-vertex'))});return}
  const ids=e.shiftKey?(sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]):sel.includes(id)?sel:[id]
  select(ids);if(get().sel.includes(id))drag('move',get().sel,target.getAttribute('data-handle') as Drag['handle']);return
  }
@@ -115,6 +140,15 @@ export function Plan(){
  if(drag?.kind==='pan'){look(add(center,sub(drag.p,raw)));return}
  const q=snapTo(raw,e.shiftKey,e.altKey,drag?.ids);point(q)
  if(drag?.kind==='move'&&dist(raw,drag.p)*scale>2){
+ if(drag.vertex!==undefined){
+ const obj=l.entities.find(e=>e.id===drag.ids[0])
+ if(obj?.type==='item'){
+ const pts=footprint(obj,l);pts[drag.vertex]=q
+ try{const v=outlineProperties(pts.map(pt=>rot(sub(pt,obj.p),-obj.r*rad)))
+ show(changed(l,[{...obj,...v,p:add(obj.p,rot(v.p,obj.r*rad))}]))}catch{show(undefined)}
+ }
+ return
+ }
  let delta=sub(raw,drag.p)
  const wall=ws.find(w=>w.id===drag.ids[0])
  if(drag.handle&&wall)delta=sub(q,wall[drag.handle])
@@ -138,16 +172,21 @@ export function Plan(){
  <rect x={origin[0]} y={origin[1]} width={width/scale+spacing} height={height/scale+spacing} fill="url(#grid)" transform={`translate(${-spacing/2} ${-spacing/2})`}/>
  {s.underlay&&i>0&&<g opacity=".23" pointerEvents="none"><Drawing p={p} l={p.levels[i-1]} labels={false}/></g>}
  <Drawing p={p} l={current} sel={sel} hidden={s.hidden} labels={s.labels} site size={clamp(12/scale,.135,.38)}/>
+ {s.exposureMap&&<DaylightMap/>}
  {selected?.type==='wall'&&<><Dim a={selected.a} b={selected.b} offset={-.4} size={13/scale} text={fmt(dist(selected.a,selected.b),p.units)} color={accent}/>
  {(['a','b'] as const).map(k=><circle key={k} data-id={selected.id} data-handle={k} cx={selected[k][0]} cy={selected[k][1]} r={6/scale} fill="#fff" stroke={accent} strokeWidth={2/scale} cursor="move"/>)}</>}
+  {selected?.type==='item'&&selected.kind==='mass'&&footprint(selected,current).map(([x,y],j)=><circle key={j} cx={x} cy={y} r={5/scale} data-id={selected.id} data-vertex={j} stroke={accent} strokeWidth={1.8/scale} cursor="move" fill="white"/>)}
  <g pointerEvents="none">
- {tool in catalog&&<g opacity=".65"><Symbol2D e={makeItem(tool as Kind,cursor,{r:s.rotate})} color="#f09462"/></g>}
+ {!!vertices.length&&<><polyline points={pointstr(tool==='arc'&&vertices.length===2?arcPoints(vertices[0],vertices[1],cursor):[...vertices,cursor])} stroke={accent} strokeWidth={tool==='arc'?.19:2/scale} fill={tool==='arc'?'none':accent} fillOpacity=".15"/>
+ {vertices.map(([x,y],j)=><circle key={j} cx={x} cy={y} r={(j?3:6)/scale} fill={accent}/>)}</>}
+ {tool in catalog&&tool!=='mass'&&<g opacity=".65"><Symbol2D e={makeItem(tool as Kind,cursor,{r:s.rotate})} color="#f09462"/></g>}
  {rect&&(tool==='room'||tool==='roof'||drag?.kind==='marquee')&&<rect x={rect.x} y={rect.y} width={rect.w} height={rect.d} fill={accent} fillOpacity=".12" stroke={accent} strokeWidth={1.6/scale}/>}
  {anchor&&rect&&((tool==='room'||tool==='roof')?<><Dim a={[rect.x,rect.y]} b={[rect.x+rect.w,rect.y]} text={fmt(rect.w,p.units)} size={13/scale} color={accent}/><Dim a={[rect.x,rect.y]} b={[rect.x,rect.y+rect.d]} text={fmt(rect.d,p.units)} color={accent} size={13/scale}/></>:<><line x1={anchor[0]} y1={anchor[1]} x2={cursor[0]} y2={cursor[1]} stroke={accent} strokeWidth={tool==='wall'?.2:2/scale}/><Dim a={anchor} b={cursor} offset={-.35} text={fmt(dist(anchor,cursor),p.units)} color={accent} size={13/scale}/></>)}
  {(tool!=='select'||drag?.handle)&&hint&&<g transform={`translate(${cursor}) scale(${1/scale})`}><circle r="4" fill={accent}/><text x="12" y="-10" fontSize="12" fill={accent}>{hint}</text></g>}
  </g></svg>
  <div className="compass" title="Project north" style={{transform:'rotate('+p.site.north+'deg)'}}>N<svg width="19" height="24" viewBox="0 0 20 24"><path fill="currentColor" d="M10 0L19 23L10 17L1 23Z"/><path fill="white" d="M10 3V16L3 20Z"/></svg></div>
  <div className="scale" style={{width:scaleBar*scale}}>{fmt(scaleBar,p.units,1,1)}</div>
+ {s.exposureMap&&<button className="heatLegend" onClick={()=>set({exposureMap:false})}>0 h <span/> 6+ h　×</button>}
  {anchor&&<div className="precision">{typed||'Type length or Δx,Δy'} · {p.units} ↵</div>}
  <div className="viewbar">
  <button title="Snap (G)" className={snap?'active':''} onClick={()=>set({snap:!snap})}><Magnet/></button>

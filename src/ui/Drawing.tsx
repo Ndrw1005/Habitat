@@ -1,5 +1,5 @@
 import {type Entity,type Level,type Project,type P,type Item,type Wall,fmt,walls,openings} from '../model/schema'
-import {angle,box,bounds,dist,geometry,length,lerp,rad,roofFaces,wallRing,type Room} from '../model/geometry'
+import {itemRing,angle,box,bounds,dist,geometry,length,lerp,rad,roofFaces,wallRing,type Room} from '../model/geometry'
 import {layer,type Layer} from '../store'
 export const accent='#ed582c'
 export const path=(rings:P[][])=>rings.map(r=>'M'+r.map(p=>p.join(' ')).join('L')+'Z').join('')
@@ -17,7 +17,7 @@ export function Symbol2D({e,color,selected=false}:{e:Item,color:string,selected?
  const tree=['plant','tree','pine','stone'].includes(k)
  const count=['stair','screen','shelf','sofa','pergola','rail'].includes(k)?e.count:0
  return <g transform={`translate(${e.p}) rotate(${e.r})`} stroke={stroke} strokeWidth={selected?.06:.023} fill={color} strokeLinejoin="round">
- {tree?<g opacity={k==='tree'?.66:.83}><ellipse rx={w/2} ry={d/2} strokeOpacity=".5"/><path fill="none" d={Array.from({length:14},(_,i)=>{const a=i*2.4;return 'M0 0L'+Math.cos(a)*w*.44+' '+Math.sin(a)*d*.44}).join('')} stroke="#fff" opacity=".6"/><circle r={.055} fill={stroke}/></g>:
+ {k==='mass'?<polygon points={pointstr(itemRing(e))} fillOpacity={.75}/>:tree?<g opacity={k==='tree'?.66:.83}><ellipse rx={w/2} ry={d/2} strokeOpacity=".5"/><path fill="none" d={Array.from({length:14},(_,i)=>{const a=i*2.4;return 'M0 0L'+Math.cos(a)*w*.44+' '+Math.sin(a)*d*.44}).join('')} stroke="#fff" opacity=".6"/><circle r={.055} fill={stroke}/></g>:
  <><rect x={x} y={y} width={w} height={d} rx={['sofa','chair','bed','bath','wc'].includes(k)?.12:0} fill={k==='void'?'#fff':color} fillOpacity={selected?.9:.7} strokeDasharray={k==='void'?'.12 .08':undefined}/>
  {k==='void'&&<path d={`M${x} ${y}l${w} ${d}M${x} ${-y}l${w} ${-d}`}/>}
  {Array.from({length:count},(_,i)=>k==='stair'?<path key={i} d={`M${x} ${y+d*i/count}h${w}`}/>:<path key={i} d={`M${x+w*i/count} ${y}v${d}`}/>)}

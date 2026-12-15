@@ -1,0 +1,40 @@
+import {elevation,openings,walls,type Item,type P,type Project} from './schema'
+import {rad,rot,dist,sub,length,lerp,project,clamp,contains,geometry} from './geometry'
+
+export type Walker={p:P,i:number,z:number}
+export function wallBlocks(p:Project,i:number,from:P,to:P,eye:number){
+ const l=p.levels[i]
+ return walls(l).some(w=>{
+ const t=project(to,w),d=dist(to,lerp(w.a,w.b,t))
+ if(d>w.t/2+.16||d>=dist(from,lerp(w.a,w.b,project(from,w)))-1e-8)return false
+ return !openings(l,w.id).some(o=>o.type==='door'&&o.z<.2&&o.h>eye&&Math.abs(t-o.u)*length(w)<o.w/2-.12)
+ })
+}
+export function stairFraction(stair:Item,pt:P){
+ const [x,y]=rot(sub(pt,stair.p),-stair.r*rad)
+ if(Math.abs(x)>stair.w/2||Math.abs(y)>stair.d/2+.025)return
+ return clamp(.5-y/stair.d,0,1)
+}
+export function walkStep(p:Project,walker:Walker,move:P,eye:number):Walker{
+ const {i,p:from,z}=walker
+ const goal:P=[from[0]+move[0],from[1]+move[1]]
+ const to=wallBlocks(p,i,from,goal,eye)?([[goal[0],from[1]],[from[0],goal[1]]] as P[]).find(q=>!wallBlocks(p,i,from,q,eye))||from:goal
+ // Use a continuous ramp along the stair run to avoid a jump at every nosing.
+ for(const idx of [i,i-1]){
+ const current=p.levels[idx],above=p.levels[idx+1]
+ if(!current||!above)continue
+ for(const e of current.entities){
+ if(e.type!=='item'||e.kind!=='stair'||Math.abs(e.h+e.z-current.height)>.09)continue
+ const f=stairFraction(e,to)
+ if(f===undefined)continue
+ const floor=elevation(p,idx)+e.z+f*e.h
+ if(Math.abs(floor-z)>.34)return walker
+ if(geometry(above).slab.some(shape=>contains(to,shape))&&floor+eye>elevation(p,idx+1)-above.slab)return walker
+ return {p:to,z:floor,i:f>.5?idx+1:idx}
+ }}
+ const base=elevation(p,i)
+ if(Math.abs(base-z)>.34)return walker
+ const hole=p.levels[i].entities.some(e=>e.type==='item'&&e.kind==='void'&&stairFraction(e,to)!==undefined)
+ if(hole)return walker
+ return {p:to,i,z:base}
+}

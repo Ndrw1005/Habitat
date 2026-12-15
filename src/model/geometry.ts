@@ -33,7 +33,8 @@ export function box(p:P,w:number,d:number,r=0):P[]{
 export const wallRing=(w:Wall)=>box(lerp(w.a,w.b),length(w)+w.t,w.t,angle(w.a,w.b)/rad)
 export function footprint(e:Entity,l:Level):P[]{
  if(e.type==='wall')return wallRing(e)
- if(e.type==='item'||e.type==='roof')return box(e.p,e.w,e.d,e.r)
+ if(e.type==='item')return itemRing(e).map(v=>precise(add(e.p,rot(v,e.r*rad))))
+ if(e.type==='roof')return box(e.p,e.w,e.d,e.r)
  if(e.type==='room')return [e.p]
  if('a'in e)return [e.a,e.b]
  const w=walls(l).find(w=>w.id===e.host)
@@ -108,4 +109,33 @@ export function roofFaces(e:Roof){
  if(!m)a[2]=b[2]=c[2]=f[2]=h
  const p:V=[-w,0,m],q:V=[w,0,m]
  return [[a,b,q,p],[p,q,c,f]]
+}
+
+export function itemRing(e:import('./schema').Item):P[]{
+ if(e.kind==='mass'&&e.outline)return e.outline.map(([x,y])=>[x*e.w,y*e.d])
+ return box([0,0],e.w,e.d)
+}
+export function simple(ring:P[]){
+ if(area(ring)<.0001)return false
+ for(let i=0;i<ring.length;i++){
+ const a=ring[i],b=ring[(i+1)%ring.length]
+ if(dist(a,b)<.001)return false
+ for(let j=i+2;j<ring.length;j++){
+ if(i===0&&j===ring.length-1)continue
+ const c=ring[j],d=ring[(j+1)%ring.length]
+ if(intersect(a,b,c,d))return false
+ const t=clamp(dot(sub(c,a),sub(b,a))/dist(a,b)**2,0,1)
+ if(dist(lerp(a,b,t),c)<eps)return false
+ }}
+ return true
+}
+// Circular arc that interpolates start, through and end, sampled at 10° or finer.
+export function arcPoints(a:P,b:P,c:P):P[]{
+ const v=sub(b,a),w=sub(c,a),den=2*dot(perp(v),w)
+ if(Math.abs(den)<eps||dist(a,c)<.05)return []
+ const center=add(a,mul(sub(mul(perp(v),dot(w,w)),mul(perp(w),dot(v,v))),1/den))
+ const tau=2*Math.PI,from=angle(center,a),sweep=(angle(center,c)-from+tau)%tau
+ const delta=(angle(center,b)-from+tau)%tau>sweep?sweep-tau:sweep
+ const radius=dist(a,center),count=Math.min(96,Math.max(2,Math.ceil(Math.abs(delta)/(.174533)),Math.ceil(radius*Math.abs(delta)/.8)))
+ return Array.from({length:count+1},(_,i)=>i===0?a:i===count?c:precise(add(center,rot([radius,0],from+delta*i/count))))
 }
