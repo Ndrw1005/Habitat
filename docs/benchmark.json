@@ -1,0 +1,17 @@
+{
+  "browser": "159.0.8154.59",
+  "msToFirstWebGL": 2222,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "elapsedToPlanMs": 2306,
+  "zoom": {
+    "frames": 36,
+    "durationMs": 620,
+    "meanMs": 17.2,
+    "canvas": [
+      956,
+      808
+    ]
+  },
+  "offlineReload": true,
+  "offlineGLB": true
+}

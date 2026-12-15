@@ -33,7 +33,7 @@ export function persist(){
  const p=get().p
  queue=queue.then(async()=>{
  if(get().p.id!==p.id)return true
- if(stored===p){set({status:'Saved'});return true}
+ if(stored===p){if(get().p===p)set({status:'Saved'});return true}
  try{const entry=await save(p,rev);rev=entry.rev;stored=p
  if(get().p===p){set({status:'Saved'});try{localStorage.setItem('habitatRecent',p.id)}catch{}}
  return true
@@ -43,7 +43,7 @@ export function persist(){
 }
 export async function start(p:Project,revision=0,mode:Mode='Plan',asCopy=false){
  if(get().status!=='Saved'&&!await persist()&&!asCopy)return false
- try{p=decode(p)}catch(e){notify(e);return false}
+ try{p=decode(p);p.levels.forEach(geometry)}catch(e){notify(e);return false}
  const s=useStore.getInitialState()
  rev=revision;stored=revision?p:undefined
  set({...s,p,mode,home:false,dark:get().dark,fit:get().fit+1,status:revision?'Saved':'Saving…',showLeft:window.innerWidth>720,showRight:window.innerWidth>980})
@@ -53,7 +53,10 @@ export async function start(p:Project,revision=0,mode:Mode='Plan',asCopy=false){
 }
 export function commit(project:Project,sel=get().sel,i=get().i){
  try{
- const p=decode(project)
+ decode(project)
+ const p=project
+ // Keep unchanged levels referentially stable for the geometry cache.
+ for(const l of p.levels)geometry(l)
  i=Math.max(0,Math.min(i,p.levels.length-1))
  set(s=>({past:[...s.past.slice(-79),s.p],future:[],sel,i,p,status:'Saving…'}))
  void persist();return true

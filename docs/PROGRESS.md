@@ -19,3 +19,7 @@ Implemented SVG drafting and precision entry, inspector and layers, four editabl
 Plan creation, numerical dimensions, door edits, undo and redo, duplication, browser storage and native round trips tested through Chrome. Four example designs now clear the implemented geometry warnings. Added A3 drawing sheets with generated elevations, sections, schedules, portfolio, SVG, CSV, DXF and GLB exports. Switched GLB to ordinary shared-mesh nodes for wider reader compatibility. Initial challenge exposed a test that clicked an intersecting wall instead of the intended edge. Updated the pick location.
 
 Chrome challenge passed, including parsed DXF, validated GLB (zero errors or warnings), SVG, PNG, seasonal render comparison, human-scale navigation, area and section synchronization and exact level data round trip. Production build is split into runtime, React, Three.js, app and on-demand GLB chunks with an offline cache. Notices are compiled from installed packages.
+
+## Offline verification
+
+Static-build browser test found that Vary headers prevented cached cross-origin-mode JavaScript from matching during an offline reload. Fixed matching in the scoped asset cache. Verified an offline reload, local project restoration and lazy GLB export. Timings in benchmark.json cover one isolated warmup and zoom test, not a universal frame rate. Automatic approval review blocked public source publication pending explicit approval of the destination. No GitHub repo has been created.

@@ -29,7 +29,7 @@ export class Viewport{
  this.canvas=canvas;this.hero=hero;this.settings=s
  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
  const r=this.renderer
- r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+ r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFShadowMap
  r.toneMapping=T.ACESFilmicToneMapping
  this.sun.castShadow=true;this.sun.shadow.mapSize.setScalar(hero?2048:2048);this.sun.shadow.normalBias=.018;this.sun.shadow.bias=-.00018;this.sun.shadow.radius=2.4
  this.ground.rotation.x=-Math.PI/2;this.ground.receiveShadow=true
@@ -69,10 +69,11 @@ export class Viewport{
  update(s:State,first=false){
  const prev=this.settings;this.settings=s
  const {p,walking}=s
- if(first||prev.p!==p||prev.i!==s.i||prev.sel!==s.sel||prev.roof!==s.roof||prev.isolated!==s.isolated||prev.hidden!==s.hidden||prev.explode!==s.explode||prev.style!==s.style){
+ if(first||prev.p.levels!==p.levels||prev.p.materials!==p.materials||prev.p.site!==p.site||prev.p.base!==p.base||prev.i!==s.i||prev.sel!==s.sel||prev.roof!==s.roof||prev.isolated!==s.isolated||prev.hidden!==s.hidden||prev.explode!==s.explode||prev.style!==s.style){
  const next=build(p,s)
  this.scene.remove(this.model);dispose(this.model);this.model=next;this.scene.add(next)
  }
+ this.renderer.shadowMap.needsUpdate=true;
  const {vector,altitude}=solar(p),clear=p.sun.sky==='Clear',studio=p.sun.sky==='Studio',brightness=studio?1:clamp((altitude+7)/32,.08,1)
  const span=Math.max(20,p.site.w,p.site.d)
  this.sky.color.set(studio?'#fafafa':altitude<0?'#9eb8ed':'#fffcf7');this.sky.groundColor.set('#d8c5ad');this.sky.intensity=(clear?1.78:2.56)*brightness

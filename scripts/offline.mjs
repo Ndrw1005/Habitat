@@ -16,7 +16,7 @@ self.addEventListener('fetch', event=>{
  if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope))return
  event.respondWith((async()=>{
  const c=await caches.open(cache)
- const hit=await c.match(event.request.mode==='navigate'?'./index.html':event.request,{ignoreSearch:true})
+ const hit=await c.match(event.request.mode==='navigate'?'./index.html':event.request,{ignoreSearch:true,ignoreVary:true})
  return hit || fetch(event.request)
  })())
 })

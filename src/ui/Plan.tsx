@@ -21,7 +21,7 @@ export function Plan(){
  const view=(ps:P[])=>{const b=bounds(ps);look(b.c);zoom(clamp(Math.min(width/(b.w+3),height/(b.d+3)),4,250))}
  useLayoutEffect(()=>{const observer=new ResizeObserver(([e])=>resize([e.contentRect.width,e.contentRect.height]));observer.observe(svg.current!);return ()=>observer.disconnect()},[])
  useEffect(()=>{const es=l.entities.filter(e=>!sel.length||sel.includes(e.id))
- view(es.flatMap(e=>footprint(e,l)))},[s.fit,i,p.id,width,height])
+ view(es.length?es.flatMap(e=>footprint(e,l)):box([0,0],p.site.w,p.site.d))},[s.fit,i,p.id,width,height])
  useEffect(()=>{begin(undefined);type('');show(undefined);hold(undefined)},[tool,i])
  useEffect(()=>{
  const onWheel=(e:WheelEvent)=>{e.preventDefault();const q=local(e),k=clamp(scale*Math.exp(-e.deltaY*.0018),3,650)
@@ -135,7 +135,7 @@ export function Plan(){
  return <div className="plan">
  <svg ref={svg} data-testid="plan" width="100%" height="100%" viewBox={`${origin.join(' ')} ${width/scale} ${height/scale}`} style={{cursor:space||tool==='pan'?'grab':tool==='select'?'default':'crosshair'}} onContextMenu={e=>e.preventDefault()} onPointerDown={pointerDown} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{hold(undefined);show(undefined)}}>
  <defs><pattern id="grid" patternUnits="userSpaceOnUse" width={spacing} height={spacing}><circle cx={spacing/2} cy={spacing/2} r={.84/scale} fill="#a6aaa5" opacity=".67"/></pattern></defs>
- <rect x={origin[0]} y={origin[1]} width={width/scale} height={height/scale} fill="url(#grid)" transform={`translate(${-spacing/2} ${-spacing/2})`}/>
+ <rect x={origin[0]} y={origin[1]} width={width/scale+spacing} height={height/scale+spacing} fill="url(#grid)" transform={`translate(${-spacing/2} ${-spacing/2})`}/>
  {s.underlay&&i>0&&<g opacity=".23" pointerEvents="none"><Drawing p={p} l={p.levels[i-1]} labels={false}/></g>}
  <Drawing p={p} l={current} sel={sel} hidden={s.hidden} labels={s.labels} site size={clamp(12/scale,.135,.38)}/>
  {selected?.type==='wall'&&<><Dim a={selected.a} b={selected.b} offset={-.4} size={13/scale} text={fmt(dist(selected.a,selected.b),p.units)} color={accent}/>
