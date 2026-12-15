@@ -1,0 +1,37 @@
+import {z} from 'zod'
+export const kinds=['block','column','beam','deck','pergola','rail','stair','void','sofa','bed','chair','table','desk','shelf','island','range','fridge','sink','bath','wc','rug','lamp','plant','tree','pine','pool','path','stone','screen','bench'] as const
+export type Kind=typeof kinds[number]
+export const roofTypes=['flat','gable','shed','butterfly','hip'] as const
+export const styles=['single','double','sliding','glass','pocket','fixed','casement','ribbon','curtain'] as const
+const number=z.number().finite().min(-10000).max(10000), positive=number.min(.01).max(1000),id=z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/), point=z.tuple([number,number]), name=z.string().max(150),color=z.string().regex(/^#[0-9a-f]{6}$/i)
+const base={id,name,mat:id}
+const wall=z.object({...base,type:z.literal('wall'),a:point,b:point,t:positive.max(5),h:number.min(0).max(100)})
+const opening=z.object({...base,type:z.enum(['door','window']),host:id,u:number.min(0).max(1),w:positive,h:positive,z:number.min(0),style:z.enum(styles),flip:z.boolean(),reverse:z.boolean().default(false),frame:positive.max(.3).default(.055)})
+const volume={...base,p:point,r:number,w:positive,d:positive,h:positive,z:number}
+const item=z.object({...volume,type:z.literal('item'),kind:z.enum(kinds),count:z.number().int().min(1).max(100),light:number.min(0).max(5000).default(0),group:id.optional()})
+const roof=z.object({...volume,type:z.literal('roof'),shape:z.enum(roofTypes),pitch:number.min(0).max(75),over:number.min(0).max(10)})
+const annotation=z.object({...base,type:z.enum(['note','dimension']),a:point,b:point})
+const room=z.object({...base,type:z.literal('room'),p:point,usage:z.enum(['Interior','Outside','Void']).default('Interior')})
+export const entity=z.discriminatedUnion('type',[wall,opening,item,roof,annotation,room])
+const level=z.object({id,name,height:positive.min(.5).max(100),slab:positive.max(2),entities:z.array(entity).max(5000)})
+const surface=z.object({name,color,texture:z.enum(['plain','wood','concrete','brick','stone','tile','grass','metal','fabric','water']),rough:number.min(0).max(1),metal:number.min(0).max(1),opacity:number.min(.02).max(1),scale:positive,angle:number})
+export const schema=z.object({version:z.literal(1),id,name,units:z.enum(['m','ft']),levels:z.array(level).min(1).max(50),base:number,site:z.object({w:positive,d:positive,slope:number.min(-60).max(60),north:number,latitude:number.min(-90).max(90),mat:id}),sun:z.object({day:z.number().int().min(1).max(365),time:number.min(0).max(24),sky:z.enum(['Clear','Overcast','Studio']),exposure:positive.max(5)}),materials:z.record(id,surface),views:z.array(z.object({name,eye:z.tuple([number,number,number]),target:z.tuple([number,number,number]),fov:number.min(10).max(120)})).default([]),description:z.string().max(3000).default('')})
+export type Project=z.infer<typeof schema>
+export type Level=z.infer<typeof level>
+export type Entity=z.infer<typeof entity>
+export type Item=z.infer<typeof item>
+export type Roof=z.infer<typeof roof>
+export type Wall=z.infer<typeof wall>
+export type Opening=z.infer<typeof opening>
+export type RoomTag=z.infer<typeof room>
+export type Surface=z.infer<typeof surface>
+export type P=[number,number]
+export type View=Project['views'][number]
+export const uid=()=>crypto.randomUUID()
+export const walls=(l:Level)=>l.entities.filter((e):e is Wall=>e.type==='wall')
+export const openings=(l:Level,host?:string)=>l.entities.filter((e):e is Opening=>(e.type==='door'||e.type==='window')&&(!host||e.host===host))
+export const elevation=(p:Project,i:number)=>p.base+p.levels.slice(0,i).reduce((s,l)=>s+l.height,0)
+export const wallHeight=(l:Level,w:Wall)=>w.h||l.height
+export const round=(n:number,k=3)=>Number(n.toFixed(k))
+export function fmt(n:number,units:Project['units'],power=1,places=2){
+return (n*(units==='ft'?1/.3048:1)**power).toFixed(places)+' '+units+['','', '²','³'][power]}
