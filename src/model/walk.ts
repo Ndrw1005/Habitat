@@ -64,3 +64,29 @@ export function walkStep(p: Project, walker: Walker, move: P, eye: number): Walk
   if (hole) return walker
   return { p: to, i, z: base }
 }
+
+// Sample a clearance path by distance so playback speed is independent of grid size.
+export function guidedWalk(path: P[]) {
+  const distance = [0]
+  for (let i = 1; i < path.length; i++) distance.push(distance[i - 1] + dist(path[i - 1], path[i]))
+  const total = distance.at(-1)!
+  function at(offset: number): P {
+    if (offset >= total) return path.at(-1)!
+    if (offset <= 0) return path[0]
+    let low = 0,
+      high = distance.length - 1
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2)
+      if (distance[mid] < offset) low = mid
+      else high = mid
+    }
+    return lerp(path[low], path[high], (offset - distance[low]) / (distance[high] - distance[low]))
+  }
+  return {
+    total,
+    pose: (offset: number) => {
+      const [x, y] = sub(at(offset + 0.72), at(offset - 0.15))
+      return { p: at(offset), yaw: Math.atan2(-x, -y) }
+    },
+  }
+}

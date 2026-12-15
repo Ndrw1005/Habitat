@@ -106,6 +106,7 @@ export const tools = [
   ['note', 'Text', Type, ''],
 ] as const
 export const hints: Partial<Record<Tool, string>> = {
+  route: 'Pick two floor points · Green is reachable · Rust is disconnected · Esc exits',
   arc: 'Click start, a point on the arc, then end · Creates editable straight segments',
   mass: 'Click corners · Enter closes polygon · Backspace removes last point',
   select: 'Select or drag · Shift adds · Space pans · Scroll zooms',
@@ -1164,6 +1165,42 @@ function Analysis() {
           </div>
         ))}
         <p>All levels and walls, including partitions. Concept estimates only.</p>
+      </Section>
+      <Section name="Circulation">
+        <Range
+          name="Clear width"
+          value={s.passage}
+          min={0.4}
+          max={1.8}
+          step={0.05}
+          unit=" m"
+          onChange={(passage) => set({ passage })}
+        />
+        <Check
+          name="Include furniture"
+          value={s.furniture}
+          onChange={(furniture) => set({ furniture })}
+        />
+        <button
+          className="wide"
+          onClick={() =>
+            set({
+              mode: 'Plan',
+              tool: s.tool === 'route' ? 'select' : 'route',
+              waypoints: [],
+              exposureMap: false,
+              sel: [],
+              walking: false,
+            })
+          }
+        >
+          {s.tool === 'route' ? 'Close route study' : 'Test clear paths'}
+        </button>
+        <p>
+          Green shows clear floor around a circular footprint. Pick A and B to test a route. Rust marks
+          disconnected areas. Open doors, 1.95 m headroom at walls, one floor. Approximate grid, no code
+          check.
+        </p>
       </Section>
       <Section name={'Checks · ' + warnings.length}>
         {warnings.length ? (

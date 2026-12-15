@@ -55,3 +55,7 @@ Portfolio can issue a multi-page set with plans, roofs, four elevations, a selec
 ## Multistory solar projection
 
 Replaced floor-only wall ray checks with a worker projecting three-dimensional obstruction faces onto a bounded floor grid. Folded roofs, skylight frames, glazing bars, floor slabs, cutouts, structural volumes and screen fins contribute. Compare orientations evaluates eight plan north settings on three days without changing the building. The new tests verify skylight light through a void, shadowing by overhangs and reversal of solar access. 37 kernel tests passed. Chrome tested the map and orientation selection with undo. The separate window center estimate remains a same-floor wall check.
+
+## Clearance and route playback
+
+Circulation estimates floor clearance with a bounded distance field. A flood fill maps connected space and a sample route across open doorways. Walk route plays the path in 3D with a live location marker, and a touch movement pad complements keyboard and drag. Start a free walk by right-clicking in the plan. Chrome exercised a clear route, a partition that blocked it, insertion of a door and playback through the restored opening. All 39 kernel cases passed.

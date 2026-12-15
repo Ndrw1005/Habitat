@@ -6,7 +6,18 @@ import { decode, replaceLevel, remove, subset, cloneSet, shift, changed } from '
 import { save } from './io/storage'
 import { geometry } from './model/geometry'
 export type Tool =
-  'select' | 'pan' | 'room' | 'wall' | 'window' | 'door' | 'roof' | 'dimension' | 'note' | 'arc' | Kind
+  | 'route'
+  | 'select'
+  | 'pan'
+  | 'room'
+  | 'wall'
+  | 'window'
+  | 'door'
+  | 'roof'
+  | 'dimension'
+  | 'note'
+  | 'arc'
+  | Kind
 export type Mode = 'Plan' | '3D' | 'Sheets'
 export type Panel = 'design' | 'library' | 'layers' | 'inspect' | 'analysis' | 'view'
 export type Layer = 'Walls' | 'Openings' | 'Roofs' | 'Rooms' | 'Objects' | 'Notes' | 'Site'
@@ -66,11 +77,15 @@ export type State = {
   style: 'Materials' | 'Clay' | 'Wireframe'
   dark: boolean
   focus: boolean
+  walkPath?: P[]
   walking: boolean
   eye: number
   fov: number
   view?: View
   rotate: number
+  passage: number
+  furniture: boolean
+  waypoints: P[]
   exposureMap: boolean
   showLeft: boolean
   showRight: boolean
@@ -105,10 +120,14 @@ export const useStore = create<State>(() => ({
   style: 'Materials',
   dark: false,
   focus: false,
+  walkPath: undefined,
   walking: false,
   eye: 1.62,
   fov: 55,
   rotate: 0,
+  passage: 0.75,
+  furniture: true,
+  waypoints: [],
   exposureMap: false,
   showLeft: true,
   showRight: true,
@@ -289,7 +308,7 @@ export function switchMode(mode: Mode) {
   })
 }
 export function level(i: number) {
-  set({ i, sel: [], tool: 'select', walking: false, fit: get().fit + 1, view: undefined })
+  set({ i, sel: [], waypoints: [], tool: 'select', walking: false, fit: get().fit + 1, view: undefined })
 }
 export function rotate() {
   const { sel, tool } = get()
@@ -371,4 +390,19 @@ export function keyboard(e: KeyboardEvent) {
     e.preventDefault()
     update(shift(current(), s.sel, arrows[key].map((x) => x * (e.shiftKey ? 1 : s.grid)) as P))
   }
+}
+
+export function startWalk(walkPath?: P[]) {
+  set({
+    mode: '3D',
+    tool: 'select',
+    right: 'view',
+    walking: true,
+    view: undefined,
+    explode: false,
+    isolated: false,
+    cut: null,
+    sel: [],
+    walkPath,
+  })
 }

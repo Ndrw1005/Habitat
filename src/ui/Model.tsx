@@ -1,6 +1,9 @@
+import { bounds, footprint } from '../model/geometry'
+import { pointstr } from './Drawing'
+import { boundary } from '../model/site'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Scan, Footprints, Box, Layers3, Camera, House } from 'lucide-react'
-import { useStore, set, notify } from '../store'
+import { useStore, set, notify, startWalk } from '../store'
 import type { Project } from '../model/schema'
 import { Viewport } from '../scene/viewport'
 import { Drawing } from './Drawing'
@@ -69,16 +72,7 @@ export function Model({ hero }: { hero?: Project }) {
             )}
             <button
               className={s.walking ? 'active' : ''}
-              onClick={() =>
-                set({
-                  walking: !s.walking,
-                  view: undefined,
-                  explode: false,
-                  isolated: false,
-                  cut: null,
-                  sel: [],
-                })
-              }
+              onClick={() => (s.walking ? set({ walking: false, walkPath: undefined }) : startWalk())}
             >
               <Footprints />
               {s.walking ? 'Exit walk' : 'Walk'}
@@ -96,9 +90,68 @@ export function Model({ hero }: { hero?: Project }) {
               <Camera />
             </button>
           </div>
-          {s.walking && <div className="precision">W A S D to move · Drag to look · Esc to exit</div>}
+          {s.walking && (
+            <>
+              <WalkMap />
+              <div className="precision">
+                {s.walkPath && s.walkPath.length > 1
+                  ? 'Following route · Drag to take control'
+                  : matchMedia('(pointer:coarse)').matches
+                    ? 'Drag pad to move · Swipe to look'
+                    : 'W A S D to move · Drag to look · Esc to exit'}
+              </div>
+              <div
+                className="joystick"
+                aria-label="Movement pad"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                }}
+                onPointerMove={(e) => {
+                  const el = e.currentTarget
+                  if (!el.hasPointerCapture(e.pointerId)) return
+                  const b = el.getBoundingClientRect(),
+                    x = e.clientX - b.x - b.width / 2,
+                    y = e.clientY - b.y - b.height / 2,
+                    r = Math.max(40, Math.hypot(x, y))
+                  el.style.setProperty('--joy-x', (x / r) * 30 + 'px')
+                  el.style.setProperty('--joy-y', (y / r) * 30 + 'px')
+                  view.current?.drive([x / r, y / r])
+                }}
+                onLostPointerCapture={(e) => {
+                  e.currentTarget.style.cssText = ''
+                  view.current?.drive([0, 0])
+                }}
+              >
+                <i />
+              </div>
+            </>
+          )}
         </>
       )}
     </>
+  )
+}
+
+function WalkMap() {
+  const { p, i, walkPath } = useStore()
+  const l = p.levels[i],
+    b = bounds([...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))])
+  const f = Math.max(b.w, b.d) / 145
+  return (
+    <svg
+      className="walkMap"
+      aria-label="Walking position"
+      viewBox={[b.x - 2 * f, b.y - 2 * f, b.w + 4 * f, b.d + 4 * f].join(' ')}
+    >
+      <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />
+      {walkPath && (
+        <polyline points={pointstr(walkPath)} stroke="#137a66" strokeWidth={2 * f} fill="none" />
+      )}
+      <g data-walk-pin="">
+        <g transform={`scale(${f})`}>
+          <path d="M0 -9L6 5L0 3L-6 5Z" fill="#ed5120" stroke="#fff" strokeWidth="1.4" />
+        </g>
+      </g>
+    </svg>
   )
 }

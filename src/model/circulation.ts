@@ -1,0 +1,166 @@
+import { type Level, type P, walls, openings } from './schema'
+import {
+  bounds,
+  box,
+  dist,
+  footprint,
+  geometry,
+  angle,
+  lerp,
+  rad,
+  rot,
+  add,
+  wallPieces,
+} from './geometry'
+import { slices } from './drawings'
+
+// Two passes of the lower envelope of squared distances to occupied grid sites.
+// Coordinates in the distance field are integer cell centers.
+function transform(data: Float64Array, offset: number, stride: number, n: number) {
+  const points = new Int32Array(n),
+    limits = new Float64Array(n + 1),
+    f = new Float64Array(n)
+  for (let j = 0; j < n; j++) f[j] = data[offset + j * stride]
+  let k = 0
+  limits[0] = -Infinity
+  limits[1] = Infinity
+  for (let q = 1; q < n; q++) {
+    let s: number
+    while (true) {
+      const v = points[k]
+      s = (f[q] + q * q - f[v] - v * v) / (2 * (q - v))
+      if (s > limits[k]) break
+      k--
+    }
+    k++
+    points[k] = q
+    limits[k] = s
+    limits[k + 1] = Infinity
+  }
+  k = 0
+  for (let j = 0; j < n; j++) {
+    while (limits[k + 1] < j) k++
+    const v = points[k]
+    data[offset + j * stride] = (j - v) ** 2 + f[v]
+  }
+}
+
+const cache = new WeakMap<Level, Map<boolean, ReturnType<typeof field>>>()
+function field(l: Level, furniture: boolean) {
+  const slab = geometry(l).slab
+  const b = bounds(slab.flat(2)),
+    step = Math.max(0.035, b.w / 450, b.d / 450)
+  const nx = Math.ceil(b.w / step) + 2,
+    ny = Math.ceil(b.d / step) + 2,
+    x = b.x - step,
+    y = b.y - step
+  const data = new Float64Array(nx * ny)
+  function paint(poly: P[][], value: number) {
+    const rect = bounds(poly[0])
+    const last = Math.min(ny, Math.ceil((rect.y + rect.d - y) / step))
+    for (let row = Math.max(0, Math.floor((rect.y - y) / step)); row < last; row++)
+      for (const [a, b] of slices(poly, y + (row + 0.5) * step)) {
+        const j = Math.max(0, Math.ceil((a - x) / step - 0.5)),
+          k = Math.min(nx, Math.ceil((b - x) / step - 0.5))
+        if (k > j) data.fill(value, row * nx + j, row * nx + k)
+      }
+  }
+  for (const poly of slab) paint(poly, 1e9)
+  for (const w of walls(l)) {
+    const a = angle(w.a, w.b),
+      mid = lerp(w.a, w.b)
+    for (const seg of wallPieces(l, w))
+      if (seg.z - seg.h / 2 < 1.95 && seg.z + seg.h / 2 > 0.02)
+        paint([box(add(mid, rot([seg.x, 0], a)), seg.w, w.t, a / rad)], 0)
+    for (const o of openings(l, w.id)) {
+      const c = lerp(w.a, w.b, o.u)
+      if (o.type !== 'door' || o.z > 0.02 || o.h - o.frame < 1.95) paint([box(c, o.w, w.t, a / rad)], 0)
+      else
+        for (const i of [-1, 1])
+          paint([box(add(c, rot([(i * (o.w - o.frame)) / 2, 0], a)), o.frame, w.t, a / rad)], 0)
+    }
+  }
+  for (const e of l.entities)
+    if (
+      e.type === 'item' &&
+      e.z < 1.95 &&
+      e.z + e.h > 0.035 &&
+      !['rug', 'path', 'deck', 'pergola'].includes(e.kind) &&
+      (furniture ||
+        ['mass', 'block', 'beam', 'column', 'stair', 'rail', 'screen', 'void'].includes(e.kind))
+    )
+      paint([footprint(e, l)], 0)
+  for (let row = 0; row < ny; row++) transform(data, row * nx, 1, nx)
+  for (let col = 0; col < nx; col++) transform(data, col, nx, ny)
+  return { data, step, x, y, nx, ny }
+}
+
+export function circulation(l: Level, width: number, furniture = true, from?: P, to?: P) {
+  const store = cache.get(l) ?? new Map<boolean, ReturnType<typeof field>>()
+  if (!store.has(furniture)) store.set(furniture, field(l, furniture))
+  cache.set(l, store)
+  const { data, step, nx, ny, x, y } = store.get(furniture)!
+  const enough = (k: number) => (Math.sqrt(data[k]) - 0.5) * step * 2 >= width
+  const pos = (k: number): P => [x + ((k % nx) + 0.5) * step, y + (Math.floor(k / nx) + 0.5) * step]
+  function index(p: P) {
+    const a = Math.floor((p[0] - x) / step),
+      b = Math.floor((p[1] - y) / step)
+    return a < 0 || a >= nx || b < 0 || b >= ny ? -1 : b * nx + a
+  }
+  const start = from ? index(from) : -1,
+    end = to ? index(to) : -1
+  const prior = new Int32Array(data.length).fill(-1),
+    queue = new Int32Array(data.length)
+  let n = 0
+  if (start >= 0 && enough(start)) {
+    queue[n++] = start
+    prior[start] = start
+  }
+  for (let j = 0; j < n; j++) {
+    const k = queue[j]
+    for (const d of [-1, 1, nx, -nx, 1 + nx, 1 - nx, -1 + nx, -1 - nx]) {
+      if (prior[k + d] !== -1 || !enough(k + d)) continue
+      if (Math.abs(d) > 1 && Math.abs(d) !== nx) {
+        const vertical = Math.sign(d) * nx
+        if (!enough(k + vertical) || !enough(k + d - vertical)) continue
+      }
+      prior[k + d] = k
+      queue[n++] = k + d
+    }
+  }
+  const route: P[] = []
+  let distance = 0,
+    clearance = Infinity
+  if (end >= 0 && prior[end] >= 0) {
+    for (let k = end; ; k = prior[k]) {
+      route.push(pos(k))
+      clearance = Math.min(clearance, (Math.sqrt(data[k]) - 0.5) * step * 2)
+      if (start === k) break
+      distance += dist(pos(k), pos(prior[k]))
+    }
+    route.reverse()
+  }
+  let free = 0
+  const paths = ['', '']
+  for (let row = 0; row < ny; row++) {
+    for (let col = 0; col < nx;) {
+      const k = row * nx + col
+      if (!enough(k)) {
+        col++
+        continue
+      }
+      const active = Number(!from || prior[k] >= 0)
+      const a = col
+      do {
+        col++
+        free++
+      } while (
+        col < nx &&
+        enough(row * nx + col) &&
+        active === Number(!from || prior[row * nx + col] >= 0)
+      )
+      paths[active] += 'M' + a + ' ' + row + 'h' + (col - a) + 'v1H' + a + 'Z'
+    }
+  }
+  return { paths, route, distance, clearance, free, reachable: n, step, x, y }
+}

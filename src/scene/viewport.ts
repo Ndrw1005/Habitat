@@ -3,7 +3,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Handles } from './handles'
 import { studioSky } from './environment'
-import { walkStep } from '../model/walk'
+import { walkStep, guidedWalk } from '../model/walk'
 import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
 import { elevation, type View, type P } from '../model/schema'
@@ -36,6 +36,9 @@ export class Viewport {
   yaw = 0
   pitch = 0
   walkZ = 0
+  travel?: ReturnType<typeof guidedWalk>
+  traveled = 0
+  stick: P = [0, 0]
   constructor(canvas: HTMLCanvasElement, s: State, hero = false) {
     this.canvas = canvas
     this.hero = hero
@@ -54,7 +57,7 @@ export class Viewport {
     r.shadowMap.type = T.PCFShadowMap
     r.toneMapping = T.ACESFilmicToneMapping
     this.sun.castShadow = true
-    this.sun.shadow.mapSize.setScalar(hero ? 2048 : 2048)
+    this.sun.shadow.mapSize.setScalar(2048)
     this.sun.shadow.normalBias = 0.018
     this.sun.shadow.bias = -0.00018
     this.sun.shadow.radius = 2.4
@@ -214,8 +217,15 @@ export class Viewport {
       this.home()
       if (walking) {
         this.walkZ = elevation(p, s.i)
-        this.camera.position.set(0, this.walkZ + s.eye, p.site.d * 0.43)
-        this.yaw = 0
+        const [x, y] = s.walkPath?.[0] ?? [
+          p.site.center?.[0] ?? 0,
+          (p.site.center?.[1] ?? 0) + p.site.d * 0.43,
+        ]
+        this.camera.position.set(x, this.walkZ + s.eye, y)
+        this.travel = s.walkPath && s.walkPath.length > 1 ? guidedWalk(s.walkPath) : undefined
+        this.traveled = 0
+        this.stick = [0, 0]
+        this.yaw = this.travel?.pose(0).yaw ?? 0
         this.pitch = 0
         this.keys.clear()
         this.time = performance.now()
@@ -243,7 +253,12 @@ export class Viewport {
     if (this.settings.walking) {
       this.walk(Math.min(0.06, (now - this.time) / 1000))
       this.time = now
-      if (this.keys.size) this.request()
+      if (this.keys.size || this.travel || this.stick[0] || this.stick[1]) this.request()
+      const marker = this.canvas.parentElement?.querySelector('[data-walk-pin]')
+      marker?.setAttribute(
+        'transform',
+        `translate(${this.camera.position.x} ${this.camera.position.z}) rotate(${(-this.yaw * 180) / Math.PI})`,
+      )
     }
     this.renderer.render(this.scene, this.camera)
     this.handles?.draw()
@@ -256,24 +271,53 @@ export class Viewport {
     )
       return
     const k = e.key.toLowerCase()
+    if (!['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) return
     if (e.type === 'keyup') this.keys.delete(k)
     else {
+      this.stopTravel()
       if (!this.keys.size) this.time = performance.now()
       this.keys.add(k)
     }
     this.request()
   }
-  blur = () => this.keys.clear()
+  stopTravel() {
+    if (!this.travel) return
+    this.travel = undefined
+    set({ walkPath: undefined })
+  }
+  drive(v: P) {
+    this.stopTravel()
+    if (!this.stick[0] && !this.stick[1]) this.time = performance.now()
+    this.stick = v
+    this.request()
+  }
+  blur = () => {
+    this.keys.clear()
+    this.stick = [0, 0]
+  }
   walk(dt: number) {
     const c = this.camera,
       { p, i, eye } = this.settings,
       down = (k: string) => (this.keys.has(k) ? 1 : 0)
+    if (this.travel) {
+      this.traveled = Math.min(this.travel.total, this.traveled + 1.4 * dt)
+      const {
+        p: [x, y],
+        yaw,
+      } = this.travel.pose(this.traveled)
+      c.position.set(x, this.walkZ + eye, y)
+      const diff = yaw - this.yaw
+      this.yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 8))
+      c.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
+      if (this.traveled === this.travel.total) this.stopTravel()
+      return
+    }
     this.yaw += (down('arrowleft') - down('arrowright')) * dt * 1.52
     c.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
     const delta = rot(
       [
-        (down('d') - down('a')) * dt * 3,
-        (down('s') - down('w') + down('arrowdown') - down('arrowup')) * dt * 3,
+        (down('d') - down('a') + this.stick[0]) * dt * 3,
+        (down('s') - down('w') + down('arrowdown') - down('arrowup') + this.stick[1]) * dt * 3,
       ],
       -this.yaw,
     )
@@ -327,8 +371,11 @@ export class Viewport {
         delta = Math.hypot(d.x - e.clientX, d.y - e.clientY)
       if (e.type === 'pointermove') {
         if (s.walking) {
-          this.yaw -= e.movementX * 0.005
-          this.pitch = clamp(this.pitch - e.movementY * 0.005, -1.48, 1.48)
+          this.stopTravel()
+          this.yaw -= (e.clientX - d.x) * 0.005
+          this.pitch = clamp(this.pitch - (e.clientY - d.y) * 0.005, -1.48, 1.48)
+          d.x = e.clientX
+          d.y = e.clientY
           this.request()
         }
         return

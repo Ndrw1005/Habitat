@@ -1,6 +1,7 @@
+import { PathMap, RouteInfo, useRoute } from './Circulation'
 import { dock } from '../model/layout'
 import { split } from '../model/operations'
-import { rotate, erase, duplicate, copy, paste } from '../store'
+import { rotate, erase, duplicate, copy, paste, startWalk } from '../store'
 import { type Item } from '../model/schema'
 import { boundary } from '../model/site'
 import { DaylightMap, useExposure } from './SunPath'
@@ -45,6 +46,7 @@ export function Plan() {
     { p, i, sel, tool, grid, snap } = s,
     l = p.levels[i]
   const exposure = useExposure()
+  const route = useRoute()
   const svg = useRef<SVGSVGElement>(null)
   const [[width, height], resize] = useState<P>([800, 600])
   const [center, look] = useState<P>([0, 0]),
@@ -295,6 +297,10 @@ export function Plan() {
       drag('pan')
       return
     }
+    if (tool === 'route') {
+      set({ waypoints: s.waypoints.length === 1 && route?.reachable ? [s.waypoints[0], raw] : [raw] })
+      return
+    }
     if (tool === 'arc') {
       if (vertices.length < 2) {
         plot([...vertices, q])
@@ -496,6 +502,7 @@ export function Plan() {
           site
           size={clamp(12 / scale, 0.135, 0.38)}
         />
+        {route && <PathMap r={route} points={s.waypoints} scale={scale} />}
         {s.exposureMap && <DaylightMap data={exposure} />}
         {selected?.type === 'wall' && (
           <>
@@ -625,6 +632,7 @@ export function Plan() {
             )}
         </g>
       </svg>
+      {route && <RouteInfo r={route} />}
       {menu && (
         <div
           ref={popup}
@@ -684,6 +692,9 @@ export function Plan() {
                 Measure <kbd>M</kbd>
               </button>
             </>
+          )}
+          {(!selected || selected.type === 'room') && (
+            <button onClick={() => startWalk([menu.p])}>Walk from here</button>
           )}
           {!!s.clipboard.length && <button onClick={paste}>Paste</button>}
           <button onClick={() => set({ fit: s.fit + 1 })}>

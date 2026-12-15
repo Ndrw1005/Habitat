@@ -1699,3 +1699,74 @@ dialog h4 {
   max-width: 95%;
   font-variant-numeric: tabular-nums;
 }
+.routeInfo {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 95%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 9px 13px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border-radius: 9px;
+}
+.routeInfo small {
+  color: var(--dim);
+  grid-row: 2;
+}
+.routeInfo .row {
+  grid-column: 2;
+  grid-row: 1/3;
+  background: var(--bg);
+}
+.walkMap {
+  position: absolute;
+  right: 16px;
+  top: 68px;
+  width: min(168px, 28%);
+  height: auto;
+  max-height: 25%;
+  padding: 6px;
+  background: #fafaf4e6;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.joystick {
+  display: none;
+  position: absolute;
+  bottom: 124px;
+  left: 16px;
+  width: 96px;
+  height: 96px;
+  touch-action: none;
+  background: #27292455;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  place-items: center;
+}
+.joystick i {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff9;
+  transform: translate(var(--joy-x, 0), var(--joy-y, 0));
+}
+@media (pointer: coarse), (max-width: 720px) {
+  .joystick {
+    display: grid;
+  }
+  .routeInfo .row {
+    grid-column: auto;
+    grid-row: 3;
+  }
+  .routeInfo {
+    grid-template-columns: 1fr;
+  }
+}

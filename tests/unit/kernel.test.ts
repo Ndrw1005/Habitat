@@ -389,3 +389,32 @@ test('overhangs reduce sun hours and changing plan north reverses solar access',
   expect(floorExposure(p, shaded, 355).mean).toBeLessThan(bare.mean)
   expect(floorExposure({ ...p, site: { ...p.site, north: 180 } }, l, 355).mean).toBe(0)
 })
+import { circulation } from '../../src/model/circulation'
+test('circulation fits through a framed door, finds a detour and detects a blocked route', () => {
+  const { l } = fixture()
+  const partition = makeWall([0, -2], [0, 2])
+  l.entities.push(partition, makeOpening(partition.id, 0.67, 'door', { w: 1.1 }))
+  const check = (v: typeof l, width: number, furniture = true) =>
+    circulation(v, width, furniture, [-1.5, -0.9], [1.5, -0.9])
+  const pass = check(l, 0.8)
+  expect(pass.distance).toBeGreaterThan(3)
+  expect(pass.clearance).toBeGreaterThanOrEqual(0.8)
+  expect(pass.reachable).toBe(pass.free)
+  expect(check(l, 1.25).route).toHaveLength(0)
+  const blocked = { ...l, entities: [...l.entities, makeItem('shelf', [-0.32, 0.68], { r: 90 })] }
+  expect(check(blocked, 0.8).route).toHaveLength(0)
+  expect(check(blocked, 0.8, false).route.length).toBeGreaterThan(0)
+})
+import { guidedWalk } from '../../src/model/walk'
+test('walk interpolation uses real distance across bends', () => {
+  const course = guidedWalk([
+    [1, 1],
+    [1, 2],
+    [1, 4],
+    [4, 4],
+  ])
+  expect(course.total).toBe(6)
+  expect(course.pose(0.4).p).toEqual([1, 1.4])
+  expect(course.pose(4.5).p).toEqual([2.5, 4])
+  expect(course.pose(100).p).toEqual([4, 4])
+})
