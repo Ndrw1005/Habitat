@@ -1,3 +1,4 @@
+import { roofHeight, roofPanels } from './roofs'
 import { worldStairs } from './stairs'
 import { type P, type Project, elevation, walls, openings, wallHeight } from './schema'
 import { box, angle, lerp, wallPieces, rot, rad, geometry, roofFaces, add, footprint } from './geometry'
@@ -144,6 +145,28 @@ export function projection(p: Project, direction = 0, cut?: number) {
         } else solid([footprint(e, l)], z + e.z, e.h, e.mat)
       }
       if (e.type === 'roof') {
+        if (cut !== undefined) {
+          const toWorld = (pt: P) => convert(add(e.p, rot(pt, e.r * rad)))
+          for (const panel of roofPanels(e)) {
+            const rings = panel.poly.map((r) => r.map(toWorld))
+            for (const [a, b] of slices(rings, cut)) {
+              const at = (x: number): P => {
+                const local = rot([x, cut], (direction * Math.PI) / 2)
+                const point = rot([local[0] - e.p[0], local[1] - e.p[1]], -e.r * rad)
+                return [x, -(z + l.height + e.z + panel.offset + roofHeight(e, point))]
+              }
+              const A = at(a),
+                B = at(b)
+              result.push({
+                points: [A, B, [b, B[1] - panel.thickness], [a, A[1] - panel.thickness]],
+                depth: 24,
+                mat: panel.mat,
+                cut: true,
+              })
+            }
+          }
+          continue
+        }
         for (const face of roofFaces(e)) {
           const ring = face.map(([x, y, dz]) => {
             const [u, v] = convert(add(e.p, rot([x, y], e.r * rad)))
@@ -183,29 +206,6 @@ export function projection(p: Project, direction = 0, cut?: number) {
                   depth: depth - 0.01,
                 })
             }
-          } else {
-            const hits: P[] = []
-            for (let j = 0; j < ring.length; j++) {
-              const [x, y, h] = ring[j],
-                [X, Y, H] = ring[(j + 1) % ring.length]
-              if (y > cut !== Y > cut) {
-                const t = (cut - y) / (Y - y)
-                hits.push([x + (X - x) * t, -h - (H - h) * t])
-              }
-            }
-            if (hits.length === 2)
-              result.push({
-                points: [
-                  ...hits,
-                  ...hits
-                    .slice()
-                    .reverse()
-                    .map(([x, v]): P => [x, v - e.h]),
-                ],
-                mat: e.mat,
-                depth: 24,
-                cut: true,
-              })
           }
         }
       }

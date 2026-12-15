@@ -1580,3 +1580,30 @@ dialog h4 {
   background: var(--light);
   color: var(--deep);
 }
+.facade {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-size: 11px;
+  margin: 10px 0;
+}
+.facade span {
+  width: 12px;
+}
+.facade div {
+  flex: 1;
+  background: var(--line);
+  height: 5px;
+  border-radius: 3px;
+}
+.facade i {
+  background: var(--acc);
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.facade b {
+  min-width: 55px;
+  text-align: right;
+  font-weight: 500;
+}

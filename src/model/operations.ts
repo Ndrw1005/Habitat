@@ -46,6 +46,8 @@ export function validate(p: Project) {
         (e.type === 'wall' && e.back && !Object.hasOwn(p.materials, e.back))
       )
         throw Error('Missing material.')
+    for(const e of l.entities)if(e.type==='item'&&e.kind==='stair'&&e.flight&&e.flight!=='Straight'&&e.count<4)
+      throw Error('A winding stair needs at least four risers.')
     for (const e of l.entities)
       if (e.type === 'item' && e.kind === 'mass') {
         if (
@@ -54,6 +56,12 @@ export function validate(p: Project) {
           e.outline.some((pt) => pt.some((n) => Math.abs(n) > 0.501))
         )
           throw Error('Polygon edges cannot cross or collapse.')
+      }
+    for (const e of l.entities)
+      if (e.type === 'roof' && e.skylight) {
+        const o = e.skylight
+        if (Math.abs(o.x) + o.w / 2 > e.w / 2 - 0.1 || Math.abs(o.y) + o.d / 2 > e.d / 2 - 0.1)
+          throw Error('Keep the skylight at least 10 cm inside the roof footprint.')
       }
     for (const w of walls(l)) if (length(w) < 0.05) throw Error('Walls must be at least 5 cm long.')
     for (const o of openings(l)) {

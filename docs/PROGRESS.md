@@ -39,3 +39,7 @@ Implemented separate wall-face materials, shared centerline interval subtraction
 ## Three-dimensional manipulation, terrain, recovery and circulation
 
 A projected axis widget previews instance movement and commits a validated change on release. Browser checks raise and slide hosted windows. Custom polygons can define the plot. Area, grade, contours, preview and site rendering use the same boundary. Added revision-checked archive and restore, library search, and four rolling recovery slots independent of named snapshots. One tread geometry function now drives all four stair layouts, their plan symbols, sections, DXF, handrails, clearance checks and walk samples. 28 kernel tests passed, along with custom boundary, spiral stair and archive round-trip checks.
+
+## Envelope, skylights and space calculations
+
+All five roof profiles now support a cut skylight including frame, glass, plan symbol and section. Added orientation-based exterior wall inference and an interactive steady-state facade conduction exercise. Corrected room volumes for slab voids above. The suite covers roof panel area conservation across folds, independent conduction totals and double-height voids. Chrome verified the editable cabin roof and drawing. T-junction branches terminate at the host centerline in 3D to avoid coincident end faces.

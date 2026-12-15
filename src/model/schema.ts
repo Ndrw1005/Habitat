@@ -93,6 +93,7 @@ const roof = z.object({
   shape: z.enum(roofTypes),
   pitch: number.min(0).max(75),
   over: number.min(0).max(10),
+  skylight: z.object({ x: number, y: number, w: positive.min(0.2), d: positive.min(0.2) }).optional(),
 })
 const annotation = z.object({ ...base, type: z.enum(['note', 'dimension']), a: point, b: point })
 const room = z.object({

@@ -285,6 +285,8 @@ function cabin() {
   bed(3.64, 0.95)
   bath(3.64, -1.98)
   roof(-5.5, -3.6, 5.5, 3.6, 'coal', 0.21, 0.76, 'gable', 30)
+  const canopy = p.levels[0].entities.at(-1)
+  if (canopy?.type === 'roof') canopy.skylight = { w: 2.6, d: 1.5, x: -1.5, y: 1.75 }
   item('deck', 0, 4.7, 12, 2.36, 0.17, 'oak')
   item('block', -4, -1, 0.76, 0.84, 5.8, 'brick')
   item('bench', 1, 5)

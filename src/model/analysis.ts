@@ -1,3 +1,4 @@
+import { volumeOf } from './envelope'
 import { stairLayout } from './stairs'
 import { boundary } from './site'
 import { area } from './geometry'
@@ -56,7 +57,7 @@ export function metrics(p: Project) {
     gross += totalArea(geo.slab)
     for (const room of interior(l)) {
       net += room.area
-      volume += room.area * l.height
+      volume += volumeOf(p, l, room)
       count(room.mat, room.area)
     }
     for (const w of walls(l)) {

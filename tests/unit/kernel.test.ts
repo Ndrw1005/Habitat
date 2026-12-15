@@ -266,3 +266,45 @@ test('stair landings and spiral sectors reach level height in order', () => {
       expect(stairFraction(stair, t.center)).toBeCloseTo((i + (flight === 'Straight' ? 0.5 : 1)) / 18)
   }
 })
+import { roofPanels } from '../../src/model/roofs'
+import { roofTypes } from '../../src/model/schema'
+test('skylights cut each roof plane, preserve surface area and expose glass in sections', () => {
+  const { p, l } = fixture()
+  for (const shape of roofTypes) {
+    const r = makeRoof([0, 0], 6, 4, {
+      over: 0.2,
+      shape,
+      pitch: 30,
+      skylight: { x: 0, y: 0, w: 2, d: 1 },
+      mat: 'teak',
+    })
+    const panels = roofPanels(r)
+    const k = shape === 'flat' ? 1 : 1 / Math.cos(Math.PI / 6)
+    expect(panels.reduce((v, q) => v + q.area, 0)).toBeCloseTo(6.4 * 4.4 * k)
+    expect(panels.filter((q) => q.mat === 'teak').reduce((v, q) => v + q.area, 0)).toBeCloseTo(
+      (6.4 * 4.4 - 2) * k,
+    )
+    l.entities.push(r)
+    expect(projection(p, 0, 0.1).some((f) => f.mat === 'glass')).toBe(true)
+    l.entities.pop()
+  }
+})
+import { envelope, conduction } from '../../src/model/envelope'
+test('directional exterior glass, conduction and orientation ignore internal walls', () => {
+  const { p, l, w } = fixture()
+  l.entities.push(makeOpening(w.id, 0.27, 'window', { w: 1.5, h: 1.5 }), makeWall([0, -2], [0, 2]))
+  const sides = envelope(p)
+  expect(sides[0].glazed).toBeCloseTo(2.25)
+  const m = conduction(sides, 1, 2, 10)
+  expect(m.total).toBeCloseTo(20 * 3.2)
+  expect(m.opaquePower + m.glazingPower).toBeCloseTo(662.5)
+  p.site.north = 90
+  expect(envelope(p)[3].glazed).toBeCloseTo(2.25)
+})
+test('a double-height void trades usable area for room volume', () => {
+  const { p } = fixture(),
+    q = newLevel(p, 0, 'copy')
+  q.levels[1].entities.push(makeItem('void', [0, 0], { w: 2, d: 2 }))
+  expect(metrics(q).volume).toBeCloseTo(metrics(p).volume * 2)
+  expect(metrics(q).net).toBeCloseTo(metrics(p).net * 2 - 4)
+})

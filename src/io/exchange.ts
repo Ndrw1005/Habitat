@@ -1,3 +1,4 @@
+import { volumeOf } from '../model/envelope'
 import { worldStairs } from '../model/stairs'
 import { build, dispose } from '../scene/build'
 import { InstancedMesh, Mesh, Matrix4 } from 'three'
@@ -87,7 +88,7 @@ export function schedules(p: Project) {
         String(l.height),
         '',
         r.area.toFixed(3),
-        (r.area * l.height).toFixed(3),
+        volumeOf(p, l, r).toFixed(3),
       ])
     for (const o of openings(l))
       rows.push([

@@ -1,3 +1,4 @@
+import { volumeOf } from '../model/envelope'
 import { boundary } from '../model/site'
 import { useEffect, useRef, useState } from 'react'
 import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucide-react'
@@ -192,7 +193,7 @@ function table(p: Project, group: string) {
           p.materials[r.mat].name,
           fmt(r.perimeter, u),
           fmt(r.area, u, 2),
-          fmt(r.area * l.height, u, 3),
+          fmt(volumeOf(p, l, r), u, 3),
         ]),
       ),
     ]

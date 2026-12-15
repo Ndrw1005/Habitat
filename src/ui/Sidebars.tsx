@@ -1,3 +1,4 @@
+import { volumeOf, conduction, envelope } from '../model/envelope'
 import { flights, stairLayout } from '../model/stairs'
 import { gradeAt } from '../model/site'
 import { Tour } from './Tour'
@@ -697,6 +698,28 @@ function Properties() {
                     />
                     {num('Overhang', 'over')}
                     {e.shape !== 'flat' && num('Pitch', 'pitch', '°')}
+                    <Check
+                      name="Skylight"
+                      value={!!e.skylight}
+                      onChange={(v) =>
+                        change(
+                          'skylight',
+                          v
+                            ? { w: Math.min(2, e.w * 0.45), d: Math.min(1.4, e.d * 0.4), x: 0, y: 0 }
+                            : undefined,
+                        )
+                      }
+                    />
+                    {e.skylight &&
+                      (['w', 'd', 'x', 'y'] as const).map((key, j) => (
+                        <Input
+                          key={key}
+                          name={['Light width', 'Light depth', 'Offset X', 'Offset Y'][j]}
+                          unit={u}
+                          value={e.skylight![key]}
+                          onChange={(v) => change('skylight', { ...e.skylight, [key]: v })}
+                        />
+                      ))}
                   </>
                 ) : (
                   <>
@@ -812,7 +835,7 @@ function Properties() {
                       <br />
                       Perimeter {fmt(r.perimeter, u)}
                       <br />
-                      Volume {fmt(r.area * l.height, u, 3)}
+                      Volume {fmt(volumeOf(p, l, r), u, 3)}
                     </p>
                   </>
                 ) : (
@@ -1028,6 +1051,64 @@ function Light() {
     </Section>
   )
 }
+function Envelope() {
+  const { p } = get()
+  const [uWall, wall] = useState(0.45),
+    [uGlass, glass] = useState(2.4),
+    [delta, temperature] = useState(12)
+  const values = envelope(p),
+    m = conduction(values, uWall, uGlass, delta)
+  return (
+    <>
+      <div className="field">
+        <span>Exterior faces</span>
+        <b>{fmt(m.total, p.units, 2, 1)}</b>
+      </div>
+      <div className="field">
+        <span>Glass / facade</span>
+        <b>{round(m.ratio * 100, 1)}%</b>
+      </div>
+      {values.map((side, i) => (
+        <div key={i} className="facade">
+          <span>{['N', 'E', 'S', 'W'][i]}</span>
+          <div>
+            <i style={{ width: (100 * side.glazed) / (side.area || 1) + '%' }} />
+          </div>
+          <b>{fmt(side.glazed, p.units, 2, 1)}</b>
+        </div>
+      ))}
+      <p>Glazing by orientation, including sliding and glass doors. Inferred from room boundaries.</p>
+      <h4>Heat flow scenario</h4>
+      <Range name="Wall U" min={0.1} max={4} step={0.05} unit=" W/m²K" value={uWall} onChange={wall} />
+      <Range
+        name="Glazing U"
+        min={0.3}
+        max={6}
+        step={0.1}
+        unit=" W/m²K"
+        value={uGlass}
+        onChange={glass}
+      />
+      <Range name="Temperature gap" min={0} max={45} unit=" K" value={delta} onChange={temperature} />
+      <div className="field">
+        <span>Opaque</span>
+        <b>{round(m.opaquePower, 0)} W</b>
+      </div>
+      <div className="field">
+        <span>Glazing</span>
+        <b>{round(m.glazingPower, 0)} W</b>
+      </div>
+      <div className="field">
+        <span>Wall total</span>
+        <b>{round((m.opaquePower + m.glazingPower) / 1000, 2)} kW</b>
+      </div>
+      <p>
+        Illustrative U values × facade area × temperature gap. Vertical walls only, including below-grade
+        faces. Excludes air leaks, sun, roofs and thermal bridges. Unsuitable for equipment sizing.
+      </p>
+    </>
+  )
+}
 function Analysis() {
   const s = get(),
     { p, i } = s,
@@ -1078,6 +1159,9 @@ function Analysis() {
       <Light />
       <Section name="Sun path">
         <SunPath />
+      </Section>
+      <Section name="Facade study">
+        <Envelope />
       </Section>
       <Section name="Window sunlight">
         <p>Estimated hours at opening center, both sides. Same-level wall shading only.</p>

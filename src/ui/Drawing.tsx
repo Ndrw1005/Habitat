@@ -322,6 +322,18 @@ export function Drawing({
           {roofFaces(e).map((face, i) => (
             <polygon key={i} points={pointstr(face.map(([x, y]) => [x, y]))} />
           ))}
+          {e.skylight && (
+            <rect
+              x={e.skylight.x - e.skylight.w / 2}
+              y={e.skylight.y - e.skylight.d / 2}
+              width={e.skylight.w}
+              height={e.skylight.d}
+              stroke="#363934"
+              strokeWidth={0.06}
+              fill="#d4e6e5"
+              fillOpacity=".8"
+            />
+          )}
         </g>
       ))}
       {labels &&

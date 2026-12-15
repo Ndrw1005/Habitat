@@ -1,3 +1,4 @@
+import { roofHeight, roofPanels } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
 import { boundary, slopeVector } from '../model/site'
 import * as T from 'three'
@@ -12,17 +13,7 @@ import {
   type Opening,
   type Roof,
 } from '../model/schema'
-import {
-  itemRing,
-  angle,
-  dot,
-  geometry,
-  lerp,
-  rad,
-  roofFaces,
-  wallPieces,
-  union,
-} from '../model/geometry'
+import { itemRing, angle, dot, geometry, lerp, rad, wallPieces, union } from '../model/geometry'
 import { layer, type State } from '../store'
 import { random, texture } from './materials'
 type V = [number, number, number]
@@ -160,7 +151,13 @@ export function build(p: Project, s: Options) {
     mesh.castShadow = mesh.receiveShadow = true
     root.add(mesh)
   }
-  function slab(poly: Polygon, z: number, h: number, key: string, slope: P = [0, 0]) {
+  function slab(
+    poly: Polygon,
+    z: number,
+    h: number,
+    key: string,
+    slope: P | ((pt: P) => number) = [0, 0],
+  ) {
     const vs: number[] = [],
       holes: number[] = [],
       ps = poly.flatMap((ring, i) => {
@@ -168,7 +165,11 @@ export function build(p: Project, s: Options) {
         return ring
       })
     const faces = earcut(ps.flat(), holes),
-      v = (pt: P, base = 0) => [pt[0], z + dot(pt, slope) - base, pt[1]]
+      v = (pt: P, base = 0) => [
+        pt[0],
+        z + (typeof slope === 'function' ? slope(pt) : dot(pt, slope)) - base,
+        pt[1],
+      ]
     for (let j = 0; j < faces.length; j += 3) {
       const [a, b, c] = faces.slice(j, j + 3).map((i) => ps[i])
       vs.push(...v(c), ...v(b), ...v(a))
@@ -184,22 +185,11 @@ export function build(p: Project, s: Options) {
     triangles(vs, key)
   }
   function roof(e: Roof) {
-    const out: number[] = []
-    for (const face of roofFaces(e)) {
-      const pt = (i: number, h = e.h) => {
-        const [x, y, z] = face[i]
-        return [x, z + h, y]
-      }
-      for (let i = 2; i < face.length; i++)
-        out.push(...pt(0), ...pt(i), ...pt(i - 1), ...pt(0, 0), ...pt(i - 1, 0), ...pt(i, 0))
-      for (let i = 0; i < face.length; i++) {
-        const j = (i + 1) % face.length
-        if (face[i][0] !== face[j][0] && face[i][1] !== face[j][1]) continue
-        if (Math.abs(face[i][0]) < e.w / 2 && Math.abs(face[i][1]) < e.d / 2) continue
-        out.push(...pt(i), ...pt(j), ...pt(i, 0), ...pt(j), ...pt(j, 0), ...pt(i, 0))
-      }
+    for (const panel of roofPanels(e)) {
+      slab(panel.poly, panel.offset + panel.thickness, panel.thickness, panel.mat, (pt) =>
+        roofHeight(e, pt),
+      )
     }
-    triangles(out, e.mat)
     if (e.shape !== 'flat' && e.shape !== 'hip') {
       const height = (e.d / 2 + e.over) * Math.tan(e.pitch * rad),
         k = Math.tan(e.pitch * rad)
@@ -220,16 +210,13 @@ export function build(p: Project, s: Options) {
           v.push(x, 0, i, x, z(i), i, x, z(j), j, x, 0, i, x, z(j), j, x, 0, j)
       triangles(v, 'lime')
       for (const y of [a, b]) cube(0, y, z(y) / 2, e.w, 0.13, z(y), 'lime')
-    } else if (e.shape === 'hip')
-      cube(
-        0,
-        0,
-        (e.over * Math.tan(e.pitch * rad)) / 2,
-        e.w,
-        e.d,
-        e.over * Math.tan(e.pitch * rad),
-        'lime',
-      )
+    } else if (e.shape === 'hip') {
+      const h = e.over * Math.tan(e.pitch * rad)
+      for (const side of [-1, 1]) {
+        cube((e.w / 2) * side, 0, h / 2, 0.14, e.d, h, 'lime')
+        cube(0, (e.d / 2) * side, h / 2, e.w, 0.14, h, 'lime')
+      }
+    }
   }
   function opening(o: Opening, t: number) {
     const { w, h, frame: f, mat: m } = o
