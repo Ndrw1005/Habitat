@@ -23,7 +23,7 @@ import {
   rad,
 } from '../model/geometry'
 import { catalog, makeItem, makeWall, makeOpening, makeRoof } from '../model/catalog'
-import { shift, changed, outlineProperties } from '../model/operations'
+import { shift, changed, outlineProperties, newSpans } from '../model/operations'
 import { Drawing, Dim, Symbol2D, accent, pointstr } from './Drawing'
 
 interface Drag {
@@ -163,27 +163,17 @@ export function Plan() {
       const ps = box(b.c, b.w, b.d)
       const es =
         tool === 'room'
-          ? ps
-              .map((a, j) => makeWall(a, ps[(j + 1) % 4]))
-              .filter(
-                (w) =>
-                  !ws.some(
-                    (v) =>
-                      dist(v.a, w.a) + dist(v.b, w.b) < 0.001 || dist(v.a, w.b) + dist(v.b, w.a) < 0.001,
-                  ),
-              )
+          ? ps.flatMap((a, j) => newSpans(makeWall(a, ps[(j + 1) % 4]), ws))
           : [makeRoof(b.c, b.w, b.d)]
-      if (addEntities(es)) set({ tool: 'select' })
+      if (!es.length) notify('These walls already exist.')
+      else if (addEntities(es)) set({ tool: 'select' })
     } else if (tool === 'wall') {
-      if (
-        ws.some(
-          (v) => dist(v.a, anchor) + dist(v.b, q) < 0.001 || dist(v.a, q) + dist(v.b, anchor) < 0.001,
-        )
-      ) {
+      const segments = newSpans(makeWall(anchor, q), ws)
+      if (!segments.length) {
         notify('Wall already exists')
         return
       }
-      if (addEntities([makeWall(anchor, q)])) {
+      if (addEntities(segments)) {
         begin(q)
         type('')
         return

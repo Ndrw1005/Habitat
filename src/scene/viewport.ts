@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { studioSky } from './environment'
 import { walkStep } from '../model/walk'
 import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
@@ -12,6 +13,7 @@ export class Viewport {
   canvas: HTMLCanvasElement
   renderer: T.WebGLRenderer
   scene = new T.Scene()
+  skyMap = studioSky()
   camera: T.PerspectiveCamera | T.OrthographicCamera = new T.PerspectiveCamera()
   controls: OrbitControls
   model = new T.Group()
@@ -55,6 +57,7 @@ export class Viewport {
     this.sun.shadow.radius = 2.4
     this.ground.rotation.x = -Math.PI / 2
     this.ground.receiveShadow = true
+    this.scene.environment = this.skyMap
     this.scene.add(this.sky, this.sun, this.ground, this.sun.target)
     this.controls = this.orbit()
     this.observer = new ResizeObserver(() => this.resize())
@@ -165,7 +168,12 @@ export class Viewport {
     const span = Math.max(20, p.site.w, p.site.d)
     this.sky.color.set(studio ? '#fafafa' : altitude < 0 ? '#9eb8ed' : '#fffcf7')
     this.sky.groundColor.set('#d8c5ad')
-    this.sky.intensity = (clear ? 1.78 : 2.56) * brightness
+    this.sky.intensity = (clear ? 1.42 : 2.2) * brightness
+    this.scene.environmentIntensity = brightness * 0.62
+    this.scene.background =
+      walking || (!s.ortho && !this.hero && p.sun.sky !== 'Studio') ? this.skyMap : null
+    this.scene.backgroundIntensity = brightness
+    this.scene.backgroundBlurriness = 0.11
     this.sun.position.fromArray(studio ? [-0.6, 1, 0.6] : vector).multiplyScalar(span * 1.8)
     this.sun.intensity = studio ? 1.95 : Math.max(0, Math.min(1, altitude / 22)) * (clear ? 2.9 : 0.55)
     this.sun.color.set(!studio && altitude < 20 ? '#ffbc7e' : '#fff1d7')
@@ -337,11 +345,33 @@ export class Viewport {
       }
     }
   }
+  align(direction: 'Front' | 'Side' | 'Above' | 'Angle') {
+    this.home()
+    const c = this.controls.target
+    const distance = this.camera.position.distanceTo(c)
+    const vector =
+      direction === 'Above'
+        ? new T.Vector3(0, 1, 0.0001)
+        : direction === 'Front'
+          ? new T.Vector3(0, 0.025, 1)
+          : direction === 'Side'
+            ? new T.Vector3(1, 0.025, 0)
+            : new T.Vector3(-0.9, 0.72, 1)
+    this.camera.position.copy(c).addScaledVector(vector.normalize(), distance)
+    this.controls.update()
+    this.request()
+  }
   view(name: string): View {
     return {
       name,
       eye: this.camera.position.toArray(),
-      target: this.controls.target.toArray(),
+      target: this.settings.walking
+        ? this.camera
+            .getWorldDirection(new T.Vector3())
+            .multiplyScalar(3)
+            .add(this.camera.position)
+            .toArray()
+        : this.controls.target.toArray(),
       fov: this.settings.fov,
     }
   }
@@ -352,7 +382,7 @@ export class Viewport {
     try {
       r.setPixelRatio(1)
       r.setSize(3000, Math.round((3000 * this.h) / this.w), false)
-      this.scene.background = new T.Color(this.settings.dark ? '#252825' : '#eaeae5')
+      if (!bg) this.scene.background = new T.Color(this.settings.dark ? '#252825' : '#eaeae5')
       r.render(this.scene, this.camera)
       return await new Promise<Blob>((resolve, reject) =>
         this.canvas.toBlob((b) => (b ? resolve(b) : reject(Error('PNG failed')))),
@@ -371,6 +401,7 @@ export class Viewport {
     cancelAnimationFrame(this.next)
     dispose(this.scene)
     this.sun.shadow.dispose()
+    this.skyMap.dispose()
     this.renderer.dispose()
     for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
       this.canvas.removeEventListener(event, this.pointer as EventListener, true)

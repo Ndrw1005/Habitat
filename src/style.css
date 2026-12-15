@@ -1474,3 +1474,23 @@ dialog h4 {
     gap: 42px 25px;
   }
 }
+.tour {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 12px 0 4px;
+}
+.tour h4 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.tour p {
+  font-size: 11px;
+}
+.seasons button {
+  padding: 7px 4px;
+  font-size: 11px;
+}

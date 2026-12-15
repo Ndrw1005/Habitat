@@ -414,7 +414,13 @@ export function build(p: Project, s: Options) {
       if (e.type === 'wall') {
         const [x, y] = lerp(e.a, e.b)
         origin(e.id, x, base, y, angle(e.a, e.b))
-        for (const v of wallPieces(l, e)) cube(v.x, 0, v.z, v.w, e.t, v.h, e.mat)
+        for (const v of wallPieces(l, e)) {
+          if (e.back && e.mat !== e.back) {
+            const finish = Math.min(0.008, e.t * 0.2)
+            cube(v.x, -finish / 2, v.z, v.w, e.t - finish, v.h, e.mat)
+            cube(v.x, (e.t - finish) / 2, v.z, v.w, finish, v.h, e.back)
+          } else cube(v.x, 0, v.z, v.w, e.t, v.h, e.mat)
+        }
       } else if ('host' in e) {
         const w = walls(l).find((w) => w.id === e.host)!
         const [x, y] = lerp(w.a, w.b, e.u)

@@ -64,7 +64,8 @@ export function metrics(p: Project) {
         holes += o.h * o.w
         if (o.type === 'window') glazing += o.h * o.w
       }
-      count(w.mat, 2 * (a - holes))
+      count(w.mat, a - holes)
+      count(w.back || w.mat, a - holes)
     }
   }
   const footprint = totalArea(union(p.levels.flatMap((l) => geometry(l).slab)))

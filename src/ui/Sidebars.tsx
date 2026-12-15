@@ -1,3 +1,4 @@
+import { Tour } from './Tour'
 import { SunPath } from './SunPath'
 import { useState, type ReactNode } from 'react'
 import {
@@ -593,6 +594,20 @@ function Properties() {
                   }
                 />
                 {num('Thickness', 't')}
+                <label className="field">
+                  <span>Right face</span>
+                  <select
+                    value={e.back || ''}
+                    onChange={(ev) => change('back', ev.target.value || undefined)}
+                  >
+                    <option value="">Same finish</option>
+                    {Object.entries(p.materials).map(([id, v]) => (
+                      <option key={id} value={id}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Check name="Match level" value={!e.h} onChange={(v) => change('h', v ? 0 : l.height)} />
                 {!!e.h && num('Height', 'h')}
                 <button className="wide" onClick={() => update(split(l, e))}>
@@ -893,6 +908,27 @@ function Light() {
       <p>
         Altitude {round(altitude, 1)}° · Azimuth {round(azimuth, 1)}°
       </p>
+      <label className="field">
+        <span>Lighting</span>
+        <select
+          value=""
+          onChange={(e) => {
+            if (e.target.value)
+              sun({
+                time: Number(e.target.value),
+                sky: 'Clear',
+                exposure: Number(e.target.value) > 18 ? 1.45 : 1,
+              })
+          }}
+        >
+          <option value="">Time presets</option>
+          {['Morning', 'Noon', 'Late afternoon', 'Dusk', 'Night'].map((k, j) => (
+            <option key={k} value={[8, 12, 16.5, 18.5, 21][j]}>
+              {k}
+            </option>
+          ))}
+        </select>
+      </label>
       <Range
         name="Exposure"
         min={0.2}
@@ -1008,6 +1044,15 @@ function Views() {
       </Section>
       <Light />
       <Section name="Camera">
+        {!s.walking && (
+          <div className="row seasons">
+            {(['Front', 'Side', 'Above', 'Angle'] as const).map((k) => (
+              <button key={k} onClick={() => active?.align(k)}>
+                {k}
+              </button>
+            ))}
+          </div>
+        )}
         <Check
           name="Orthographic"
           value={s.ortho}
@@ -1030,7 +1075,7 @@ function Views() {
           unit=" m"
           onChange={(eye) => set({ eye })}
         />
-        {!s.ortho && !s.walking && (
+        {(!s.ortho || s.walking) && (
           <button
             className="wide"
             onClick={() =>
@@ -1041,6 +1086,7 @@ function Views() {
             Save perspective
           </button>
         )}
+        {!s.walking && <Tour />}
         {p.views.map((v, i) => (
           <div className="row" key={i}>
             <button

@@ -1,3 +1,4 @@
+const artifacts = process.env.RECORD === '1' ? 'docs' : 'test-results/artifacts'
 import { test, expect, type Page, type Locator } from '@playwright/test'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import DxfParser from 'dxf-parser'
@@ -30,7 +31,7 @@ test('three-story challenge · drawings, lighting, walk, GLB, DXF, backup and ma
   await page.getByTestId('plan').waitFor()
   const shot = async (n: string) => {
     await page.waitForTimeout(400)
-    await page.screenshot({ path: 'docs/gallery/' + n + '.png' })
+    await page.screenshot({ path: artifacts + '/gallery/' + n + '.png' })
   }
   await page.getByTitle('Export', { exact: true }).click()
   const data = await file(page, button(page, 'Habitat project')),
@@ -38,8 +39,8 @@ test('three-story challenge · drawings, lighting, walk, GLB, DXF, backup and ma
   expect(p.levels).toHaveLength(3)
   expect(p.base).toBeLessThan(0)
   expect(metrics(p).net).toBeGreaterThan(350)
-  await mkdir('docs/examples', { recursive: true })
-  await writeFile('docs/examples/Hillside.habitat', data)
+  await mkdir(artifacts + '/examples', { recursive: true })
+  await writeFile(artifacts + '/examples/Hillside.habitat', data)
   const dxf = await file(page, button(page, 'Level DXF · metres'))
   const doc = new DxfParser().parseSync(dxf.toString())
   expect(doc!.entities.length).toBeGreaterThan(35)
@@ -59,7 +60,10 @@ test('three-story challenge · drawings, lighting, walk, GLB, DXF, backup and ma
   await button(page, 'Sheets').click()
   await page.locator('[data-testid=sheet] image').waitFor()
   await shot('portfolio')
-  await writeFile('docs/examples/Hillside.svg', await file(page, button(page, 'Export sheet SVG')))
+  await writeFile(
+    artifacts + '/examples/Hillside.svg',
+    await file(page, button(page, 'Export sheet SVG')),
+  )
   for (const kind of ['Floor plan', 'Elevation', 'Section', 'Schedule']) {
     await page.locator('.sheettools .listButton').filter({ hasText: kind }).click()
     if (kind === 'Floor plan') await page.locator('.sheettools select').first().selectOption('1')
@@ -67,7 +71,7 @@ test('three-story challenge · drawings, lighting, walk, GLB, DXF, backup and ma
     await shot(kind.replace(' ', '-'))
     const svg = await file(page, button(page, 'Export sheet SVG'))
     expect(svg.toString()).not.toMatch(/NaN|Infinity/)
-    await writeFile('docs/examples/' + kind.replace(' ', '-') + '.svg', svg)
+    await writeFile(artifacts + '/examples/' + kind.replace(' ', '-') + '.svg', svg)
   }
   await button(page, '3D').click()
   await button(page, 'Jun').click()

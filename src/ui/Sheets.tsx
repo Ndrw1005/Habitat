@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucide-react'
 import { commit, useStore, level, notify } from '../store'
-import { Drawing, pointstr } from './Drawing'
+import { Drawing, pointstr, Dim } from './Drawing'
 import { bounds, box, footprint } from '../model/geometry'
 import { directions, projection } from '../model/drawings'
 import { metrics, interior } from '../model/analysis'
@@ -18,6 +18,7 @@ const types = [
   'Elevation',
   'Section',
   'Schedule',
+  'Axonometric',
 ] as const
 type Kind = (typeof types)[number]
 const ink = '#272c29',
@@ -67,13 +68,15 @@ function Frame({
     site = kind === 'Site plan',
     roof = kind === 'Roof plan'
   const faces = vertical ? projection(p, direction, kind === 'Section' ? cut : undefined) : []
+  const context = kind === 'Section' ? projection(p, direction).filter((f) => f.depth < cut) : []
+  const annotated = vertical && w > 700
   const pts = vertical
-    ? faces.flatMap((e) => e.points)
+    ? [...context, ...faces].flatMap((e) => e.points)
     : site
       ? [...box([0, 0], p.site.w, p.site.d), ...l.entities.flatMap((e) => footprint(e, l))]
       : l.entities.flatMap((e) => footprint(e, l))
   const b = bounds(pts),
-    pad = vertical ? 1.2 : 1.95,
+    pad = vertical ? (annotated ? 3.5 : 1.2) : 1.95,
     scale = Math.min(w / (b.w + pad * 2), h / (b.d + pad * 2))
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
   const [cx, cy] = b.c
@@ -86,6 +89,19 @@ function Frame({
       >
         {vertical ? (
           <g>
+            {context.length > 0 && (
+              <g opacity=".45">
+                {context.map((f, j) => (
+                  <polygon
+                    key={j}
+                    points={pointstr(f.points)}
+                    fill={f.mat === 'glass' ? '#bdcccf' : '#f1f0eb'}
+                    stroke="#7e8380"
+                    strokeWidth={1 / scale}
+                  />
+                ))}
+              </g>
+            )}
             {p.levels.map((l, j) => (
               <path
                 key={l.id}
@@ -99,12 +115,36 @@ function Frame({
               <polygon
                 key={j}
                 points={pointstr(f.points)}
-                fill={f.cut ? ink : p.materials[f.mat]?.color || mute}
+                fill={f.cut ? (f.mat === 'glass' ? '#b5d2d6' : ink) : p.materials[f.mat]?.color || mute}
                 stroke={ink}
                 strokeWidth={0.75 / scale}
                 strokeLinejoin="round"
               />
             ))}
+            {annotated &&
+              p.levels.map((l, j) => {
+                const z = -elevation(p, j),
+                  x = b.x + b.w + 0.48
+                return (
+                  <g key={j}>
+                    <path d={`M${x} ${z}h2.52`} stroke={mute} strokeWidth={0.9 / scale} />
+                    <path d={`M${x} ${z}l-.10 -.16h.2Z`} fill={ink} />
+                    <text x={x + 0.14} y={z - 0.12} fontSize={13 / scale} fill={ink}>
+                      {(z <= 0 ? '+' : '') + fmt(-z, p.units)}
+                    </text>
+                    <text x={x + 0.14} y={z + 0.34} fontSize={11 / scale} fill={mute}>
+                      {l.name.slice(0, 16)}
+                    </text>
+                    <Dim
+                      a={[b.x, z - l.height]}
+                      b={[b.x, z]}
+                      text={fmt(l.height, p.units)}
+                      size={14 / scale}
+                      offset={1.25}
+                    />
+                  </g>
+                )
+              })}
             <path d={`M${b.x - 0.8} 0h${b.w + 1.6}`} stroke={ink} strokeWidth={1.5 / scale} />
           </g>
         ) : (
@@ -194,26 +234,34 @@ export function Sheets() {
     [flip, swap] = useState(false),
     [render, src] = useState(''),
     [roof, cover] = useState(true)
+  const [exploded, explode] = useState(false)
+  const [camera, useCamera] = useState(-1)
   const [title, rename] = useState(''),
     [text, describe] = useState(p.description)
   const ref = useRef<SVGSVGElement>(null)
   const portfolio = kind === 'Portfolio',
+    axon = kind === 'Axonometric',
     schedule = kind === 'Schedule',
     rows = table(p, group),
     pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
   const direction = directions[dir]
-  const subtitle = portfolio
-    ? 'Design study'
-    : schedule
-      ? group
-      : kind === 'Section'
-        ? direction + ' · Cut ' + cut + ' m'
-        : kind === 'Elevation'
-          ? direction
-          : l.name
+  const subtitle = axon
+    ? exploded
+      ? 'Exploded axonometric'
+      : 'Axonometric'
+    : portfolio
+      ? 'Design study'
+      : schedule
+        ? group
+        : kind === 'Section'
+          ? direction + ' · Cut ' + cut + ' m'
+          : kind === 'Elevation'
+            ? direction
+            : l.name
   const key = String(types.indexOf(kind) + 1).padStart(2, '0')
   useEffect(() => {
-    if (!portfolio) return
+    if (!portfolio && !axon) return
+    const saved = portfolio ? p.views[camera] : undefined
     const canvas = document.createElement('canvas')
     canvas.width = 1320
     canvas.height = 800
@@ -223,12 +271,13 @@ export function Sheets() {
         canvas,
         {
           ...s,
-          view: undefined,
+          view: saved,
+          fov: saved?.fov ?? s.fov,
           walking: false,
           sel: [],
-          ortho: true,
+          ortho: !saved,
           isolated: false,
-          explode: false,
+          explode: exploded,
           cut: null,
           hidden: [],
           roof,
@@ -239,14 +288,16 @@ export function Sheets() {
       view.h = 800
       view.renderer.setPixelRatio(1)
       view.renderer.setSize(1320, 800, false)
-      view.home()
+      if (!saved) view.home()
+      else view.projection()
       view.draw(performance.now())
       src(canvas.toDataURL('image/png'))
     } catch (e) {
+      src('')
       notify('3D image unavailable. Plan retained.')
     }
     return () => view?.destroy()
-  }, [portfolio, p, roof])
+  }, [portfolio, axon, p, roof, exploded, camera])
   function save() {
     const data = new XMLSerializer().serializeToString(ref.current!)
     download(data, p.name + ' ' + kind + ' ' + subtitle + '.svg', 'image/svg+xml')
@@ -293,8 +344,31 @@ export function Sheets() {
                 onChange={(e) => rename(e.target.value)}
               />
             </label>
+            {(portfolio || axon) && (
+              <>
+                <button className="wide" onClick={() => explode(!exploded)}>
+                  {exploded ? 'Stack levels' : 'Explode levels'}
+                </button>
+                <button className="wide" onClick={() => cover(!roof)}>
+                  {roof ? 'Remove' : 'Show'} roof
+                </button>
+              </>
+            )}
             {portfolio && (
               <>
+                {!!p.views.length && (
+                  <label className="field">
+                    <span>Camera</span>
+                    <select value={camera} onChange={(e) => useCamera(+e.target.value)}>
+                      <option value={-1}>Axonometric</option>
+                      {p.views.map((v, i) => (
+                        <option key={i} value={i}>
+                          {v.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <textarea
                   aria-label="Description"
                   value={text}
@@ -306,9 +380,6 @@ export function Sheets() {
                 />
                 <button className="wide" onClick={() => swap(!flip)}>
                   Swap layout
-                </button>
-                <button className="wide" onClick={() => cover(!roof)}>
-                  {roof ? 'Remove' : 'Show'} roof
                 </button>
               </>
             )}
@@ -398,7 +469,15 @@ export function Sheets() {
           <text x="1215" y="68" textAnchor="end" fontSize="14" fontWeight="bold" letterSpacing="2">
             {kind.toUpperCase()}　 /　 A–{key}
           </text>
-          {portfolio ? (
+          {axon ? (
+            render ? (
+              <image x="45" y="118" width="1170" height="680" href={render} />
+            ) : (
+              <text x="45" y="150">
+                WebGL required for axonometric views
+              </text>
+            )
+          ) : portfolio ? (
             <>
               <rect x={rx} y="135" width="733" height="473" fill="#f4f4ef" />
               {render ? (

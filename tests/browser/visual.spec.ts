@@ -1,3 +1,4 @@
+const artifacts = process.env.RECORD === '1' ? 'docs' : 'test-results/artifacts'
 import { test, expect } from '@playwright/test'
 test('render the design studio and collection', async ({ page }) => {
   const errors: string[] = []
@@ -12,7 +13,7 @@ test('render the design studio and collection', async ({ page }) => {
   await page.waitForSelector('canvas')
   const shot = async (name: string) => {
     await page.waitForTimeout(550)
-    await page.screenshot({ path: 'docs/gallery/' + name + '.png' })
+    await page.screenshot({ path: artifacts + '/gallery/' + name + '.png' })
   }
   await shot('home')
   await page.setViewportSize({ width: 390, height: 844 })

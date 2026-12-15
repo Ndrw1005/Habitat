@@ -187,3 +187,37 @@ test('all bay and depth extremes of both generators yield a single valid enclosu
           expect(issues(p)).toEqual([])
         }
 })
+import { newSpans } from '../../src/model/operations'
+test('partial shared wall and reversed intervals are counted once', () => {
+  const w = makeWall([0, 0], [10, 0])
+  const spans = newSpans(w, [makeWall([6, 0], [3, 0]), makeWall([8, 0], [12, 0])])
+  expect(spans.map((e) => [e.a, e.b])).toEqual([
+    [
+      [0, 0],
+      [3, 0],
+    ],
+    [
+      [6, 0],
+      [8, 0],
+    ],
+  ])
+  expect(newSpans(w, [w])).toHaveLength(0)
+})
+test('wall dimensions follow endpoints and right finish uses one face only', () => {
+  const { l, p, w } = fixture()
+  w.back = 'clay'
+  l.entities.push({ type: 'dimension', id: 'dim', a: w.a, b: w.b, name: 'width', mat: 'ink' })
+  const grown = shift(l, [w.id], [1, 0], 'b')
+  expect(grown.entities.at(-1)).toMatchObject({ b: [4, -2] })
+  expect(metrics(p).quantities.get('clay')).toBeCloseTo(19.2)
+})
+import { cameraPath } from '../../src/scene/flight'
+test('camera trajectory visits its endpoints and interpolates field of view', () => {
+  const path = cameraPath([
+    { name: 'A', eye: [2, 5, 0], target: [0, 0, 0], fov: 40 },
+    { name: 'B', eye: [4, 7, 4], target: [1, 1, 1], fov: 70 },
+  ])
+  expect(path(0).eye.toArray()).toEqual([2, 5, 0])
+  expect(path(0.5).fov).toBeCloseTo(55)
+  expect(path(1).eye.toArray()).toEqual([4, 7, 4])
+})

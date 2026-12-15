@@ -58,6 +58,7 @@ const wall = z.object({
   a: point,
   b: point,
   t: positive.max(5),
+  back: id.optional(),
   h: number.min(0).max(100),
 })
 const opening = z.object({

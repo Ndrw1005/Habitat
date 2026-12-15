@@ -165,6 +165,7 @@ export async function start(p: Project, revision = 0, mode: Mode = 'Plan', asCop
     ...s,
     p,
     mode,
+    right: mode === '3D' ? 'view' : 'inspect',
     home: false,
     dark: get().dark,
     fit: get().fit + 1,

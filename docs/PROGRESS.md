@@ -31,3 +31,7 @@ Editable concave polygons with corner handles and arc chains now share plan, sol
 ## Parameterized variations and documentation
 
 Six examples are included. New project can generate a bay-based pavilion or gallery. The test matrix includes minimum and maximum bay counts, shading and depth. TypeScript now rejects unused locals and parameters. Prettier configuration, user guide and architecture notes are included. Chrome generator test passed. No upload has been made.
+
+## Studio and presentation
+
+Implemented separate wall-face materials, shared centerline interval subtraction, dimension following, projection orientation fixes, story annotations, exploded axonometric output, environment reflections and interpolated camera tours. Chrome decoded the recorded canvas video. Printed and raster-inspected the axonometric sheet (one A3 landscape page). Additional checks cover narrow layout, library placement and saved perspective sequences. The local 3D entry button now opens the Scene inspector. Browser captures use test-results by default. Set RECORD=1 to refresh published examples.

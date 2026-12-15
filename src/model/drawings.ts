@@ -18,7 +18,7 @@ export function slices(poly: P[][], y: number) {
 }
 export function projection(p: Project, direction = 0, cut?: number) {
   const result: Face[] = []
-  const convert = (pt: P) => rot(pt, (direction * Math.PI) / 2)
+  const convert = (pt: P) => rot(pt, (-direction * Math.PI) / 2)
   function rect(
     a: number,
     b: number,
@@ -61,7 +61,12 @@ export function projection(p: Project, direction = 0, cut?: number) {
       const mid = lerp(w.a, w.b),
         a = angle(w.a, w.b)
       if (cut === undefined) {
-        solid([footprint(w, l)], z, wallHeight(l, w), w.mat)
+        solid(
+          [footprint(w, l)],
+          z,
+          wallHeight(l, w),
+          w.back && Math.cos(a - (direction * Math.PI) / 2) > 0 ? w.back : w.mat,
+        )
       } else
         for (const piece of wallPieces(l, w))
           solid(
@@ -98,9 +103,18 @@ export function projection(p: Project, direction = 0, cut?: number) {
         if (['void', 'tree', 'pine', 'plant', 'stone', 'rug', 'lamp'].includes(e.kind)) continue
         if (
           cut === undefined &&
-          !['column', 'beam', 'block', 'deck', 'pergola', 'screen', 'rail', 'pool', 'path'].includes(
-            e.kind,
-          )
+          ![
+            'column',
+            'beam',
+            'block',
+            'mass',
+            'deck',
+            'pergola',
+            'screen',
+            'rail',
+            'pool',
+            'path',
+          ].includes(e.kind)
         )
           continue
         const piece = (x: number, y: number, w: number, d: number, h: number, up = 0, mat = e.mat) =>

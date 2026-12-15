@@ -1,3 +1,4 @@
+const artifacts = process.env.RECORD === '1' ? 'docs' : 'test-results/artifacts'
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { decode } from '../../src/model/operations'
@@ -101,7 +102,7 @@ test('study sunlight worker, snapshots and material reassignment', async ({ page
   await button(page, 'Map direct sun on plan').click()
   await page.getByTestId('sunlight').locator('rect').first().waitFor()
   await page.waitForTimeout(350)
-  await page.screenshot({ path: 'docs/gallery/sunlight.png' })
+  await page.screenshot({ path: artifacts + '/gallery/sunlight.png' })
   await page.locator('.heatLegend').click()
   await page.getByTitle('Versions', { exact: true }).click()
   await page.getByPlaceholder('Version name').fill('Design A')
@@ -129,7 +130,7 @@ test('parameterized gallery makes editable solids with no model errors', async (
   await button(page, 'Create project').click()
   await page.locator('canvas').waitFor()
   await page.waitForTimeout(700)
-  await page.screenshot({ path: 'docs/gallery/gallery.png' })
+  await page.screenshot({ path: artifacts + '/gallery/gallery.png' })
   const { p } = await backup(page)
   expect(p.levels[0].entities.filter((e) => e.type === 'item' && e.name === 'Plinth')).toHaveLength(5)
   expect(p.levels[0].entities[0].mat).toBe('brick')

@@ -34,7 +34,12 @@ export function validate(p: Project) {
       if (ids.has(e.id)) throw Error('Duplicate object identifier.')
       ids.add(e.id)
     }
-    for (const e of l.entities) if (!Object.hasOwn(p.materials, e.mat)) throw Error('Missing material.')
+    for (const e of l.entities)
+      if (
+        !Object.hasOwn(p.materials, e.mat) ||
+        (e.type === 'wall' && e.back && !Object.hasOwn(p.materials, e.back))
+      )
+        throw Error('Missing material.')
     for (const e of l.entities)
       if (e.type === 'item' && e.kind === 'mass') {
         if (
@@ -96,15 +101,6 @@ export function cloneSet(es: Entity[], delta: P = [0, 0]): Entity[] {
 }
 export function shift(l: Level, ids: string[], delta: P, handle?: 'a' | 'b') {
   const moved = new Map<string, P>()
-  for (const e of l.entities)
-    if (e.type === 'item' && e.kind === 'mass') {
-      if (
-        !e.outline ||
-        !simple(itemRing(e)) ||
-        e.outline.some((pt) => pt.some((n) => Math.abs(n) > 0.501))
-      )
-        throw Error('Polygon edges cannot cross or collapse.')
-    }
   for (const w of walls(l))
     if (ids.includes(w.id))
       for (const k of ['a', 'b'] as const)
@@ -126,6 +122,19 @@ export function shift(l: Level, ids: string[], delta: P, handle?: 'a' | 'b') {
           return p
         }
         return { ...e, a: adjust(e.a), b: adjust(e.b) }
+      }
+      if (e.type === 'dimension' && !ids.includes(e.id)) {
+        const follow = (pt: P) => {
+          const direct = moved.get(precise(pt).join())
+          if (direct) return direct
+          const host = ws.find(
+            (w) => ids.includes(w.id) && dist(lerp(w.a, w.b, project(pt, w)), pt) < eps,
+          )
+          if (!host) return pt
+          const u = project(pt, host)
+          return precise(add(pt, mul(delta, handle === 'a' ? 1 - u : handle === 'b' ? u : 1)))
+        }
+        return { ...e, a: follow(e.a), b: follow(e.b) }
       }
       if (!ids.includes(e.id)) return e
       if ('a' in e) return { ...e, a: add(e.a, delta), b: add(e.b, delta) }
@@ -205,4 +214,29 @@ export function outlineProperties(pts: P[]) {
     d: b.d,
     outline: pts.map((pt) => [(pt[0] - b.c[0]) / b.w, (pt[1] - b.c[1]) / b.d] as P),
   }
+}
+
+// Subtract existing collinear centerline intervals when appending contiguous rooms.
+export function newSpans(w: Wall, existing: Wall[]): Wall[] {
+  const dir = unit(sub(w.b, w.a)),
+    n = perp(dir),
+    len = length(w)
+  let spans: P[] = [[0, len]]
+  for (const v of existing) {
+    if (Math.abs(dot(sub(v.a, w.a), n)) > eps || Math.abs(dot(sub(v.b, w.a), n)) > eps) continue
+    const [a, b] = [dot(sub(v.a, w.a), dir), dot(sub(v.b, w.a), dir)].sort((a, b) => a - b)
+    spans = spans.flatMap(([x, y]) => {
+      if (a >= y - eps || b <= x + eps) return [[x, y]]
+      return [
+        [x, Math.min(a, y)],
+        [Math.max(x, b), y],
+      ].filter(([u, v]) => v - u >= 0.05) as P[]
+    })
+  }
+  return spans.map(([x, y], i) => ({
+    ...w,
+    id: i ? uid() : w.id,
+    a: precise(add(w.a, mul(dir, x))),
+    b: precise(add(w.a, mul(dir, y))),
+  }))
 }
