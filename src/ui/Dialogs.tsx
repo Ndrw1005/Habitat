@@ -1,6 +1,8 @@
 import { glb, dxf, schedules } from '../io/exchange'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import {
+  Archive,
+  ArchiveRestore,
   X,
   Plus,
   Copy,
@@ -31,6 +33,7 @@ import { initial, generate, type Generator } from '../model/generators'
 import { metrics } from '../model/analysis'
 import { blank, makeOpening } from '../model/catalog'
 import {
+  archive,
   allProjects,
   importProject,
   serialize,
@@ -84,6 +87,32 @@ export function OpenFile() {
 }
 export function Projects() {
   const [items, load] = useState<RecordData[]>()
+  const [query, filter] = useState(''),
+    [archived, toggle] = useState(false)
+  const visible = items?.filter(
+    (entry) =>
+      !!entry.archived === archived &&
+      entry.project.name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+  const examples = useMemo(() => samples.map((create) => create()), [])
+  const move = async (entry: RecordData) => {
+    try {
+      const current = get().p.id === entry.id
+      if (current && get().status !== 'Saved')
+        throw Error('Finish saving before archiving this project.')
+      await archive(entry.id, entry.rev, !archived)
+      if (current) {
+        try {
+          localStorage.removeItem('habitatRecent')
+        } catch {}
+        set({ p: blank(), home: true, dialog: 'projects', past: [], future: [], sel: [], i: 0 })
+      }
+      load(await allProjects())
+      notify(archived ? 'Project restored' : 'Project archived. Restore it in Archive.')
+    } catch (err) {
+      notify(err)
+    }
+  }
   useEffect(() => {
     allProjects().then(load).catch(notify)
   }, [])
@@ -96,33 +125,64 @@ export function Projects() {
         </button>
         <OpenFile />
       </div>
-      <h4>On this device</h4>
-      {!items?.length && (
-        <p>{items ? 'Your saved designs will appear here.' : 'Reading local library…'}</p>
+      <div className="libraryFilter">
+        <input
+          type="search"
+          aria-label="Search projects"
+          value={query}
+          placeholder="Search local projects…"
+          onChange={(e) => filter(e.target.value)}
+        />
+        <button className={archived ? 'active' : ''} onClick={() => toggle(!archived)}>
+          <Archive />
+          Archive
+        </button>
+      </div>
+      <h4>{archived ? 'Archived projects' : 'On this device'}</h4>
+      {!visible?.length && (
+        <p>
+          {!items
+            ? 'Reading local library…'
+            : query
+              ? 'No matching project.'
+              : archived
+                ? 'The archive is empty.'
+                : 'Your saved designs will appear here.'}
+        </p>
       )}
       <div className="files">
-        {items?.map(({ project, rev, modified }) => (
-          <div key={project.id}>
-            <button onClick={() => start(project, rev)}>
-              <ProjectPreview p={project} />
-              <strong>{project.name}</strong>
-              <small>{new Date(modified).toLocaleString()}</small>
-            </button>
-            <button
-              title="Duplicate project"
-              onClick={() => start({ ...project, id: uid(), name: project.name + ' copy' })}
-            >
-              <Copy />
-            </button>
-          </div>
-        ))}
+        {visible?.map((entry) => {
+          const { project, rev, modified } = entry
+          return (
+            <div key={project.id}>
+              <button onClick={() => (archived ? move(entry) : start(project, rev))}>
+                <ProjectPreview p={project} />
+                <strong>{project.name}</strong>
+                <small>{new Date(modified).toLocaleString()}</small>
+              </button>
+              <button
+                title="Duplicate project"
+                onClick={() => start({ ...project, id: uid(), name: project.name + ' copy' })}
+              >
+                <Copy />
+              </button>
+              <button
+                className="archiveProject"
+                title={archived ? 'Restore project' : 'Archive project'}
+                onClick={() => move(entry)}
+              >
+                {archived ? <ArchiveRestore /> : <Archive />}
+              </button>
+            </div>
+          )
+        })}
       </div>
       <h4>Start from an example</h4>
       <div className="files">
         {samples.map((make, j) => (
           <div key={j}>
             <button onClick={() => start(make())}>
-              <ProjectPreview p={make()} />
+              <ProjectPreview p={examples[j]} />
               <strong>{titles[j]}</strong>
             </button>
           </div>

@@ -1,3 +1,6 @@
+import { stairLayout } from './stairs'
+import { boundary } from './site'
+import { area } from './geometry'
 import { walls, wallHeight, openings, type Project, type Level, type P, type Item } from './schema'
 import {
   length,
@@ -69,12 +72,13 @@ export function metrics(p: Project) {
     }
   }
   const footprint = totalArea(union(p.levels.flatMap((l) => geometry(l).slab)))
-  const site = p.site.d * p.site.w
+  const site = area(boundary(p.site))
   return {
     net,
     volume,
     gross,
     footprint,
+    site,
     coverage: footprint / site,
     far: gross / site,
     wall,
@@ -110,7 +114,7 @@ export function issues(p: Project) {
     const items = l.entities.filter((e): e is Item => e.type === 'item')
     for (const e of items)
       if (e.kind === 'stair') {
-        if (e.h / e.count > 0.21 || e.d / e.count < 0.22) warn(e.id, 'Steep or shallow steps')
+        if (e.h / e.count > 0.21 || stairLayout(e).run < 0.22) warn(e.id, 'Steep or shallow steps')
         if (Math.abs(e.h + e.z - l.height) > 0.02) warn(e.id, 'Stair does not meet next level')
         const above = p.levels[index + 1]
         if (above && totalArea(pc.intersection(geometry(above).slab, [footprint(e, l)])) > 0.2)

@@ -1,3 +1,4 @@
+import { boundary } from './site'
 import {
   uid,
   walls,
@@ -28,6 +29,11 @@ import {
   eps,
 } from './geometry'
 export function validate(p: Project) {
+  if (
+    p.site.boundary &&
+    (!simple(boundary(p.site)) || p.site.boundary.some((q) => q.some((v) => Math.abs(v) > 0.501)))
+  )
+    throw Error('Invalid site polygon.')
   const ids = new Set<string>()
   for (const l of p.levels) {
     for (const e of [l, ...l.entities]) {

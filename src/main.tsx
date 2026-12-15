@@ -60,7 +60,7 @@ async function openStudio() {
   try {
     const id = localStorage.getItem('habitatRecent'),
       item = id && (await readProject(id))
-    if (item) {
+    if (item && !item.archived) {
       start(item.project, item.rev)
       return
     }

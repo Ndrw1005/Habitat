@@ -221,3 +221,48 @@ test('camera trajectory visits its endpoints and interpolates field of view', ()
   expect(path(0.5).fov).toBeCloseTo(55)
   expect(path(1).eye.toArray()).toEqual([4, 7, 4])
 })
+import { boundary, contours, gradeAt } from '../../src/model/site'
+test('non-rectangular plot sets coverage and supports rotated contours', () => {
+  const { p } = fixture()
+  p.site.w = 10
+  p.site.d = 8
+  p.site.boundary = [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, 0.5],
+  ]
+  p.site.slope = 45
+  p.site.aspect = 90
+  expect(metrics(p).site).toBeCloseTo(40)
+  expect(gradeAt(p.site, [-2, 0])).toBeCloseTo(1.945)
+  expect(boundary(p.site)).toHaveLength(3)
+  const lines = contours(p.site)
+  expect(lines.length).toBeGreaterThan(2)
+  for (const line of lines) expect(line.a[0]).toBeCloseTo(line.b[0])
+})
+import { archive } from '../../src/io/storage'
+test('recovery checkpoint survives archive and stale writes cannot restore the project', async () => {
+  const p = blank('Original')
+  await save(p, 0)
+  const q = { ...p, name: 'Changed' }
+  await save(q, 1)
+  expect((await snapshots(p.id))[0].project.name).toBe('Original')
+  await archive(p.id, 2, true)
+  expect((await readProject(p.id))?.archived).toBe(true)
+  await expect(save(p, 2)).rejects.toThrow()
+  await archive(p.id, 3, false)
+  expect((await readProject(p.id))?.project.name).toBe('Changed')
+})
+import { flights, stairLayout } from '../../src/model/stairs'
+import { stairFraction } from '../../src/model/walk'
+test('stair landings and spiral sectors reach level height in order', () => {
+  for (const flight of flights) {
+    const stair = makeItem('stair', [0, 0], { flight, w: 3.6, d: 4.5, h: 3.24, count: 18 })
+    const { treads, run } = stairLayout(stair)
+    expect(treads).toHaveLength(18)
+    expect(treads.at(-1)!.z).toBeCloseTo(3.24)
+    expect(run).toBeGreaterThan(0.2)
+    for (const [i, t] of treads.entries())
+      expect(stairFraction(stair, t.center)).toBeCloseTo((i + (flight === 'Straight' ? 0.5 : 1)) / 18)
+  }
+})

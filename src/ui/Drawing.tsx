@@ -1,3 +1,5 @@
+import { stairLayout, nosingGuide } from '../model/stairs'
+import { boundary, contours } from '../model/site'
 import {
   type Level,
   type Project,
@@ -87,7 +89,7 @@ export function Symbol2D({
     y = -d / 2
   const stroke = selected ? accent : '#646660'
   const tree = ['plant', 'tree', 'pine', 'stone'].includes(k)
-  const count = ['stair', 'screen', 'shelf', 'sofa', 'pergola', 'rail'].includes(k) ? e.count : 0
+  const count = ['screen', 'shelf', 'sofa', 'pergola', 'rail'].includes(k) ? e.count : 0
   return (
     <g
       transform={`translate(${e.p}) rotate(${e.r})`}
@@ -96,7 +98,25 @@ export function Symbol2D({
       fill={color}
       strokeLinejoin="round"
     >
-      {k === 'mass' ? (
+      {k === 'stair' ? (
+        <g>
+          {stairLayout(e).treads.map((t, j) => (
+            <polygon key={j} points={pointstr(t.ring)} fillOpacity={0.72} />
+          ))}
+          <polyline points={pointstr(nosingGuide(e))} fill="none" strokeWidth=".041" />
+          {nosingGuide(e)
+            .slice(-1)
+            .map((pt, i) => (
+              <path
+                key={i}
+                d="M-.18 -.1L0 0L-.18 .1"
+                transform={`translate(${pt}) rotate(${angle(nosingGuide(e).at(-2)!, pt) / rad})`}
+                fill="none"
+                strokeWidth=".045"
+              />
+            ))}
+        </g>
+      ) : k === 'mass' ? (
         <polygon points={pointstr(itemRing(e))} fillOpacity={0.75} />
       ) : tree ? (
         <g opacity={k === 'tree' ? 0.66 : 0.83}>
@@ -125,20 +145,9 @@ export function Symbol2D({
             strokeDasharray={k === 'void' ? '.12 .08' : undefined}
           />
           {k === 'void' && <path d={`M${x} ${y}l${w} ${d}M${x} ${-y}l${w} ${-d}`} />}
-          {Array.from({ length: count }, (_, i) =>
-            k === 'stair' ? (
-              <path key={i} d={`M${x} ${y + (d * i) / count}h${w}`} />
-            ) : (
-              <path key={i} d={`M${x + (w * i) / count} ${y}v${d}`} />
-            ),
-          )}
-          {k === 'stair' && (
-            <path
-              d={`M0 ${-y - 0.12}V${y + 0.12}m-.16 .3l.16 -.3l.16 .3`}
-              fill="none"
-              strokeWidth=".045"
-            />
-          )}
+          {Array.from({ length: count }, (_, i) => (
+            <path key={i} d={`M${x + (w * i) / count} ${y}v${d}`} />
+          ))}
           {['bed', 'sofa', 'chair', 'bench'].includes(k) && (
             <rect
               x={x + 0.04}
@@ -238,17 +247,32 @@ export function Drawing({
   return (
     <g fontFamily="Inter Variable,Arial,sans-serif">
       {site && !hidden.includes('Site') && (
-        <rect
-          x={-p.site.w / 2}
-          y={-p.site.d / 2}
-          width={p.site.w}
-          height={p.site.d}
-          fill={color(p.site.mat)}
-          fillOpacity=".13"
-          stroke="#909389"
-          strokeDasharray=".16 .11"
-          strokeWidth=".025"
-        />
+        <g>
+          <polygon
+            points={pointstr(boundary(p.site))}
+            fill={color(p.site.mat)}
+            fillOpacity=".13"
+            stroke="#909389"
+            strokeDasharray=".16 .11"
+            strokeWidth=".025"
+          />
+          {contours(p.site).map(({ a, b, z }, i) => (
+            <g key={i} pointerEvents="none">
+              <line
+                x1={a[0]}
+                y1={a[1]}
+                x2={b[0]}
+                y2={b[1]}
+                strokeWidth=".018"
+                stroke="#828572"
+                opacity=".55"
+              />
+              <text x={a[0]} y={a[1] - 0.06} fill="#636956" fontSize={size * 0.78}>
+                {fmt(z, p.units, 1, 1)}
+              </text>
+            </g>
+          ))}
+        </g>
       )}
       {!hidden.includes('Rooms') &&
         rooms.map((r, i) => (

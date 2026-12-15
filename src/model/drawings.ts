@@ -1,3 +1,4 @@
+import { worldStairs } from './stairs'
 import { type P, type Project, elevation, walls, openings, wallHeight } from './schema'
 import { box, angle, lerp, wallPieces, rot, rad, geometry, roofFaces, add, footprint } from './geometry'
 export type Face = { points: P[]; mat: string; depth: number; cut?: boolean }
@@ -119,10 +120,10 @@ export function projection(p: Project, direction = 0, cut?: number) {
           continue
         const piece = (x: number, y: number, w: number, d: number, h: number, up = 0, mat = e.mat) =>
           solid([box(add(e.p, rot([x, y], e.r * rad)), w, d, e.r)], z + e.z + up, h, mat)
-        if (e.kind === 'stair')
-          for (let k = 0; k < e.count; k++)
-            piece(0, e.d * (0.5 - (k + 0.5) / e.count), e.w, e.d / e.count, (e.h * (k + 1)) / e.count)
-        else if (e.kind === 'rail' || e.kind === 'screen' || e.kind === 'pergola') {
+        if (e.kind === 'stair') {
+          for (const step of worldStairs(e))
+            solid([step.ring], z + e.z + step.z - step.thickness, step.thickness, e.mat)
+        } else if (e.kind === 'rail' || e.kind === 'screen' || e.kind === 'pergola') {
           const pergola = e.kind === 'pergola'
           for (let j = 0; j < e.count; j++)
             piece(

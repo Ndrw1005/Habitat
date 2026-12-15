@@ -1,3 +1,5 @@
+import { stairLayout } from '../model/stairs'
+import { boundary, slopeVector } from '../model/site'
 import * as T from 'three'
 import earcut from 'earcut'
 import pc, { type Polygon } from 'polygon-clipping'
@@ -13,7 +15,7 @@ import {
 import {
   itemRing,
   angle,
-  box,
+  dot,
   geometry,
   lerp,
   rad,
@@ -158,7 +160,7 @@ export function build(p: Project, s: Options) {
     mesh.castShadow = mesh.receiveShadow = true
     root.add(mesh)
   }
-  function slab(poly: Polygon, z: number, h: number, key: string, slope = 0) {
+  function slab(poly: Polygon, z: number, h: number, key: string, slope: P = [0, 0]) {
     const vs: number[] = [],
       holes: number[] = [],
       ps = poly.flatMap((ring, i) => {
@@ -166,7 +168,7 @@ export function build(p: Project, s: Options) {
         return ring
       })
     const faces = earcut(ps.flat(), holes),
-      v = (pt: P, base = 0) => [pt[0], z + pt[1] * slope - base, pt[1]]
+      v = (pt: P, base = 0) => [pt[0], z + dot(pt, slope) - base, pt[1]]
     for (let j = 0; j < faces.length; j += 3) {
       const [a, b, c] = faces.slice(j, j + 3).map((i) => ps[i])
       vs.push(...v(c), ...v(b), ...v(a))
@@ -312,11 +314,32 @@ export function build(p: Project, s: Options) {
       for (let i = 0; i <= n; i++) cube((i / n - 0.5) * w, 0, h * 0.5, 0.035, d, 0.97 * h, 'coal')
       if (m === 'glass') part(0, 0, 0.5, 1, 0.3, 0.9)
     } else if (k === 'stair') {
-      for (let i = 0; i < n; i++) part(0, 0.5 - (i + 0.5) / n, (i + 1) / n / 2, 1, 1 / n, (i + 1) / n)
-      for (const x of [-w * 0.48, w * 0.48]) {
-        branch([x, 0.9, d / 2], [x, h + 0.9, -d / 2], 0.047, 'coal')
-        for (let i = 0; i < n; i += 2)
-          cube(x, d * (0.5 - (i + 0.5) / n), (h * (i + 1)) / n + 0.4, 0.025, 0.025, 0.83, 'coal')
+      const { treads } = stairLayout(e)
+      let previous: V | undefined
+      if (e.flight === 'Spiral') instance(cylinder, 'coal', 0, 0, h / 2, 0.14 * w, 0.14 * d, h)
+      for (const [j, t] of treads.entries()) {
+        slab([t.ring], t.z, t.thickness, m)
+        if (j && e.flight !== 'Spiral') {
+          const last = treads[j - 1]
+          branch(
+            [last.center[0], last.z - 0.1, last.center[1]],
+            [t.center[0], t.z - 0.1, t.center[1]],
+            0.17,
+            'coal',
+          )
+        }
+        if (e.rails !== false) {
+          const [u, v] = t.rail
+          const top: V = [u, t.z + 0.88, v]
+          branch([u, t.z, v], top, 0.029, 'coal')
+          if (previous) branch(previous, top, 0.045, 'coal')
+          previous = top
+        }
+      }
+      if ((!e.flight || e.flight === 'Straight') && e.rails !== false) {
+        const u = w * 0.48
+        branch([u, 0.9, d / 2], [u, h + 0.9, -d / 2], 0.045, 'coal')
+        for (const t of treads) cube(u, t.center[1], t.z + 0.4, 0.028, 0.028, 0.84, 'coal')
       }
     } else if (k === 'chair' || k === 'sofa' || k === 'bench') {
       const sofa = k === 'sofa',
@@ -390,8 +413,8 @@ export function build(p: Project, s: Options) {
     } else if (k !== 'void') part(0, 0, 0.5, 1, 1, 1)
   }
   if (!s.hidden.includes('Site') && !s.isolated) {
-    const slope = Math.tan(p.site.slope * rad),
-      site = [box([0, 0], p.site.w, p.site.d)]
+    const slope = slopeVector(p.site),
+      site = [boundary(p.site)]
     const cuts = union(p.levels.flatMap((l, i) => (elevation(p, i) <= 0.01 ? geometry(l).slab : [])))
     for (const poly of pc.difference(site, cuts)) slab(poly, -0.055, 0.33, p.site.mat, slope)
   }

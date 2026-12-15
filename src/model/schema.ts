@@ -82,6 +82,9 @@ const item = z.object({
   count: z.number().int().min(1).max(100),
   light: number.min(0).max(5000).default(0),
   group: id.optional(),
+  flight: z.enum(['Straight', 'L-shaped', 'U-shaped', 'Spiral']).optional(),
+  flightWidth: positive.optional(),
+  rails: z.boolean().optional(),
   outline: z.array(point).min(3).max(128).optional(),
 })
 const roof = z.object({
@@ -138,6 +141,9 @@ export const schema = z.object({
     w: positive,
     d: positive,
     slope: number.min(-60).max(60),
+    aspect: number.optional(),
+    center: point.optional(),
+    boundary: z.array(point).min(3).max(128).optional(),
     north: number,
     latitude: number.min(-90).max(90),
     mat: id,

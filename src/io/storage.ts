@@ -1,7 +1,13 @@
 import { openDB, type DBSchema } from 'idb'
 import { uid, type Project } from '../model/schema'
 import { decode } from '../model/operations'
-export type RecordData = { id: string; modified: number; rev: number; project: Project }
+export type RecordData = {
+  id: string
+  modified: number
+  rev: number
+  project: Project
+  archived?: boolean
+}
 export type Snapshot = { id: string; modified: number; project: Project; label: string }
 interface StudioDB extends DBSchema {
   projects: { key: string; value: RecordData }
@@ -18,12 +24,27 @@ function connect() {
 let connection: ReturnType<typeof connect> | undefined
 const db = () => (connection ??= connect())
 export async function save(project: Project, expected: number) {
-  const tx = (await db()).transaction('projects', 'readwrite')
-  const last = await tx.store.get(project.id)
+  const tx = (await db()).transaction(['projects', 'snapshots'], 'readwrite')
+  const records = tx.objectStore('projects'),
+    versions = tx.objectStore('snapshots')
+  const last = await records.get(project.id)
   if ((last?.rev ?? 0) !== expected)
     throw Error('Newer copy in another tab. Save as a copy to keep both versions.')
   const entry = { project, modified: Date.now(), id: project.id, rev: expected + 1 }
-  await tx.store.put(entry)
+  // Retain a bounded recovery ring, independently of user-named versions.
+  if (last) {
+    const bucket = Math.floor(Date.now() / 180000)
+    const id = 'recovery-' + project.id + '-' + (bucket % 4)
+    const prior = await versions.get(id)
+    if (!prior || Math.floor(prior.modified / 180000) !== bucket)
+      await versions.put({
+        project: last.project,
+        id,
+        modified: Date.now(),
+        label: 'Automatic recovery',
+      })
+  }
+  await records.put(entry)
   await tx.done
   return entry
 }
@@ -45,3 +66,11 @@ export async function readProject(id: string) {
 }
 export const serialize = (p: Project) => JSON.stringify(p, null, 2)
 export const importProject = (s: string) => ({ ...decode(JSON.parse(s)), id: uid() })
+
+export async function archive(id: string, expected: number, archived: boolean) {
+  const tx = (await db()).transaction('projects', 'readwrite')
+  const item = await tx.store.get(id)
+  if (!item || item.rev !== expected) throw Error('Project changed. Reopen the library and try again.')
+  await tx.store.put({ ...item, archived, rev: item.rev + 1 })
+  await tx.done
+}

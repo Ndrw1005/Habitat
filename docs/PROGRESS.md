@@ -35,3 +35,7 @@ Six examples are included. New project can generate a bay-based pavilion or gall
 ## Studio and presentation
 
 Implemented separate wall-face materials, shared centerline interval subtraction, dimension following, projection orientation fixes, story annotations, exploded axonometric output, environment reflections and interpolated camera tours. Chrome decoded the recorded canvas video. Printed and raster-inspected the axonometric sheet (one A3 landscape page). Additional checks cover narrow layout, library placement and saved perspective sequences. The local 3D entry button now opens the Scene inspector. Browser captures use test-results by default. Set RECORD=1 to refresh published examples.
+
+## Three-dimensional manipulation, terrain, recovery and circulation
+
+A projected axis widget previews instance movement and commits a validated change on release. Browser checks raise and slide hosted windows. Custom polygons can define the plot. Area, grade, contours, preview and site rendering use the same boundary. Added revision-checked archive and restore, library search, and four rolling recovery slots independent of named snapshots. One tread geometry function now drives all four stair layouts, their plan symbols, sections, DXF, handrails, clearance checks and walk samples. 28 kernel tests passed, along with custom boundary, spiral stair and archive round-trip checks.

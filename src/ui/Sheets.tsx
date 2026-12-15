@@ -1,8 +1,9 @@
+import { boundary } from '../model/site'
 import { useEffect, useRef, useState } from 'react'
 import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucide-react'
 import { commit, useStore, level, notify } from '../store'
 import { Drawing, pointstr, Dim } from './Drawing'
-import { bounds, box, footprint } from '../model/geometry'
+import { bounds, footprint } from '../model/geometry'
 import { directions, projection } from '../model/drawings'
 import { metrics, interior } from '../model/analysis'
 import { type Project, fmt, elevation, openings } from '../model/schema'
@@ -73,7 +74,7 @@ function Frame({
   const pts = vertical
     ? [...context, ...faces].flatMap((e) => e.points)
     : site
-      ? [...box([0, 0], p.site.w, p.site.d), ...l.entities.flatMap((e) => footprint(e, l))]
+      ? [...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))]
       : l.entities.flatMap((e) => footprint(e, l))
   const b = bounds(pts),
     pad = vertical ? (annotated ? 3.5 : 1.2) : 1.95,

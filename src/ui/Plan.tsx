@@ -1,3 +1,4 @@
+import { boundary } from '../model/site'
 import { DaylightMap } from './SunPath'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Minus, Plus, Scan, Magnet } from 'lucide-react'
@@ -65,7 +66,7 @@ export function Plan() {
   }, [])
   useEffect(() => {
     const es = l.entities.filter((e) => !sel.length || sel.includes(e.id))
-    view(es.length ? es.flatMap((e) => footprint(e, l)) : box([0, 0], p.site.w, p.site.d))
+    view(es.length ? es.flatMap((e) => footprint(e, l)) : boundary(p.site))
   }, [s.fit, i, p.id, width, height])
   useEffect(() => {
     begin(undefined)

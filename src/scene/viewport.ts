@@ -1,11 +1,13 @@
+import { boundary, gradeAt } from '../model/site'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { Handles } from './handles'
 import { studioSky } from './environment'
 import { walkStep } from '../model/walk'
 import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
 import { elevation, type View, type P } from '../model/schema'
-import { clamp, rot, rad, sub } from '../model/geometry'
+import { clamp, rot, sub } from '../model/geometry'
 import { type State, set, select, commit } from '../store'
 import { shift, replaceLevel } from '../model/operations'
 export let active: Viewport | undefined
@@ -20,6 +22,7 @@ export class Viewport {
   sky = new T.HemisphereLight()
   sun = new T.DirectionalLight()
   ground = new T.Mesh(new T.PlaneGeometry(1200, 1200), new T.ShadowMaterial({ opacity: 0.14 }))
+  handles?: Handles
   observer: ResizeObserver
   w = 1
   h = 1
@@ -68,6 +71,7 @@ export class Viewport {
     canvas.addEventListener('pointercancel', this.pointer, true)
     if (!hero) {
       active = this
+      this.handles = new Handles(this)
       window.addEventListener('keydown', this.key)
       window.addEventListener('keyup', this.key)
       window.addEventListener('blur', this.blur)
@@ -187,8 +191,10 @@ export class Viewport {
       far: span * 4,
     })
     this.sun.shadow.camera.updateProjectionMatrix()
-    this.ground.position.y =
-      Math.min(p.base, -0.4 - (Math.abs(Math.tan(p.site.slope * rad)) * p.site.d) / 2) - 0.02
+    this.ground.position.y = Math.min(
+      p.base,
+      ...boundary(p.site).map((pt) => gradeAt(p.site, pt) - 0.35),
+    )
     this.ground.visible = !s.isolated
     this.renderer.toneMappingExposure = p.sun.exposure
     this.renderer.clippingPlanes = s.cut === null ? [] : [new T.Plane(new T.Vector3(0, 0, -1), s.cut)]
@@ -240,6 +246,7 @@ export class Viewport {
       if (this.keys.size) this.request()
     }
     this.renderer.render(this.scene, this.camera)
+    this.handles?.draw()
   }
   key = (e: KeyboardEvent) => {
     if (
@@ -396,6 +403,7 @@ export class Viewport {
   }
   destroy() {
     if (active === this) active = undefined
+    this.handles?.destroy()
     this.observer.disconnect()
     this.controls.dispose()
     cancelAnimationFrame(this.next)

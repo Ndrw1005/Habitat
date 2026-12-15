@@ -1,3 +1,4 @@
+import { worldStairs } from '../model/stairs'
 import { build, dispose } from '../scene/build'
 import { InstancedMesh, Mesh, Matrix4 } from 'three'
 import { type P, type Project, walls, openings, fmt, round } from '../model/schema'
@@ -53,6 +54,8 @@ export function dxf(p: Project, i: number) {
     if (e.type === 'note' || e.type === 'dimension') {
       if (e.type === 'dimension') line(e.a, e.b, 'DIM')
       text(e.a, e.type === 'dimension' ? fmt(dist(e.a, e.b), p.units) : e.name, 'NOTES')
+    } else if (e.type === 'item' && e.kind === 'stair') {
+      for (const t of worldStairs(e)) ring(t.ring, 'STAIR')
     } else ring(footprint(e, l), e.type === 'item' ? e.kind.toUpperCase() : e.type.toUpperCase())
   }
   for (const r of geometry(l).rooms) text(r.p, r.name + ' ' + r.area.toFixed(2) + ' m2', 'ROOM')

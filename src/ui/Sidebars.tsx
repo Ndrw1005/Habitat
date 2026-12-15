@@ -1,3 +1,5 @@
+import { flights, stairLayout } from '../model/stairs'
+import { gradeAt } from '../model/site'
 import { Tour } from './Tour'
 import { SunPath } from './SunPath'
 import { useState, type ReactNode } from 'react'
@@ -73,9 +75,17 @@ import {
   type Project,
   type Item,
 } from '../model/schema'
-import { angle, rad, length, add, rot, sub, geometry } from '../model/geometry'
+import { angle, rad, length, add, rot, sub, geometry, footprint } from '../model/geometry'
 import { metrics, issues, solar, interior, sunHours } from '../model/analysis'
-import { split, merge, changed, shift } from '../model/operations'
+import {
+  split,
+  merge,
+  changed,
+  shift,
+  outlineProperties,
+  replaceLevel,
+  remove,
+} from '../model/operations'
 import { active } from '../scene/viewport'
 import { Symbol2D } from './Drawing'
 export const tools = [
@@ -497,6 +507,26 @@ function Properties() {
               onChange={(v) => commit({ ...p, site: { ...p.site, [k]: v } })}
             />
           ))}
+          <Input
+            name="Slope turn"
+            unit="°"
+            value={p.site.aspect || 0}
+            onChange={(v) => commit({ ...p, site: { ...p.site, aspect: v } })}
+          />
+          <div className="field">
+            <span>Plot area</span>
+            <b>{fmt(m.site, u, 2, 1)}</b>
+          </div>
+          {p.site.boundary && (
+            <button
+              className="wide"
+              onClick={() =>
+                commit({ ...p, site: { ...p.site, boundary: undefined, center: undefined } })
+              }
+            >
+              Reset rectangular plot
+            </button>
+          )}
           <label className="field">
             <span>Ground</span>
             <select
@@ -674,10 +704,68 @@ function Properties() {
                       e.kind,
                     ) && num('Count', 'count', '')}
                     {e.kind === 'lamp' && num('Intensity', 'light', 'lm')}
+                    {e.kind === 'mass' && (
+                      <button
+                        className="wide"
+                        onClick={() => {
+                          try {
+                            const shape = outlineProperties(footprint(e, l))
+                            const site = {
+                              ...p.site,
+                              boundary: shape.outline,
+                              w: shape.w,
+                              d: shape.d,
+                              center: shape.p,
+                            }
+                            if (commit(replaceLevel({ ...p, site }, i, remove(l, [e.id])), []))
+                              notify('Polygon converted to site boundary')
+                          } catch (err) {
+                            notify(err)
+                          }
+                        }}
+                      >
+                        Convert to plot boundary
+                      </button>
+                    )}
+                    <button
+                      className="wide"
+                      onClick={() => change('z', round(gradeAt(p.site, e.p) - elevation(p, i)))}
+                    >
+                      Set base to terrain
+                    </button>
                     {e.kind === 'stair' && (
                       <>
+                        <Pick
+                          name="Layout"
+                          value={e.flight || 'Straight'}
+                          values={flights}
+                          onChange={(flight) => {
+                            const [w, d] =
+                              flight === 'L-shaped'
+                                ? [3.6, 3.6]
+                                : flight === 'U-shaped'
+                                  ? [2.4, 3.6]
+                                  : flight === 'Spiral'
+                                    ? [2.5, 2.5]
+                                    : [1.15, 4.5]
+                            patch({ ...e, w, d, flight, count: Math.max(6, e.count) })
+                          }}
+                        />
+                        {(e.flight === 'L-shaped' || e.flight === 'U-shaped') && (
+                          <Input
+                            name="Flight width"
+                            value={stairLayout(e).width}
+                            unit={u}
+                            onChange={(v) => change('flightWidth', v)}
+                          />
+                        )}
+                        <Check
+                          name="Handrail"
+                          value={e.rails !== false}
+                          onChange={(v) => change('rails', v)}
+                        />
                         <p>
-                          Rise {fmt(e.h / e.count, u)} · Run {fmt(e.d / e.count, u)}
+                          Rise {fmt(e.h / e.count, u)} · Min. run {fmt(stairLayout(e).run, u)}
                         </p>
                         {p.levels[i + 1] && (
                           <button

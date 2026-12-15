@@ -1,3 +1,5 @@
+import { stairLayout } from './stairs'
+import { inside } from './geometry'
 import { elevation, openings, walls, type Item, type P, type Project } from './schema'
 import { rad, rot, dist, sub, length, lerp, project, clamp, contains, geometry } from './geometry'
 
@@ -17,6 +19,10 @@ export function wallBlocks(p: Project, i: number, from: P, to: P, eye: number) {
 export function stairFraction(stair: Item, pt: P) {
   const [x, y] = rot(sub(pt, stair.p), -stair.r * rad)
   if (Math.abs(x) > stair.w / 2 || Math.abs(y) > stair.d / 2 + 0.025) return
+  if (stair.flight && stair.flight !== 'Straight') {
+    const step = stairLayout(stair).treads.find((t) => inside([x, y], t.ring))
+    return step ? step.z / stair.h : undefined
+  }
   return clamp(0.5 - y / stair.d, 0, 1)
 }
 export function walkStep(p: Project, walker: Walker, move: P, eye: number): Walker {
