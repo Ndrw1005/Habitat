@@ -1,3 +1,4 @@
+import { Release } from './ui/Release'
 import { Lesson } from './ui/Lesson'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useMemo } from 'react'
@@ -317,6 +318,7 @@ function App() {
   return (
     <div className={dark && !home ? 'dark' : ''}>
       {home ? <Home /> : <Studio />}
+      <Release />
       <Dialogs />
       {toast && (
         <div className="toast" role="status">
@@ -327,6 +329,3 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => console.warn('Offline cache unavailable'))
-}

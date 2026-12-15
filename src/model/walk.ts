@@ -90,3 +90,10 @@ export function guidedWalk(path: P[]) {
     },
   }
 }
+
+// A guided route is sampled by distance and can safely span a slow frame. Manual
+// motion still needs a bounded step for collision tests and user control.
+export function walkSeconds(intervalMs: number, guided: boolean) {
+  const elapsed = Math.max(0, intervalMs) / 1000
+  return guided ? elapsed : Math.min(0.06, elapsed)
+}

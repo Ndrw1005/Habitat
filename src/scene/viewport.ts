@@ -3,7 +3,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Handles } from './handles'
 import { studioSky } from './environment'
-import { walkStep, guidedWalk } from '../model/walk'
+import { walkStep, guidedWalk, walkSeconds } from '../model/walk'
 import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
 import { elevation, type View, type P } from '../model/schema'
@@ -78,6 +78,7 @@ export class Viewport {
       window.addEventListener('keydown', this.key)
       window.addEventListener('keyup', this.key)
       window.addEventListener('blur', this.blur)
+      document.addEventListener('visibilitychange', this.resetWalkClock)
     }
     this.resize()
     this.update(s, true)
@@ -248,10 +249,14 @@ export class Viewport {
   request = () => {
     if (!this.next) this.next = requestAnimationFrame(this.draw)
   }
+  resetWalkClock = () => {
+    this.time = performance.now()
+    if (this.settings.walking && !document.hidden) this.request()
+  }
   draw = (now: number) => {
     this.next = 0
     if (this.settings.walking) {
-      this.walk(Math.min(0.06, (now - this.time) / 1000))
+      this.walk(walkSeconds(document.hidden ? 0 : now - this.time, !!this.travel))
       this.time = now
       if (this.keys.size || this.travel || this.stick[0] || this.stick[1]) this.request()
       const marker = this.canvas.parentElement?.querySelector('[data-walk-pin]')
@@ -463,5 +468,6 @@ export class Viewport {
     window.removeEventListener('keydown', this.key)
     window.removeEventListener('keyup', this.key)
     window.removeEventListener('blur', this.blur)
+    document.removeEventListener('visibilitychange', this.resetWalkClock)
   }
 }

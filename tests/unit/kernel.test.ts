@@ -405,7 +405,7 @@ test('circulation fits through a framed door, finds a detour and detects a block
   expect(check(blocked, 0.8).route).toHaveLength(0)
   expect(check(blocked, 0.8, false).route.length).toBeGreaterThan(0)
 })
-import { guidedWalk } from '../../src/model/walk'
+import { guidedWalk, walkSeconds } from '../../src/model/walk'
 test('walk interpolation uses real distance across bends', () => {
   const course = guidedWalk([
     [1, 1],
@@ -498,4 +498,10 @@ test('portable library keeps archive state, recovery slots and snapshot ownershi
   data.projects[0].versions[0].project.id = 'unrelated'
   expect(() => parseLibrary(JSON.stringify(data))).toThrow(/different project/)
   expect(() => parseLibrary(JSON.stringify(p))).toThrow(/Single/)
+})
+test('guided routes keep their distance at low frame rates while manual steps stay bounded', () => {
+  const duration = (n: number, ms: number) => n * walkSeconds(ms, true)
+  expect(duration(10, 400)).toBeCloseTo(duration(240, 1000 / 60))
+  expect(walkSeconds(400, false)).toBeCloseTo(0.06)
+  expect(walkSeconds(-10, true)).toBe(0)
 })

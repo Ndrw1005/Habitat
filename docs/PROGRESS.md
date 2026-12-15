@@ -91,3 +91,9 @@ After destination approval and the included usage reset, created Ndrw1005/Habita
 ## Portable libraries
 
 Added Projects → Transfer library to move selected projects between local, hosted and other browser profiles. The transfer uses one consistent IndexedDB read, validates the full file, remaps all project and snapshot ownership and restores with a single add-only transaction. All 42 kernel tests passed. A Chrome workflow exported one project from two, rejected a malformed file, imported into a second profile with an existing design of the same name and recovered a named version after reload.
+
+## First hosted verification
+
+The first Actions run passed 21 of 22 Chromium scenarios. The remaining route test caught guided movement capped at 60 ms per frame, causing slow software renderers to lag behind real time. Guided playback now samples the path by elapsed visible time, separately from the bounded manual collision step. Added a regression exercise at 2.5 and 60 frames per second. The local kernel suite passes all 43 tests.
+
+Built pages include the source revision when supplied by Actions. The workflow checks the revision returned by the public URL after deployment. Offline installation checks the digest of every asset before replacing a working build. A waiting release offers an explicit update and retains the current session when there are unsaved changes or another Habitat tab is open.

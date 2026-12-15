@@ -1919,3 +1919,18 @@ dialog progress {
   justify-content: space-between;
   margin-top: 10px;
 }
+
+button.release {
+  position: fixed;
+  bottom: 42px;
+  right: 20px;
+  z-index: 50;
+  background: #27352f;
+  color: #fff;
+  border: 1px solid #ffffff40;
+  padding: 9px 14px;
+  box-shadow: 0 3px 14px #0002;
+}
+button.release:hover {
+  background: #384a42;
+}
