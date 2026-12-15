@@ -37,6 +37,7 @@ export const layer = (e: Entity): Layer =>
             : 'Notes'
 export type Dialog =
   | 'projects'
+  | 'transfer'
   | 'help'
   | 'export'
   | 'command'

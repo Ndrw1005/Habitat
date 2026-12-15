@@ -1,3 +1,4 @@
+import { Transfer } from './Transfer'
 import { Render } from './Render'
 import { Specimen } from './Finish'
 import { lesson } from './Lesson'
@@ -146,6 +147,10 @@ export function Projects() {
           Archive
         </button>
       </div>
+      <button className="wide" onClick={() => set({ dialog: 'transfer' })}>
+        <Save />
+        Transfer library
+      </button>
       <h4>{archived ? 'Archived projects' : 'On this device'}</h4>
       {!visible?.length && (
         <p>
@@ -789,6 +794,7 @@ function Command() {
   const list: [string, () => unknown][] = [
     ...tools.map(([id, name]) => [name, () => choose(id)] as [string, () => void]),
     ['Projects', () => set({ dialog: 'projects' })],
+    ['Transfer library', () => set({ dialog: 'transfer' })],
     ['Export', () => set({ dialog: 'export' })],
     ['Versions', () => set({ dialog: 'versions' })],
     ['3D', () => switchMode('3D')],
@@ -858,6 +864,7 @@ function Command() {
 }
 const dialogs = {
   projects: ['Projects', Projects],
+  transfer: ['Transfer library', Transfer],
   new: ['New project', NewProject],
   help: ['Studio guide', Help],
   versions: ['Versions', Versions],

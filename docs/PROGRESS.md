@@ -87,3 +87,7 @@ Export in 3D can integrate 4, 12 or 24 subpixel and sun direction samples into i
 ## Public release preparation, 16 December 2026
 
 After destination approval and the included usage reset, created Ndrw1005/Habitat as an empty public repository and configured Pages to publish via Actions. Inspected the local file history for credentials before publishing. The complete local release suite passed 41 kernel tests and 22 Chrome production workflows at /Habitat/. Refreshed drawings, demonstrations and the performance record. The application has no server-side project storage.
+
+## Portable libraries
+
+Added Projects → Transfer library to move selected projects between local, hosted and other browser profiles. The transfer uses one consistent IndexedDB read, validates the full file, remaps all project and snapshot ownership and restores with a single add-only transaction. All 42 kernel tests passed. A Chrome workflow exported one project from two, rejected a malformed file, imported into a second profile with an existing design of the same name and recovered a named version after reload.

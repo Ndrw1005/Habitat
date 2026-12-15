@@ -74,3 +74,65 @@ export async function archive(id: string, expected: number, archived: boolean) {
   await tx.store.put({ ...item, archived, rev: item.rev + 1 })
   await tx.done
 }
+
+// Capture projects and history from one consistent read transaction. Each file is independent
+// of the browser profile or site where it was created.
+export async function libraryBackup() {
+  const tx = (await db()).transaction(['projects', 'snapshots'], 'readonly')
+  const [projects, history] = await Promise.all([
+    tx.objectStore('projects').getAll(),
+    tx.objectStore('snapshots').getAll(),
+  ])
+  await tx.done
+  return {
+    format: 'habitat-library' as const,
+    version: 1 as const,
+    created: Date.now(),
+    projects: projects
+      .sort((a, b) => b.modified - a.modified)
+      .map(({ project, modified, archived }) => ({
+        project,
+        modified,
+        archived: !!archived,
+        versions: history
+          .filter((v) => v.project.id === project.id)
+          .map((v) => ({
+            label: v.label,
+            modified: v.modified,
+            project: v.project,
+            slot: v.id.startsWith('recovery-' + project.id + '-') ? Number(v.id.slice(-1)) : null,
+          })),
+      })),
+  }
+}
+export type Library = Awaited<ReturnType<typeof libraryBackup>>
+
+export async function restoreCopies(bundle: Library) {
+  const projects: RecordData[] = [],
+    versions: Snapshot[] = []
+  for (const record of bundle.projects) {
+    const id = uid()
+    projects.push({
+      id,
+      project: { ...record.project, id },
+      rev: 1,
+      modified: record.modified,
+      archived: record.archived,
+    })
+    for (const v of record.versions)
+      versions.push({
+        id: v.slot === null ? uid() : 'recovery-' + id + '-' + v.slot,
+        label: v.label,
+        modified: v.modified,
+        project: { ...v.project, id },
+      })
+  }
+  const tx = (await db()).transaction(['projects', 'snapshots'], 'readwrite')
+  // add, never put. A key collision or quota failure aborts the entire transfer.
+  await Promise.all([
+    tx.done,
+    ...projects.map((row) => tx.objectStore('projects').add(row)),
+    ...versions.map((row) => tx.objectStore('snapshots').add(row)),
+  ])
+  return projects.map((row) => row.id)
+}

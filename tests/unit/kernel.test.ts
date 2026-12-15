@@ -468,3 +468,34 @@ test('suspended ceiling tracks aperture area and feeds volume, finish and drawin
   expect(sheetsFor(p, 0, 0, () => 0).some((s) => s.kind === 'Ceiling plan')).toBe(true)
   expect(() => decode({ ...p, levels: [{ ...l, height: 2.5 }] })).toThrow(/Lower the ceiling/)
 })
+import { libraryBackup, restoreCopies } from '../../src/io/storage'
+import { parseLibrary } from '../../src/io/library'
+test('portable library keeps archive state, recovery slots and snapshot ownership separate', async () => {
+  const { p } = fixture()
+  await save(p, 0)
+  await snapshot(p, 'First option')
+  await save({ ...p, name: 'Revised' }, 1)
+  await archive(p.id, 2, true)
+  const backup = await libraryBackup()
+  const chosen = backup.projects.filter((q) => q.project.id === p.id)
+  const data = parseLibrary(JSON.stringify({ ...backup, projects: chosen }))
+  const [copy] = await restoreCopies(data)
+  expect(copy).not.toBe(p.id)
+  const entry = await readProject(copy)
+  expect(entry?.archived).toBe(true)
+  expect(entry?.project.name).toBe('Revised')
+  expect(entry?.project.levels).toEqual(p.levels)
+  const versions = await snapshots(copy)
+  expect(versions.map((v) => v.label)).toEqual(
+    expect.arrayContaining(['First option', 'Automatic recovery']),
+  )
+  expect(versions.every((v) => v.project.id === copy)).toBe(true)
+  expect(versions.some((v) => v.id.startsWith('recovery-' + copy + '-'))).toBe(true)
+  expect((await readProject(p.id))?.rev).toBe(3)
+  expect(() => parseLibrary(JSON.stringify({ ...data, projects: [...chosen, ...chosen] }))).toThrow(
+    /Duplicate project/,
+  )
+  data.projects[0].versions[0].project.id = 'unrelated'
+  expect(() => parseLibrary(JSON.stringify(data))).toThrow(/different project/)
+  expect(() => parseLibrary(JSON.stringify(p))).toThrow(/Single/)
+})

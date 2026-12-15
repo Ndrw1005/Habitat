@@ -1891,3 +1891,31 @@ dialog progress {
   width: 100%;
   accent-color: var(--acc);
 }
+.transferList {
+  max-height: 36vh;
+  overflow: auto;
+  margin-bottom: 14px;
+}
+.transferList label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.transferList label:hover {
+  background: var(--hover);
+}
+.transferList span {
+  overflow-wrap: anywhere;
+}
+.transferList small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+}
+.transferHeading {
+  justify-content: space-between;
+  margin-top: 10px;
+}

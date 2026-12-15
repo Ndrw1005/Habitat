@@ -87,6 +87,15 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 Edits save in IndexedDB in this browser, profile and origin. Your local development server and a published website have separate libraries. Private browsing, clearing storage and browser eviction can remove data. Wait for Saved. Export the project to a .habitat file regularly. Use Versions to save a named snapshot or create a copy. Opening a snapshot, imported file or example creates a new project ID. An existing library entry opens for editing in place. A stale tab reports a conflict instead of overwriting a more recent revision. Click Save failed to open Versions. Choose Save as a copy or export your tab's state. Automatic recovery holds up to four prior states across three-minute time buckets. Named snapshots stay separate. Search by name in Projects. Archiving a local design is reversible through Archive.
 
+### Move a library
+
+1. In the original browser, wait for **Saved** and open **Projects → Transfer library**. On the welcome screen use **My projects**.
+2. Check the projects to keep and choose **Back up**. Store the downloaded `.habitat-library` file privately. It contains the selected projects, including archived items and past versions, in plain text. For a library larger than 100 MB, export smaller groups.
+3. Open Habitat at the destination. Use **My projects → Transfer library → Open library backup**. Review the projects, uncheck any you wish to leave out and select **Restore**.
+4. Open a restored project and check **Versions**. Restoration creates independent copies even if a name already exists. Archived items return to the archive. The original library remains available in its own browser profile.
+
+A single `.habitat` file opens directly in Projects. That format carries only the current design.
+
 After a successful production visit, the service worker caches the code, fonts, geometry worker and export module. Reopen that same URL while offline. Development mode intentionally has no service worker. Close older tabs to activate a newly cached release.
 
 ### Exchange
@@ -94,6 +103,7 @@ After a successful production visit, the service worker caches the code, fonts, 
 | Output | Contents |
 |---|---|
 | .habitat | Versioned JSON with all stories, objects, custom materials, site, lighting, description and saved camera views |
+| .habitat-library | Selected saved projects with history and archive state for profile transfers |
 | GLB | Complete 3D scene, in metres. Standard mesh nodes share geometry. The receiving viewer may display materials differently. |
 | PNG | Current 3D view at 3000 px width, including the current view style, cuts and selection highlight |
 | DXF | Active level, ASCII R12 linework in metres. Wall section at 1 m, outlines, symbols and basic text. Non-ASCII text becomes question marks. |
