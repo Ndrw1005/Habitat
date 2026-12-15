@@ -375,8 +375,8 @@ function hillside() {
   living(3.2, 5.3)
   bed(-3.6, 3.5)
   const stairs = () => item('stair', -5.8, 3, 1.26, 4.5, 3.2, 'teak', 180)
-  stairs()
-  const cut = () => item('void', -5.8, 3, 1.32, 4.56)
+  const lowerStair = stairs()
+  lowerStair.matchLevel = true
   floor('Garden floor')
   const [n, e, s, w] = rect(-7, -5, 7, 8, 'lime')
   glass(s, 0.21, 5.4)
@@ -386,8 +386,9 @@ function hillside() {
   glass(w, 0.7, 6)
   open(n, 0.36, 1.45, 'double')
   glass(n, 0.68, 6.92)
-  cut()
-  item('stair', -4.24, 3, 1.26, 4.5, 3.2, 'teak', 180)
+  item('void', -5.8, 3, 1.32, 4.56, 0.1, 'chalk', 180).stairCut = { stair: lowerStair.id, gap: 0.03 }
+  const upperStair = item('stair', -4.24, 3, 1.26, 4.5, 3.2, 'teak', 180)
+  upperStair.matchLevel = true
   kitchen(2.75, -4.32)
   dining(2, -0.4)
   living(3.48, 5.35)
@@ -422,7 +423,7 @@ function hillside() {
   glass(N, 0.5, 4.4)
   glass(N, 0.84, 3.84)
   glass(W, 0.68, 7.5)
-  item('void', -4.24, 3, 1.32, 4.56)
+  item('void', -4.24, 3, 1.32, 4.56, 0.1, 'chalk', 180).stairCut = { stair: upperStair.id, gap: 0.03 }
   item('void', 3.4, 5, 6.8, 5.68)
   item('rail', 3.4, 2, 6.8)
   item('rail', -0.1, 5, 5.86, 0.06, 1, 'coal', 90)

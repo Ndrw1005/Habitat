@@ -418,3 +418,30 @@ test('walk interpolation uses real distance across bends', () => {
   expect(course.pose(4.5).p).toEqual([2.5, 4])
   expect(course.pose(100).p).toEqual([4, 4])
 })
+import { linkedCut, makeCut, resolveLinks } from '../../src/model/links'
+import { cloneSet, changed, replaceLevel } from '../../src/model/operations'
+test('linked stair and aperture track level height, transform, gap, deletion, independent copies', () => {
+  const { p, l } = fixture()
+  const stair = makeItem('stair', [0, 0], { matchLevel: true, r: 15 })
+  l.entities.push(stair)
+  const built = decode(makeCut(newLevel(p, 0, 'above'), 0, stair))
+  const original = linkedCut(built, 0, stair.id)!
+  expect(original.w).toBeCloseTo(stair.w + 0.1)
+  const edited = replaceLevel(
+    built,
+    0,
+    changed({ ...l, height: 3.6 }, [{ ...stair, p: [1, 1], r: 90, w: 1.42 }]),
+  )
+  const next = decode(resolveLinks(built, edited))
+  expect(next.levels[0].entities.at(-1)).toMatchObject({ h: 3.6 })
+  const cut = linkedCut(next, 0, stair.id)!
+  expect(cut).toMatchObject({ p: [1, 1], r: 90, w: 1.52 })
+  expect(original.p).toEqual([0, 0])
+  expect(cloneSet([cut])[0]).not.toHaveProperty('stairCut')
+  expect(() => decode(edited)).toThrow()
+  const deleted = resolveLinks(next, replaceLevel(next, 0, remove(next.levels[0], [stair.id])))
+  expect(deleted.levels[1].entities).toHaveLength(0)
+  const inserted = decode(resolveLinks(next, newLevel(next, 0, 'above')))
+  expect(inserted.levels[2].entities[0]).toMatchObject({ id: cut.id })
+  expect(linkedCut(inserted, 1, stair.id)).toBeUndefined()
+})

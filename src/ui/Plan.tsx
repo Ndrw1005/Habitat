@@ -267,7 +267,10 @@ export function Plan() {
   })
   function placement(raw: P, q: P, off: boolean) {
     const item = makeItem(tool as Kind, q, { r: s.rotate })
-    if (tool === 'stair') item.h = l.height
+    if (tool === 'stair') {
+      item.h = l.height
+      item.matchLevel = true
+    }
     const aligned = snap && !off && dock({ ...item, p: raw }, ws, Math.min(0.24, 10 / scale))
     if (aligned) indicate('Wall face')
     return aligned || item

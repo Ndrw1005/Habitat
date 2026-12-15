@@ -1,3 +1,4 @@
+import { resolveLinks } from './model/links'
 import { turn } from './model/layout'
 import { create } from 'zustand'
 import { blank, catalog } from './model/catalog'
@@ -207,8 +208,8 @@ export async function start(p: Project, revision = 0, mode: Mode = 'Plan', asCop
 }
 export function commit(project: Project, sel = get().sel, i = get().i) {
   try {
-    decode(project)
-    const p = project
+    const p = resolveLinks(get().p, project)
+    decode(p)
     // Keep unchanged levels referentially stable for the geometry cache.
     for (const l of p.levels) geometry(l)
     i = Math.max(0, Math.min(i, p.levels.length - 1))

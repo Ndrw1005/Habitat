@@ -24,6 +24,7 @@ function handles(s: State, e: Entity) {
   let center = bounds(footprint(e, l)).c,
     height = base,
     axes: Axis[] = []
+  if (e.type === 'item' && e.stairCut) return { anchor: new T.Vector3(), axes: [] }
   if (e.type === 'wall') {
     center = lerp(e.a, e.b)
     height += wallHeight(l, e) / 2

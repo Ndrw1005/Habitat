@@ -85,6 +85,8 @@ const item = z.object({
   flight: z.enum(['Straight', 'L-shaped', 'U-shaped', 'Spiral']).optional(),
   flightWidth: positive.optional(),
   rails: z.boolean().optional(),
+  matchLevel: z.boolean().optional(),
+  stairCut: z.object({ stair: id, gap: number.min(0).max(5) }).optional(),
   outline: z.array(point).min(3).max(128).optional(),
 })
 const roof = z.object({

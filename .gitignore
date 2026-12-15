@@ -6,3 +6,5 @@ playwright-report
 .env*
 *.local
 .cache
+
+release/

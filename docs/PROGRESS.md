@@ -67,3 +67,7 @@ Guide now opens a separate Garden studio lesson with eight steps linked to real 
 ## Release candidate verification
 
 The complete production suite now runs from a dependency-free local server mounted at /Habitat/. This avoids a competing Vite preview lock. All 18 Chrome production tests passed, including the offline reload and lazy GLB download. Five workflows passed on each of WebKit and Firefox. The route test now waits for the zoom transform before pointer input, with three consecutive passes after the fix. Checked in six exported native projects, example drawings, seasonal renders, a camera video and the latest evidence. Read VERIFICATION.md and ROADMAP.md for the release state and handoff. Public GitHub creation remains pending.
+
+## Linked vertical circulation
+
+Stairs created in Plan follow the story height by default. Cutting the slab above creates a live dependency with adjustable margin, explicit detachment, copy semantics and atomic deletion. New Hillside projects link both stair openings. Tests verify level edits, rotation, resizing, deletion, undo and detachment across stories. The production build, 40 kernel tests and the new Chrome workflow passed. The earlier stable release b894bcf is packaged under the ignored release folder.

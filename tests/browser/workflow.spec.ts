@@ -403,3 +403,42 @@ test('guided project uses real geometry through to Sheets and keyboard resizing'
   await search.press('Enter')
   await expect(page.locator('.bottom')).toContainText('corner')
 })
+test('a linked slab opening follows stair edits and can be detached', async ({ page }) => {
+  await page.goto('./')
+  await button(page, 'New project').click()
+  await button(page, 'Create project').click()
+  const plan = page.getByTestId('plan')
+  await plan.waitFor()
+  await page.getByTitle('Manage levels', { exact: true }).first().click()
+  await button(page, 'Add above selected level').click()
+  await page.locator('.levels button').filter({ hasText: 'Ground floor' }).click()
+  await page.getByTitle('Stair', { exact: true }).click()
+  await plan.click({ position: { x: 400, y: 415 } })
+  await button(page, 'Cut slab above').click()
+  await input(page, 'Width', '1.6')
+  await page.keyboard.press('r')
+  await input(page, 'X', '1.5')
+  await button(page, 'Select opening above').click()
+  await input(page, 'Edge gap', '0.12')
+  const linked = (await backup(page)).p
+  const stair = linked.levels[0].entities[0]
+  expect(linked.levels[1].entities[0]).toMatchObject({
+    r: 90,
+    w: 1.84,
+    stairCut: { stair: stair.id, gap: 0.12 },
+  })
+  await button(page, 'Select stair below').click()
+  await page.keyboard.press('Delete')
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
+  expect((await backup(page)).p.levels[1].entities).toHaveLength(0)
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Escape')
+  await input(page, 'Height', '3.8')
+  const q = (await backup(page)).p
+  expect(q.levels[0].entities[0]).toMatchObject({ h: 3.8 })
+  await page.locator('.levels button').filter({ hasText: 'Level 2' }).click()
+  await plan.locator('g[data-id]').first().click()
+  await button(page, 'Detach opening').click()
+  await input(page, 'Width', '2.4')
+  expect((await backup(page)).p.levels[1].entities[0]).toMatchObject({ w: 2.4 })
+})

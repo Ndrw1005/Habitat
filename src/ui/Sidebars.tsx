@@ -1,3 +1,4 @@
+import { linkedCut, makeCut } from '../model/links'
 import { Divider } from './Divider'
 import { openingMarks } from '../model/documentation'
 import { dock, dockable } from '../model/layout'
@@ -569,6 +570,8 @@ function Properties() {
     )
   const r = geometry(l).rooms.find((r) => r.tag?.id === e.id)
   const allItems = es.every((e) => e.type === 'item')
+  const cut = e.type === 'item' && e.kind === 'stair' ? linkedCut(p, i, e.id) : undefined
+  const attached = e.type === 'item' && e.stairCut
   const align = (axis: number, distribute = false) => {
     const sorted = (es as Item[]).slice().sort((a, b) => a.p[axis] - b.p[axis])
     const first = sorted[0].p[axis],
@@ -590,7 +593,7 @@ function Properties() {
         name={es.length > 1 ? es.length + ' selected' : e.type}
         action={
           <div className="row">
-            {es.every((e) => 'r' in e) && (
+            {!attached && es.every((e) => 'r' in e) && (
               <button title="Rotate (R)" onClick={rotate}>
                 <RotateCw />
               </button>
@@ -706,11 +709,50 @@ function Properties() {
                 )}
               </>
             )}
-            {'r' in e && (
+            {e.type === 'item' && e.stairCut && (
+              <>
+                <p>
+                  Follows the stair on {p.levels[i - 1].name}. Detach to edit its shape independently.
+                </p>
+                <Input
+                  name="Edge gap"
+                  value={e.stairCut.gap}
+                  unit={u}
+                  onChange={(gap) => change('stairCut', { ...e.stairCut, gap })}
+                />
+                <button
+                  className="wide"
+                  onClick={() => {
+                    level(i - 1)
+                    select([e.stairCut!.stair])
+                  }}
+                >
+                  Select stair below
+                </button>
+                <button className="wide" onClick={() => change('stairCut', undefined)}>
+                  Detach opening
+                </button>
+              </>
+            )}
+            {'r' in e && !attached && (
               <>
                 {num('Width', 'w')}
                 {num('Depth', 'd')}
-                {num(e.type === 'roof' ? 'Thickness' : 'Height', 'h')}
+                {e.type === 'item' && e.kind === 'stair' && (
+                  <Check
+                    name="Follow level height"
+                    value={!!e.matchLevel}
+                    onChange={(v) => change('matchLevel', v)}
+                  />
+                )}
+                {e.type === 'item' && e.matchLevel ? (
+                  <div className="field">
+                    <span>Height</span>
+                    <b>{fmt(e.h, u)}</b>
+                  </div>
+                ) : (
+                  num(e.type === 'roof' ? 'Thickness' : 'Height', 'h')
+                )}
                 {num(e.type === 'roof' ? 'Above level' : 'Elevation', 'z')}
                 {num('Rotation', 'r', '°')}
                 {e.type === 'roof' ? (
@@ -815,30 +857,28 @@ function Properties() {
                         <p>
                           Rise {fmt(e.h / e.count, u)} · Min. run {fmt(stairLayout(e).run, u)}
                         </p>
-                        {p.levels[i + 1] && (
-                          <button
-                            className="wide"
-                            onClick={() => {
-                              const next = p.levels[i + 1]
-                              commit({
-                                ...p,
-                                levels: p.levels.map((v, j) =>
-                                  j === i + 1
-                                    ? {
-                                        ...next,
-                                        entities: [
-                                          ...next.entities,
-                                          makeItem('void', e.p, { r: e.r, w: e.w + 0.1, d: e.d + 0.1 }),
-                                        ],
-                                      }
-                                    : v,
-                                ),
-                              })
-                            }}
-                          >
-                            Cut slab above
-                          </button>
-                        )}
+                        {p.levels[i + 1] &&
+                          (cut ? (
+                            <>
+                              <p>
+                                The linked opening follows this stair. Deleting the stair closes its
+                                opening.
+                              </p>
+                              <button
+                                className="wide"
+                                onClick={() => {
+                                  level(i + 1)
+                                  select([cut.id])
+                                }}
+                              >
+                                Select opening above
+                              </button>
+                            </>
+                          ) : (
+                            <button className="wide" onClick={() => commit(makeCut(p, i, e))}>
+                              Cut slab above
+                            </button>
+                          ))}
                       </>
                     )}
                   </>
@@ -940,7 +980,7 @@ function Properties() {
           </>
         )}
       </Section>
-      {es.length === 1 && ('p' in e || 'a' in e) && (
+      {!attached && es.length === 1 && ('p' in e || 'a' in e) && (
         <Section name="Position" closed={e.type === 'room'}>
           {('p' in e ? ['p'] : ['a', 'b']).map((key) => (
             <div key={key}>
@@ -964,7 +1004,7 @@ function Properties() {
           ))}
         </Section>
       )}
-      {e.type !== 'dimension' && e.type !== 'note' && (
+      {!attached && e.type !== 'dimension' && e.type !== 'note' && (
         <Section
           name={e.type === 'room' ? 'Floor finish' : 'Material'}
           action={

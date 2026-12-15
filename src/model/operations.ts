@@ -1,3 +1,4 @@
+import { validateLinks } from './links'
 import { boundary } from './site'
 import {
   uid,
@@ -34,6 +35,7 @@ export function validate(p: Project) {
     (!simple(boundary(p.site)) || p.site.boundary.some((q) => q.some((v) => Math.abs(v) > 0.501)))
   )
     throw Error('Invalid site polygon.')
+  validateLinks(p)
   const ids = new Set<string>()
   for (const l of p.levels) {
     for (const e of [l, ...l.entities]) {
@@ -107,6 +109,7 @@ export function cloneSet(es: Entity[], delta: P = [0, 0]): Entity[] {
     }
     if ('p' in v) v.p = add(v.p, delta)
     if ('host' in v) v.host = ids.get(v.host) || v.host
+    if (v.type === 'item' && v.stairCut) delete v.stairCut
     if (v.type === 'item' && v.group) {
       if (!groups.has(v.group)) groups.set(v.group, uid())
       v.group = groups.get(v.group)
