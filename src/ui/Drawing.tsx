@@ -1,0 +1,62 @@
+import {type Entity,type Level,type Project,type P,type Item,type Wall,fmt,walls,openings} from '../model/schema'
+import {angle,box,bounds,dist,geometry,length,lerp,rad,roofFaces,wallRing,type Room} from '../model/geometry'
+import {layer,type Layer} from '../store'
+export const accent='#ed582c'
+export const path=(rings:P[][])=>rings.map(r=>'M'+r.map(p=>p.join(' ')).join('L')+'Z').join('')
+export const pointstr=(ps:P[])=>ps.map(p=>p.join(',')).join(' ')
+export function Dim({a,b,text,offset=0,size=.23,color='#47504d'}:{a:P,b:P,text:string,offset?:number,size?:number,color?:string}){
+ const len=dist(a,b),r=angle(a,b)/rad,rev=Math.abs(r)>90
+ return <g transform={`translate(${a}) rotate(${r})`} stroke={color} strokeWidth={size*.06} fill={color} pointerEvents="none">
+ <path d={`M0 0V${offset}h${len}V0`} fill="none"/>
+ {[0,len].map(x=><path key={x} transform={`translate(${x} ${offset}) scale(${size})`} d="M-.32 .32L.32 -.32M0 -.48V.48" strokeWidth=".085"/>)}
+ <text fontSize={size} transform={`translate(${len/2} ${offset}) rotate(${rev?180:0})`} y={-size*.42} textAnchor="middle" stroke="none">{text}</text></g>
+}
+export function Symbol2D({e,color,selected=false}:{e:Item,color:string,selected?:boolean}){
+ const {w,d,kind:k}=e,x=-w/2,y=-d/2
+ const stroke=selected?accent:'#646660'
+ const tree=['plant','tree','pine','stone'].includes(k)
+ const count=['stair','screen','shelf','sofa','pergola','rail'].includes(k)?e.count:0
+ return <g transform={`translate(${e.p}) rotate(${e.r})`} stroke={stroke} strokeWidth={selected?.06:.023} fill={color} strokeLinejoin="round">
+ {tree?<g opacity={k==='tree'?.66:.83}><ellipse rx={w/2} ry={d/2} strokeOpacity=".5"/><path fill="none" d={Array.from({length:14},(_,i)=>{const a=i*2.4;return 'M0 0L'+Math.cos(a)*w*.44+' '+Math.sin(a)*d*.44}).join('')} stroke="#fff" opacity=".6"/><circle r={.055} fill={stroke}/></g>:
+ <><rect x={x} y={y} width={w} height={d} rx={['sofa','chair','bed','bath','wc'].includes(k)?.12:0} fill={k==='void'?'#fff':color} fillOpacity={selected?.9:.7} strokeDasharray={k==='void'?'.12 .08':undefined}/>
+ {k==='void'&&<path d={`M${x} ${y}l${w} ${d}M${x} ${-y}l${w} ${-d}`}/>}
+ {Array.from({length:count},(_,i)=>k==='stair'?<path key={i} d={`M${x} ${y+d*i/count}h${w}`}/>:<path key={i} d={`M${x+w*i/count} ${y}v${d}`}/>)}
+ {k==='stair'&&<path d={`M0 ${-y-.12}V${y+.12}m-.16 .3l.16 -.3l.16 .3`} fill="none" strokeWidth=".045"/>}
+ {['bed','sofa','chair','bench'].includes(k)&&<rect x={x+.04} y={y+.03} width={Math.max(.01,w-.08)} height={d*.23} fill="#fff" fillOpacity=".45" rx=".06"/>}
+ {['sink','bath','wc','lamp'].includes(k)&&<ellipse rx={w*.38} ry={d*.38} fill="#faf9f5"/>}
+ {k==='range'&&[-1,1].flatMap(i=>[-1,1].map(j=><circle key={i+','+j} cx={i*w*.22} cy={j*d*.22} r={d*.16} stroke="white"/>))}
+ </>}
+ </g>
+}
+function hosted(w:Wall,l:Level,sel:string[]){
+ return openings(l,w.id).map(o=>{
+ const dir=o.flip?-1:1,rev=o.reverse?-1:1,swing=o.type==='door'&&!['sliding','pocket'].includes(o.style),width=o.style==='double'?o.w/2:o.w
+ return <g key={o.id} data-id={o.id} transform={`translate(${lerp(w.a,w.b,o.u)}) rotate(${angle(w.a,w.b)/rad}) scale(${rev} ${dir})`} stroke={sel.includes(o.id)?accent:'#454840'} strokeWidth={sel.includes(o.id)?.06:.025} fill="#fcfbf7">
+ <rect x={-o.w/2} y={-w.t/2-.015} width={o.w} height={w.t+.03} stroke="none"/>
+ {swing?[1,...(o.style==='double'?[-1]:[])].map(v=><g key={v} transform={`scale(${v} 1) translate(${-o.w/2} 0)`}>
+ <path d={`M0 0v${width}A${width} ${width} 0 0 0 ${width} 0`} fill="none" strokeDasharray=".065 .035"/>
+ <path d={`M0 0v${width}`} strokeWidth=".065"/></g>):<rect x={-o.w/2} y={-w.t*.28} width={o.w} height={w.t*.56} fill="#deedec"/>}
+ <path d={`M${-o.w/2} ${-w.t/2}v${w.t}m${o.w} 0v${-w.t}`}/>
+ </g>})
+}
+export function Drawing({p,l,sel=[],hidden=[],labels=true,dimensions=false,size=.235,site=false,onRoom,activeRoof=false}:{p:Project,l:Level,sel?:string[],hidden?:Layer[],labels?:boolean,dimensions?:boolean,size?:number,site?:boolean,onRoom?:(r:Room)=>void,activeRoof?:boolean}){
+ const {rooms}=geometry(l),ws=walls(l),es=l.entities.filter(e=>!hidden.includes(layer(e))),color=(id:string)=>p.materials[id]?.color||'#ccc'
+ const b=bounds(ws.flatMap(w=>[w.a,w.b]))
+ const items=es.filter((e):e is Item=>e.type==='item').sort((a,b)=>a.z-b.z)
+ const roofs=es.filter(e=>e.type==='roof')
+ return <g fontFamily="Inter Variable,Arial,sans-serif">
+ {site&&!hidden.includes('Site')&&<rect x={-p.site.w/2} y={-p.site.d/2} width={p.site.w} height={p.site.d} fill={color(p.site.mat)} fillOpacity=".13" stroke="#909389" strokeDasharray=".16 .11" strokeWidth=".025"/>}
+ {!hidden.includes('Rooms')&&rooms.map((r,i)=><path key={i} data-room={i} data-id={r.tag?.id} d={path(r.poly)} fillRule="evenodd" fill={r.tag&&sel.includes(r.tag.id)?'#fbd5bd':color(r.mat)} opacity={r.tag?.usage==='Outside'?.32:.33} onClick={e=>{if(onRoom){e.stopPropagation();onRoom(r)}}}/>)}
+ {items.map(e=><g key={e.id} data-id={e.id}><Symbol2D e={e} color={color(e.mat)} selected={sel.includes(e.id)}/></g>)}
+ {!hidden.includes('Walls')&&ws.map(w=><polygon key={w.id} data-id={w.id} points={pointstr(wallRing(w))} fill={sel.includes(w.id)?accent:'#303330'}/>)}
+ {!hidden.includes('Openings')&&ws.flatMap(w=>hosted(w,l,sel))}
+ {roofs.map(e=><g key={e.id} data-id={e.id} transform={`translate(${e.p}) rotate(${e.r})`} fill={color(e.mat)} stroke={sel.includes(e.id)?accent:'#656866'} strokeWidth={sel.includes(e.id)?.075:.03} strokeDasharray={activeRoof?undefined:'.16 .12'} fillOpacity={activeRoof?.89:.045} pointerEvents={activeRoof||sel.includes(e.id)?'all':'stroke'}>
+ {roofFaces(e).map((face,i)=><polygon key={i} points={pointstr(face.map(([x,y])=>[x,y]))}/>)}</g>)}
+ {labels&&!hidden.includes('Rooms')&&!activeRoof&&rooms.map((r,i)=><g key={i} transform={`translate(${r.p})`} textAnchor="middle" fill="#232722" fontSize={size} fontWeight="600" stroke="#faf8f2" strokeWidth={size*.31} paintOrder="stroke" data-room={i} data-id={r.tag?.id} onClick={e=>{if(onRoom){e.stopPropagation();onRoom(r)}}}><text y={-size*.08}>{r.name}</text><text y={size*1.17} fontWeight="450" fontSize={size*.86}>{fmt(r.area,p.units,2,1)}</text></g>)}
+ {es.map(e=>e.type==='dimension'||e.type==='note'?<g key={e.id} data-id={e.id}>{e.type==='dimension'?<><Dim a={e.a} b={e.b} text={fmt(dist(e.a,e.b),p.units)} size={size} color={sel.includes(e.id)?accent:undefined}/><line x1={e.a[0]} y1={e.a[1]} x2={e.b[0]} y2={e.b[1]} stroke="transparent" strokeWidth=".22"/></>:<text x={e.a[0]} y={e.a[1]} fontSize={size*1.12} fill={sel.includes(e.id)?accent:'#242824'}>{e.name}</text>}</g>:null)}
+ {dimensions&&ws.length>0&&<>
+ <Dim a={[b.x,b.y]} b={[b.x+b.w,b.y]} text={fmt(b.w,p.units)} offset={-.95} size={size}/>
+ <Dim a={[b.x,b.y]} b={[b.x,b.y+b.d]} text={fmt(b.d,p.units)} offset={1.1} size={size}/>
+ {ws.map(w=><Dim key={w.id} a={w.a} b={w.b} text={fmt(length(w),p.units)} offset={.4} size={size*.74}/>)}</>}
+ </g>
+}

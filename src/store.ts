@@ -1,0 +1,114 @@
+import {create} from 'zustand'
+import {blank,makeItem,catalog} from './model/catalog'
+import {uid,type Entity,type Project,type Level,type Kind,type P,type View} from './model/schema'
+import {decode,replaceLevel,remove,subset,cloneSet,shift,changed,validate} from './model/operations'
+import {save,snapshot} from './io/storage'
+import {geometry} from './model/geometry'
+export type Tool='select'|'pan'|'room'|'wall'|'window'|'door'|'roof'|'dimension'|'note'|Kind
+export type Mode='Plan'|'3D'|'Sheets'
+export type Panel='design'|'library'|'layers'|'inspect'|'analysis'|'view'
+export type Layer='Walls'|'Openings'|'Roofs'|'Rooms'|'Objects'|'Notes'|'Site'
+export const layers:Layer[]=['Walls','Openings','Roofs','Rooms','Objects','Notes','Site']
+export const layer=(e:Entity):Layer=>e.type==='wall'?'Walls':'host'in e?'Openings':e.type==='room'?'Rooms':e.type==='roof'?'Roofs':e.type==='item'?'Objects':'Notes'
+export type Dialog='projects'|'help'|'export'|'command'|'versions'|'level'|'material'|'new'|'facade'|null
+export type State={
+ p:Project,i:number,sel:string[],tool:Tool,mode:Mode,left:Panel,right:Panel,dialog:Dialog,
+ past:Project[],future:Project[],home:boolean,status:string,toast:string,clipboard:Entity[],
+ hidden:Layer[],locked:Layer[],snap:boolean,grid:number,underlay:boolean,fit:number,
+ roof:boolean,isolated:boolean,explode:boolean,ortho:boolean,cut:number|null,style:'Materials'|'Clay'|'Wireframe',
+ dark:boolean,focus:boolean,walking:boolean,eye:number,fov:number,view?:View,rotate:number,
+ showLeft:boolean,showRight:boolean,labels:boolean
+}
+export const useStore=create<State>(()=>({
+ p:blank(),i:0,sel:[],tool:'select',mode:'Plan',left:'design',right:'inspect',dialog:null,
+ past:[],future:[],home:true,status:'Saved',toast:'',clipboard:[],hidden:[],locked:[],snap:true,grid:.1,underlay:false,fit:0,
+ roof:true,isolated:false,explode:false,ortho:true,cut:null,style:'Materials',dark:false,focus:false,walking:false,eye:1.62,fov:55,rotate:0,showLeft:true,showRight:true,labels:true
+}))
+export const get=useStore.getState,set=useStore.setState
+export const current=()=>get().p.levels[get().i]
+let timer:ReturnType<typeof setTimeout>
+export function notify(msg:unknown){clearTimeout(timer);set({toast:msg instanceof Error?msg.message:String(msg)});timer=setTimeout(()=>set({toast:''}),4300)}
+let rev=0,stored:Project|undefined,queue:Promise<boolean>=Promise.resolve(true)
+export function persist(){
+ const p=get().p
+ queue=queue.then(async()=>{
+ if(get().p.id!==p.id)return true
+ if(stored===p){set({status:'Saved'});return true}
+ try{const entry=await save(p,rev);rev=entry.rev;stored=p
+ if(get().p===p){set({status:'Saved'});try{localStorage.setItem('habitatRecent',p.id)}catch{}}
+ return true
+ }catch(err){set({status:'Save failed'});notify(err);return false}
+ })
+ return queue
+}
+export async function start(p:Project,revision=0,mode:Mode='Plan',asCopy=false){
+ if(get().status!=='Saved'&&!await persist()&&!asCopy)return false
+ try{p=decode(p)}catch(e){notify(e);return false}
+ const s=useStore.getInitialState()
+ rev=revision;stored=revision?p:undefined
+ set({...s,p,mode,home:false,dark:get().dark,fit:get().fit+1,status:revision?'Saved':'Saving…',showLeft:window.innerWidth>720,showRight:window.innerWidth>980})
+ if(!revision)await persist()
+ else try{localStorage.setItem('habitatRecent',p.id)}catch{}
+ return true
+}
+export function commit(project:Project,sel=get().sel,i=get().i){
+ try{
+ const p=decode(project)
+ i=Math.max(0,Math.min(i,p.levels.length-1))
+ set(s=>({past:[...s.past.slice(-79),s.p],future:[],sel,i,p,status:'Saving…'}))
+ void persist();return true
+ }catch(e){notify(e);return false}
+}
+export const update=(l:Level,sel?:string[])=>commit(replaceLevel(get().p,get().i,l),sel)
+export function history(redo=false){
+ const {p,past,future,i}=get(),target=(redo?future:past).at(-1)
+ if(!target)return
+ set({p:target,past:redo?[...past,p]:past.slice(0,-1),future:redo?future.slice(0,-1):[...future,p],sel:[],status:'Saving…',i:Math.min(i,target.levels.length-1)})
+ void persist()
+}
+export function patch(e:Entity){return update(changed(current(),[e]))}
+export function addEntities(es:Entity[]){
+ if(!es.length)return
+ if(es.some(e=>get().locked.includes(layer(e))))return notify('Unlock the layer to edit it.')
+ if(update({...current(),entities:[...current().entities,...es]},es.map(e=>e.id))){
+ set({hidden:get().hidden.filter(a=>!es.some(e=>layer(e)===a)),right:'inspect'})
+ return true
+ }}
+export function select(ids:string[]){
+ const l=current(),groups=new Set(l.entities.flatMap(e=>ids.includes(e.id)&&e.type==='item'&&e.group?[e.group]:[]))
+ const sel=l.entities.filter(e=>!get().locked.includes(layer(e))&&(ids.includes(e.id)||e.type==='item'&&e.group&&groups.has(e.group))).map(e=>e.id)
+ set({sel,...(sel.length?{right:'inspect' as const}:{})})
+}
+export function erase(){const ids=get().sel;if(ids.length)update(remove(current(),ids),[])}
+export function copy(){set({clipboard:subset(current(),get().sel)})}
+export function paste(){
+ const es=cloneSet(get().clipboard,[.5,.5])
+ for(const e of es)if('host'in e&&!es.some(w=>w.id===e.host)){
+ const w=current().entities.find(w=>w.id===e.host)
+ if(w?.type==='wall'){const t=(e.w+.12)/Math.hypot(w.a[0]-w.b[0],w.a[1]-w.b[1]);e.u+=e.u+t>.96?-t:t}
+ }
+ if(addEntities(es))set({clipboard:es})
+}
+export function duplicate(){copy();paste()}
+export function choose(tool:Tool){set({tool,sel:[],rotate:0,walking:false,mode:'Plan',right:'inspect',...(window.innerWidth<721?{showLeft:false,showRight:false}:{})})}
+export function switchMode(mode:Mode){set({mode,tool:'select',walking:false,view:undefined,right:mode==='3D'?'view':'inspect',sel:[]})}
+export function level(i:number){set({i,sel:[],tool:'select',walking:false,fit:get().fit+1,view:undefined})}
+export function rotate(){
+ const {sel,tool}=get()
+ if(tool in catalog){set({rotate:(get().rotate+90)%360});return}
+ const es=current().entities.filter(e=>sel.includes(e.id)&&'r'in e).map(e=>'r'in e?{...e,r:(e.r+90)%360}:e)
+ if(es.length)update(changed(current(),es))
+}
+export function keyboard(e:KeyboardEvent){
+ const s=get(),key=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey
+ if(key==='escape'){set({dialog:null,...(!s.dialog?{tool:'select',sel:[],walking:false,focus:false}:{})});return}
+ if(s.home||s.dialog||s.walking||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement||e.altKey)return
+ const action:Record<string,()=>unknown>=mod?{
+ z:()=>history(e.shiftKey),y:()=>history(true),c:copy,v:paste,d:duplicate,s:()=>persist().then(ok=>ok&&notify('Saved on this device')),k:()=>set({dialog:'command'}),a:()=>select(current().entities.filter(e=>!s.hidden.includes(layer(e))).map(e=>e.id))
+ }:{
+ v:()=>choose('select'),w:()=>choose('wall'),b:()=>choose('room'),d:()=>choose('door'),n:()=>choose('window'),m:()=>choose('dimension'),h:()=>choose('pan'),r:rotate,delete:erase,backspace:erase,'1':()=>switchMode('Plan'),'2':()=>switchMode('3D'),'3':()=>switchMode('Sheets'),f:()=>set({fit:s.fit+1}),g:()=>set({snap:!s.snap}),'?':()=>set({dialog:'help'}),'\\':()=>set({focus:!s.focus})
+ }
+ const arrows:Record<string,P>={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}
+ if(action[key]){e.preventDefault();action[key]()}
+ else if(arrows[key]&&s.sel.length){e.preventDefault();update(shift(current(),s.sel,arrows[key].map(x=>x*(e.shiftKey?1:s.grid)) as P))}
+}

@@ -76,3 +76,10 @@ test('IndexedDB optimistic lock, snapshot and portable file',async()=>{
  await snapshot(p,'first');expect((await snapshots(p.id))[0].project).toEqual(p)
  const copy=importProject(serialize(p));expect(copy.id).not.toBe(p.id);expect(copy.levels).toEqual(p.levels)
 })
+import {samples} from '../../src/model/examples'
+import {issues} from '../../src/model/analysis'
+for(const create of samples)test(create.name,()=>{
+ const p=decode(create());expect(importProject(serialize(p)).levels).toEqual(p.levels)
+ console.log(p.name,metrics(p).net,issues(p).map(x=>x.text),p.levels.map(l=>geometry(l).rooms.map(r=>r.name)))
+ expect(metrics(p).net).toBeGreaterThan(50)
+})

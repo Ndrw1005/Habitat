@@ -1,0 +1,183 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {build,dispose,type Ref} from './build'
+import {solar} from '../model/analysis'
+import {elevation,openings,walls,type Project,type View,type P} from '../model/schema'
+import {clamp,dist,project,lerp,length,rot,rad,sub,intersect} from '../model/geometry'
+import {type State,get,set,select,layer,notify,commit} from '../store'
+import {shift,replaceLevel} from '../model/operations'
+export let active:Viewport|undefined
+export class Viewport{
+ canvas:HTMLCanvasElement
+ renderer:T.WebGLRenderer
+ scene=new T.Scene()
+ camera:T.PerspectiveCamera|T.OrthographicCamera=new T.PerspectiveCamera()
+ controls:OrbitControls
+ model=new T.Group()
+ sky=new T.HemisphereLight()
+ sun=new T.DirectionalLight()
+ ground=new T.Mesh(new T.PlaneGeometry(1200,1200),new T.ShadowMaterial({opacity:.14}))
+ observer:ResizeObserver
+ w=1;h=1;span=25
+ settings:State
+ hero:boolean
+ next=0;time=0
+ keys=new Set<string>()
+ down?:{x:number,y:number,hit?:Ref,drag?:P}
+ yaw=0;pitch=0
+ constructor(canvas:HTMLCanvasElement,s:State,hero=false){
+ this.canvas=canvas;this.hero=hero;this.settings=s
+ this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
+ const r=this.renderer
+ r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+ r.toneMapping=T.ACESFilmicToneMapping
+ this.sun.castShadow=true;this.sun.shadow.mapSize.setScalar(hero?2048:2048);this.sun.shadow.normalBias=.018;this.sun.shadow.bias=-.00018;this.sun.shadow.radius=2.4
+ this.ground.rotation.x=-Math.PI/2;this.ground.receiveShadow=true
+ this.scene.add(this.sky,this.sun,this.ground,this.sun.target)
+ this.controls=this.orbit()
+ this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas)
+ canvas.addEventListener('pointerdown',this.pointer,true);canvas.addEventListener('pointermove',this.pointer,true);canvas.addEventListener('pointerup',this.pointer,true)
+ canvas.addEventListener('pointercancel',this.pointer,true)
+ if(!hero){active=this;window.addEventListener('keydown',this.key);window.addEventListener('keyup',this.key);window.addEventListener('blur',this.blur)}
+ this.resize();this.update(s,true)
+ }
+ orbit(){
+ const c=new OrbitControls(this.camera,this.canvas)
+ c.maxPolarAngle=Math.PI*.499;c.minDistance=.4;c.maxDistance=2500;c.minZoom=.05;c.maxZoom=40;c.enablePan=!this.hero;c.enableZoom=!this.hero;c.addEventListener('change',this.request);return c
+ }
+ resize(){
+ const {clientWidth:w,clientHeight:h}=this.canvas;if(!w||!h)return
+ this.w=w;this.h=h;this.renderer.setSize(w,h,false);this.projection();this.request()
+ }
+ projection(){
+ const cam=this.camera,aspect=this.w/this.h
+ if(cam instanceof T.PerspectiveCamera){cam.aspect=aspect;cam.fov=this.settings.fov}
+ else{const y=Math.max(this.span/aspect,this.span*.74)/2;cam.top=y;cam.bottom=-y;cam.left=-y*aspect;cam.right=y*aspect}
+ cam.updateProjectionMatrix()
+ }
+ home(){
+ const {p,i,isolated,explode,sel}=this.settings
+ const box=new T.Box3().setFromObject(this.model)
+ if(box.isEmpty())box.setFromCenterAndSize(new T.Vector3(),new T.Vector3(12,3,10))
+ const c=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3())
+ this.span=Math.max(size.x*.95+size.z*.53,(size.y*.86+(size.z*.8+size.x*.45)*(this.hero?.38:.56))/.74,4)*(this.hero?1:1.1)
+ this.controls.target.copy(c)
+ this.camera.position.copy(c).add(new T.Vector3(this.hero?.54:.72,this.hero?.49:.92,1).normalize().multiplyScalar(this.span*(this.camera instanceof T.PerspectiveCamera?1.05:1.5)))
+ this.camera.zoom=1;this.projection()
+ this.controls.update();this.request()
+ }
+ update(s:State,first=false){
+ const prev=this.settings;this.settings=s
+ const {p,walking}=s
+ if(first||prev.p!==p||prev.i!==s.i||prev.sel!==s.sel||prev.roof!==s.roof||prev.isolated!==s.isolated||prev.hidden!==s.hidden||prev.explode!==s.explode||prev.style!==s.style){
+ const next=build(p,s)
+ this.scene.remove(this.model);dispose(this.model);this.model=next;this.scene.add(next)
+ }
+ const {vector,altitude}=solar(p),clear=p.sun.sky==='Clear',studio=p.sun.sky==='Studio',brightness=studio?1:clamp((altitude+7)/32,.08,1)
+ const span=Math.max(20,p.site.w,p.site.d)
+ this.sky.color.set(studio?'#fafafa':altitude<0?'#9eb8ed':'#fffcf7');this.sky.groundColor.set('#d8c5ad');this.sky.intensity=(clear?1.78:2.56)*brightness
+ this.sun.position.fromArray(studio?[-.6,1,.6]:vector).multiplyScalar(span*1.8)
+ this.sun.intensity=studio?1.95:Math.max(0,Math.min(1,altitude/22))*(clear?2.9:.55)
+ this.sun.color.set(!studio&&altitude<20?'#ffbc7e':'#fff1d7')
+ this.sun.castShadow=this.sun.intensity>0
+ Object.assign(this.sun.shadow.camera,{left:-span*.82,right:span*.82,top:span*.82,bottom:-span*.82,near:.1,far:span*4});this.sun.shadow.camera.updateProjectionMatrix()
+ this.ground.position.y=Math.min(p.base,-.4-Math.abs(Math.tan(p.site.slope*rad))*p.site.d/2)-.02;this.ground.visible=!s.isolated
+ this.renderer.toneMappingExposure=p.sun.exposure
+ this.renderer.clippingPlanes=s.cut===null?[]:[new T.Plane(new T.Vector3(0,0,-1),s.cut)]
+ if(first||prev.ortho!==s.ortho||prev.walking!==walking||!!s.view&&s.view!==prev.view){
+ this.controls.dispose()
+ this.camera=s.ortho&&!walking&&!s.view?new T.OrthographicCamera(-1,1,1,-1,.02,5000):new T.PerspectiveCamera(s.fov,1,.035,5000)
+ this.controls=this.orbit();this.controls.enabled=!walking
+ this.home()
+ if(walking){
+ this.camera.position.set(0,elevation(p,s.i)+s.eye,p.site.d*.43);this.yaw=0;this.pitch=0;this.keys.clear();this.time=performance.now()
+ }else if(s.view){this.camera.position.fromArray(s.view.eye);this.controls.target.fromArray(s.view.target);this.controls.update()}
+ }else if(s.fit!==prev.fit||prev.p.id!==p.id||s.isolated!==prev.isolated||s.explode!==prev.explode||s.isolated&&s.i!==prev.i)this.home()
+ this.projection();this.request()
+ }
+ request=()=>{if(!this.next)this.next=requestAnimationFrame(this.draw)}
+ draw=(now:number)=>{
+ this.next=0
+ if(this.settings.walking){this.walk(Math.min(.06,(now-this.time)/1000));this.time=now;if(this.keys.size)this.request()}
+ this.renderer.render(this.scene,this.camera)
+ }
+ key=(e:KeyboardEvent)=>{
+ if(!this.settings.walking||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
+ const k=e.key.toLowerCase()
+ if(e.type==='keyup')this.keys.delete(k);else{if(!this.keys.size)this.time=performance.now();this.keys.add(k)}
+ this.request()
+ }
+ blur=()=>this.keys.clear()
+ walk(dt:number){
+ const c=this.camera,{p,i,eye}=this.settings,down=(k:string)=>this.keys.has(k)?1:0
+ this.yaw+=(down('arrowleft')-down('arrowright'))*dt*1.52
+ c.rotation.set(this.pitch,this.yaw,0,'YXZ')
+ const delta=rot([(down('d')-down('a'))*dt*3,(down('s')-down('w')+down('arrowdown')-down('arrowup'))*dt*3],-this.yaw)
+ const l=p.levels[i],from:P=[c.position.x,c.position.z],to:P=[from[0]+delta[0],from[1]+delta[1]]
+ const blocked=(q:P)=>walls(l).some(w=>{
+ const t=project(q,w),d=dist(q,lerp(w.a,w.b,t))
+ if(d>w.t/2+.16||d>=dist(from,lerp(w.a,w.b,project(from,w))))return false
+ return !openings(l,w.id).some(o=>o.type==='door'&&o.z<.2&&o.h>eye&&Math.abs(t-o.u)*length(w)<o.w/2-.12)})
+ if(!blocked(to)){c.position.x=to[0];c.position.z=to[1]}
+ c.position.y=elevation(p,i)+eye
+ }
+ ray(e:PointerEvent){
+ const b=this.canvas.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),this.camera);return ray
+ }
+ point(e:PointerEvent,z:number):P|undefined{
+ const v=this.ray(e).ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-z),new T.Vector3())
+ if(v)return [v.x,v.z]
+ }
+ pointer=(e:PointerEvent)=>{
+ if(this.hero)return
+ const s=this.settings
+ if(e.type==='pointerdown'&&e.button===0){
+ const d:NonNullable<typeof this.down>={x:e.clientX,y:e.clientY}
+ if(!s.walking){
+ const hit=this.ray(e).intersectObject(this.model,true).find(x=>s.cut==null||x.point.z<=s.cut)
+ if(hit){
+ const data=hit.object.userData
+ const ref:Ref=hit.instanceId!=null?data.refs[hit.instanceId]:data
+ if(ref.id){d.hit=ref
+ if(s.sel.includes(ref.id)&&!e.shiftKey){
+ d.drag=this.point(e,elevation(s.p,ref.index)+(s.explode?ref.index*3.5:0));this.controls.enabled=false
+ }}}
+ }
+ this.down=d;this.canvas.setPointerCapture(e.pointerId)
+ }else if(this.down){
+ const d=this.down,delta=Math.hypot(d.x-e.clientX,d.y-e.clientY)
+ if(e.type==='pointermove'){
+ if(s.walking){this.yaw-=e.movementX*.005;this.pitch=clamp(this.pitch-e.movementY*.005,-1.48,1.48);this.request()}
+ return
+ }
+ this.down=undefined;this.controls.enabled=!s.walking
+ if(s.walking||e.type==='pointercancel')return
+ if(delta<5){
+ if(d.hit){const {index,id}=d.hit
+ set({i:index});select(e.shiftKey&&index===s.i?[...s.sel,id]:[id])
+ }else select([])
+ }else if(d.drag&&d.hit){
+ const i=d.hit.index,q=this.point(e,elevation(s.p,i)+(s.explode?i*3.5:0))
+ if(q){const delta=sub(q,d.drag).map(v=>s.snap?Math.round(v/s.grid)*s.grid:v) as P
+ commit(replaceLevel(s.p,i,shift(s.p.levels[i],s.sel,delta)))}
+ }
+ }}
+ view(name:string):View{return {name,eye:this.camera.position.toArray(),target:this.controls.target.toArray(),fov:this.settings.fov}}
+ async png(){
+ const r=this.renderer,ratio=r.getPixelRatio(),bg=this.scene.background
+ try{
+ r.setPixelRatio(1);r.setSize(3000,Math.round(3000*this.h/this.w),false)
+ this.scene.background=new T.Color(this.settings.dark?'#252825':'#eaeae5')
+ r.render(this.scene,this.camera)
+ return await new Promise<Blob>((resolve,reject)=>this.canvas.toBlob(b=>b?resolve(b):reject(Error('PNG failed'))))
+ }finally{r.setPixelRatio(ratio);r.setSize(this.w,this.h,false);this.scene.background=bg;this.request()}
+ }
+ destroy(){
+ if(active===this)active=undefined
+ this.observer.disconnect();this.controls.dispose()
+ cancelAnimationFrame(this.next);dispose(this.scene);this.sun.shadow.dispose();this.renderer.dispose()
+ for(const event of ['pointerdown','pointermove','pointerup','pointercancel'])this.canvas.removeEventListener(event,this.pointer as EventListener,true)
+ window.removeEventListener('keydown',this.key);window.removeEventListener('keyup',this.key);window.removeEventListener('blur',this.blur)
+ }
+}
