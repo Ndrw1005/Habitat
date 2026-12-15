@@ -1,3 +1,7 @@
+import { dock } from '../model/layout'
+import { split } from '../model/operations'
+import { rotate, erase, duplicate, copy, paste } from '../store'
+import { type Item } from '../model/schema'
 import { boundary } from '../model/site'
 import { DaylightMap } from './SunPath'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -51,6 +55,30 @@ export function Plan() {
     [preview, show] = useState<Level>(),
     [typed, type] = useState('')
   const [vertices, plot] = useState<P[]>([])
+  const [menu, context] = useState<{ x: number; y: number; p: P }>()
+  const [placed, ghost] = useState<Item>()
+  const popup = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const dismiss = (e: Event) => {
+      if (!popup.current?.contains(e.target as Node)) context(undefined)
+    }
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        context(undefined)
+        e.stopImmediatePropagation()
+      }
+    }
+    window.addEventListener('pointerdown', dismiss, true)
+    window.addEventListener('wheel', dismiss, true)
+    window.addEventListener('keydown', exit, true)
+    popup.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+    return () => {
+      window.removeEventListener('pointerdown', dismiss, true)
+      window.removeEventListener('wheel', dismiss, true)
+      window.removeEventListener('keydown', exit, true)
+    }
+  }, [menu])
   const [space, grab] = useState(false)
   const origin = sub(center, [width / scale / 2, height / scale / 2]),
     ws = walls(l)
@@ -74,7 +102,9 @@ export function Plan() {
     show(undefined)
     hold(undefined)
     plot([])
-  }, [tool, i])
+    context(undefined)
+    ghost(undefined)
+  }, [tool, i, p.id, s.rotate])
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
@@ -232,9 +262,26 @@ export function Plan() {
       window.removeEventListener('keyup', up)
     }
   })
+  function placement(raw: P, q: P, off: boolean) {
+    const item = makeItem(tool as Kind, q, { r: s.rotate })
+    if (tool === 'stair') item.h = l.height
+    const aligned = snap && !off && dock({ ...item, p: raw }, ws, Math.min(0.24, 10 / scale))
+    if (aligned) indicate('Wall face')
+    return aligned || item
+  }
   function pointerDown(e: React.PointerEvent<SVGSVGElement>) {
     if (e.button === 2) {
-      choose('select')
+      if (tool !== 'select') {
+        choose('select')
+        return
+      }
+      const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id')
+      if (!id || !sel.includes(id)) select(id ? [id] : [])
+      context({
+        x: Math.min(window.innerWidth - 202, e.clientX),
+        y: Math.max(6, Math.min(window.innerHeight - 312, e.clientY)),
+        p: local(e),
+      })
       return
     }
     const raw = local(e),
@@ -289,8 +336,7 @@ export function Plan() {
       return
     }
     if (tool in catalog) {
-      const item = makeItem(tool as Kind, q, { r: s.rotate })
-      if (tool === 'stair') item.h = l.height
+      const item = placement(raw, q, e.altKey)
       if (addEntities([item]) && !e.shiftKey) set({ tool: 'select' })
       return
     }
@@ -338,6 +384,7 @@ export function Plan() {
     }
     const q = snapTo(raw, e.shiftKey, e.altKey, drag?.ids)
     point(q)
+    if (tool in catalog && tool !== 'mass') ghost(placement(raw, q, e.altKey))
     if (drag?.kind === 'move' && dist(raw, drag.p) * scale > 2) {
       if (drag.vertex !== undefined) {
         const obj = l.entities.find((e) => e.id === drag.ids[0])
@@ -357,7 +404,15 @@ export function Plan() {
       const wall = ws.find((w) => w.id === drag.ids[0])
       if (drag.handle && wall) delta = sub(q, wall[drag.handle])
       else if (snap && !e.altKey) delta = delta.map((n) => round(Math.round(n / grid) * grid)) as P
-      const next = shift(l, drag.ids, delta, drag.handle)
+      const single = drag.ids.length === 1 && l.entities.find((e) => e.id === drag.ids[0])
+      const aligned =
+        snap &&
+        !e.altKey &&
+        single &&
+        single.type === 'item' &&
+        dock({ ...single, p: add(single.p, sub(raw, drag.p)) }, ws, Math.min(0.2, 8 / scale))
+      if (aligned) indicate('Wall face')
+      const next = aligned ? changed(l, [aligned]) : shift(l, drag.ids, delta, drag.handle)
       try {
         geometry(next)
         show(next)
@@ -504,7 +559,7 @@ export function Plan() {
           )}
           {tool in catalog && tool !== 'mass' && (
             <g opacity=".65">
-              <Symbol2D e={makeItem(tool as Kind, cursor, { r: s.rotate })} color="#f09462" />
+              <Symbol2D e={placed || makeItem(tool as Kind, cursor, { r: s.rotate })} color="#f09462" />
             </g>
           )}
           {rect && (tool === 'room' || tool === 'roof' || drag?.kind === 'marquee') && (
@@ -558,16 +613,83 @@ export function Plan() {
                 />
               </>
             ))}
-          {(tool !== 'select' || drag?.handle) && hint && (
-            <g transform={`translate(${cursor}) scale(${1 / scale})`}>
-              <circle r="4" fill={accent} />
-              <text x="12" y="-10" fontSize="12" fill={accent}>
-                {hint}
-              </text>
-            </g>
-          )}
+          {(tool !== 'select' || drag?.handle || (drag?.kind === 'move' && hint === 'Wall face')) &&
+            hint && (
+              <g transform={`translate(${cursor}) scale(${1 / scale})`}>
+                <circle r="4" fill={accent} />
+                <text x="12" y="-10" fontSize="12" fill={accent}>
+                  {hint}
+                </text>
+              </g>
+            )}
         </g>
       </svg>
+      {menu && (
+        <div
+          ref={popup}
+          className="contextMenu"
+          role="group"
+          aria-label="Plan actions"
+          style={{ left: menu.x, top: menu.y }}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={() => context(undefined)}
+        >
+          {selected?.type === 'wall' && (
+            <>
+              <button onClick={() => update(split(l, selected, nearest(menu.p, [selected])!.u))}>
+                Split here
+              </button>
+              {(['door', 'window'] as const).map((kind) => (
+                <button
+                  key={kind}
+                  onClick={() =>
+                    addEntities([makeOpening(selected.id, nearest(menu.p, [selected])!.u, kind)])
+                  }
+                >
+                  Insert {kind} here
+                </button>
+              ))}
+            </>
+          )}
+          {selected?.type === 'room' &&
+            selected.usage === 'Interior' &&
+            geometry(l).rooms.some((r) => r.tag?.id === selected.id) && (
+              <button onClick={() => set({ dialog: 'arrange' })}>Suggest furniture</button>
+            )}
+          {!!sel.length && (
+            <>
+              {l.entities.filter((e) => sel.includes(e.id)).every((e) => 'r' in e) && (
+                <button onClick={rotate}>
+                  Rotate 90° <kbd>R</kbd>
+                </button>
+              )}
+              {l.entities.filter((e) => sel.includes(e.id)).every((e) => e.type === 'item') && (
+                <button onClick={() => set({ dialog: 'pattern' })}>Repeat objects</button>
+              )}
+              <button onClick={copy}>Copy</button>
+              <button onClick={duplicate}>Duplicate</button>
+              <button onClick={erase}>Delete</button>
+            </>
+          )}
+          {!sel.length && (
+            <>
+              <button onClick={() => choose('wall')}>
+                Draw wall <kbd>W</kbd>
+              </button>
+              <button onClick={() => choose('room')}>
+                Draw room <kbd>B</kbd>
+              </button>
+              <button onClick={() => choose('dimension')}>
+                Measure <kbd>M</kbd>
+              </button>
+            </>
+          )}
+          {!!s.clipboard.length && <button onClick={paste}>Paste</button>}
+          <button onClick={() => set({ fit: s.fit + 1 })}>
+            Fit {sel.length ? 'selection' : 'project'} <kbd>F</kbd>
+          </button>
+        </div>
+      )}
       {l.entities.length === 0 && tool === 'select' && (
         <div className="starter">
           <strong>Sketch the first room</strong>

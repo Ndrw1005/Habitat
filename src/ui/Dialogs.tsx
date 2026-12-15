@@ -1,3 +1,7 @@
+import { arrangements, repeatItems, settings, type Setting, type Pattern } from '../model/layout'
+import { geometry } from '../model/geometry'
+import { type Item, type Level } from '../model/schema'
+import { Symbol2D } from './Drawing'
 import { glb, dxf, schedules } from '../io/exchange'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import {
@@ -537,6 +541,147 @@ function Material() {
     </>
   )
 }
+function LayoutPreview({ items, l, b }: { items: Item[]; l: Level; b: ReturnType<typeof bounds> }) {
+  const { p } = get()
+  return (
+    <svg
+      className="layoutPreview"
+      aria-label="Proposed layout"
+      viewBox={[b.x - 0.55, b.y - 0.55, b.w + 1.1, b.d + 1.1].join(' ')}
+    >
+      <g opacity=".62">
+        <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} />
+      </g>
+      {items.map((e) => (
+        <Symbol2D key={e.id} e={e} selected color={p.materials[e.mat]?.color || '#ffffff'} />
+      ))}
+    </svg>
+  )
+}
+function ArrangeDialog() {
+  const { p, i, sel } = get(),
+    l = p.levels[i]
+  const room = geometry(l).rooms.find((r) => r.tag && sel.includes(r.tag.id))
+  const [setting, design] = useState<Setting>('Living'),
+    [idx, change] = useState(0)
+  const options = useMemo(() => (room ? arrangements(l, room, setting) : []), [l, room, setting])
+  if (!room) return null
+  const proposal = options[idx] || []
+  return (
+    <>
+      <Pick
+        name="Room layout"
+        value={setting}
+        values={settings}
+        onChange={(v) => {
+          design(v)
+          change(0)
+        }}
+      />
+      <LayoutPreview items={proposal} l={l} b={bounds(room.poly[0])} />
+      {options.length > 1 && (
+        <div className="row layoutPages">
+          <button onClick={() => change((idx + options.length - 1) % options.length)}>Previous</button>
+          <b>
+            {idx + 1} / {options.length}
+          </b>
+          <button onClick={() => change((idx + 1) % options.length)}>Next</button>
+        </div>
+      )}
+      <p>
+        {proposal.length
+          ? 'Fits the floor outline with a clear strip in front. Door approaches and existing objects are reserved. Check circulation and window access.'
+          : 'No clear fit found along the room edges. Try a different set or move existing furniture.'}
+      </p>
+      <button
+        className="wide primary"
+        disabled={!proposal.length}
+        onClick={() => {
+          if (addEntities(proposal)) close()
+        }}
+      >
+        Place furniture
+      </button>
+    </>
+  )
+}
+function PatternDialog() {
+  const { p, i, sel } = get(),
+    l = p.levels[i]
+  const source = l.entities.filter((e): e is Item => sel.includes(e.id) && e.type === 'item')
+  const [opt, configure] = useState<Pattern>(() => {
+    const b = bounds(source.flatMap((e) => footprint(e, l)))
+    return { type: 'Grid', columns: 3, rows: 1, dx: b.w + 0.25, dy: b.d + 0.25, rotation: 0 }
+  })
+  const copies = useMemo(() => repeatItems(source, opt), [l, sel, opt])
+  const grid = opt.type === 'Grid'
+  const ok = (grid ? !!opt.dx && (opt.rows === 1 || !!opt.dy) : opt.dx > 0) && copies.length > 0
+  return (
+    <>
+      <Pick
+        name="Pattern"
+        value={opt.type}
+        values={['Grid', 'Radial']}
+        onChange={(type) => configure({ ...opt, type })}
+      />
+      <LayoutPreview
+        l={l}
+        items={copies}
+        b={bounds([...source, ...copies].flatMap((e) => footprint(e, l)))}
+      />
+      <Range
+        name={grid ? 'Columns' : 'Positions'}
+        min={2}
+        max={24}
+        value={opt.columns}
+        onChange={(columns) => configure({ ...opt, columns })}
+      />
+      {grid && (
+        <Range
+          name="Rows"
+          min={1}
+          max={16}
+          value={opt.rows}
+          onChange={(rows) => configure({ ...opt, rows })}
+        />
+      )}
+      <Input
+        name={grid ? 'X spacing' : 'Radius'}
+        value={opt.dx}
+        unit={p.units}
+        onChange={(dx) => configure({ ...opt, dx })}
+      />
+      {grid && opt.rows > 1 && (
+        <Input
+          name="Y spacing"
+          value={opt.dy}
+          unit={p.units}
+          onChange={(dy) => configure({ ...opt, dy })}
+        />
+      )}
+      <Input
+        name={grid ? 'Grid angle' : 'Start angle'}
+        value={opt.rotation}
+        unit="°"
+        onChange={(rotation) => configure({ ...opt, rotation })}
+      />
+      <p>
+        {ok
+          ? 'Orange outlines show the new objects. The original stays in place.'
+          : 'Use nonzero spacing and a positive radius. Add up to 500 objects per step.'}
+      </p>
+      <button
+        disabled={!ok}
+        className="wide primary"
+        onClick={() => {
+          if (addEntities(copies)) close()
+        }}
+      >
+        Add {copies.length} {copies.length === 1 ? 'object' : 'objects'}
+      </button>
+    </>
+  )
+}
 function Facade() {
   const [count, n] = useState(3),
     [ratio, r] = useState(0.68)
@@ -581,7 +726,8 @@ export function Help() {
       <h4>02 · Shape the space</h4>
       <p>
         D places a door. N places a window. Click a wall first to create repeated windows. Select any
-        object to adjust dimensions and finishes. Drag wall endpoints to resize connected rooms.
+        object to adjust dimensions and finishes. Drag wall endpoints to resize connected rooms. Click a
+        room to try furniture layouts or select an object to repeat it in a grid or circle.
       </p>
       <h4>03 · Explore</h4>
       <p>
@@ -671,6 +817,8 @@ const dialogs = {
   material: ['Material editor', Material],
   command: ['Commands', Command],
   facade: ['Window array', Facade],
+  pattern: ['Repeat objects', PatternDialog],
+  arrange: ['Suggest furniture', ArrangeDialog],
 } as const
 export function Dialogs() {
   const { dialog, toast } = useStore()

@@ -1,3 +1,4 @@
+import { turn } from './model/layout'
 import { create } from 'zustand'
 import { blank, catalog } from './model/catalog'
 import { type Entity, type Project, type Level, type Kind, type P, type View } from './model/schema'
@@ -32,6 +33,8 @@ export type Dialog =
   | 'material'
   | 'new'
   | 'facade'
+  | 'arrange'
+  | 'pattern'
   | null
 export type State = {
   p: Project
@@ -293,10 +296,8 @@ export function rotate() {
     set({ rotate: (get().rotate + 90) % 360 })
     return
   }
-  const es = current()
-    .entities.filter((e) => sel.includes(e.id) && 'r' in e)
-    .map((e) => ('r' in e ? { ...e, r: (e.r + 90) % 360 } : e))
-  if (es.length) update(changed(current(), es))
+  const es = current().entities.filter((e) => sel.includes(e.id))
+  if (es.length && es.every((e) => 'r' in e)) update(changed(current(), turn(es, 90)))
 }
 export function keyboard(e: KeyboardEvent) {
   const s = get(),

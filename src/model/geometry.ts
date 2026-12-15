@@ -175,11 +175,14 @@ export function wallPieces(l: Level, w: Wall) {
     out: { x: number; z: number; w: number; h: number }[] = []
   // End intersecting T branches at the host centerline to avoid coplanar
   // end caps showing through a continuous exterior finish.
-  const endCap=(point:P)=>walls(l).some(host=>{
-    if(host.id===w.id||wallHeight(l,host)<h)return false
-    const u=project(point,host)
-    return u>eps&&u<1-eps&&dist(point,lerp(host.a,host.b,u))<eps
-  })?0:w.t/2
+  const endCap = (point: P) =>
+    walls(l).some((host) => {
+      if (host.id === w.id || wallHeight(l, host) < h) return false
+      const u = project(point, host)
+      return u > eps && u < 1 - eps && dist(point, lerp(host.a, host.b, u)) < eps
+    })
+      ? 0
+      : w.t / 2
   let cursor = -endCap(w.a)
   function part(x: number, y: number, z: number, top: number) {
     if (y - x > eps && top - z > eps)

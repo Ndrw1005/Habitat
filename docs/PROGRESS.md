@@ -43,3 +43,7 @@ A projected axis widget previews instance movement and commits a validated chang
 ## Envelope, skylights and space calculations
 
 All five roof profiles now support a cut skylight including frame, glass, plan symbol and section. Added orientation-based exterior wall inference and an interactive steady-state facade conduction exercise. Corrected room volumes for slab voids above. The suite covers roof panel area conservation across folds, independent conduction totals and double-height voids. Chrome verified the editable cabin roof and drawing. T-junction branches terminate at the host centerline in 3D to avoid coincident end faces.
+
+## Furniture layout and editing
+
+The studio can suggest six floor arrangements using room boundaries, door approaches and occupancy, align furnishings to wall faces, and preview editable grid and radial patterns. Group rotation moves every member around a common pivot. Right-click in Select for local plan actions. All 34 kernel cases, Chrome furniture editing and a live two-tab conflict recovery test passed. A separate WebKit project recovery and mobile layout test passed with WebGL. Arrangement clearance is a geometric filter, with no check of turning circles, heights or regulations.

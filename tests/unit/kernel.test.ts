@@ -308,3 +308,42 @@ test('a double-height void trades usable area for room volume', () => {
   expect(metrics(q).volume).toBeCloseTo(metrics(p).volume * 2)
   expect(metrics(q).net).toBeCloseTo(metrics(p).net * 2 - 4)
 })
+import { dock, repeatItems, turn, arrangements, settings } from '../../src/model/layout'
+import { contains } from '../../src/model/geometry'
+test('object alignment uses correct wall face, thickness, direction and reach', () => {
+  const wall = makeWall([-3, 0], [3, 0]),
+    sofa = makeItem('sofa', [0, 0.58])
+  expect(dock(sofa, [wall], 0.12)).toMatchObject({ p: [0, 0.57], r: 0 })
+  expect(dock({ ...sofa, p: [0, -1] }, [wall])).toMatchObject({ p: [0, -0.57], r: 180 })
+  expect(dock({ ...sofa, p: [0, -1] }, [wall], 0.1)).toBeUndefined()
+  expect(dock(sofa, [makeWall([0, 0], [0, 0.5])])).toBeUndefined()
+})
+test('group rotation around shared center and independent radial and grid copies', () => {
+  const chairs = [makeItem('chair', [1, 1], { group: 'x' }), makeItem('chair', [3, 1], { group: 'x' })]
+  expect(turn(chairs, 90).map((e) => e.p)).toEqual([
+    [2, 0],
+    [2, 2],
+  ])
+  const opt = { columns: 4, rows: 2, dx: 2, dy: 3, rotation: 0 }
+  const radial = repeatItems(chairs, { type: 'Radial', ...opt })
+  expect(radial).toHaveLength(6)
+  expect(radial[0].p).toEqual([0, 2])
+  expect(radial[0].group).toEqual(radial[1].group)
+  expect(radial[0].group).not.toEqual(radial[2].group)
+  expect(new Set([...radial, ...chairs].map((e) => e.id)).size).toBe(8)
+  const grid = repeatItems(chairs, { type: 'Grid', ...opt })
+  expect(grid.at(-1)!.p).toEqual([9, 4])
+  expect(chairs[0].p).toEqual([1, 1])
+})
+test('room proposals keep all six furniture arrangements inside the enclosure', () => {
+  const { l } = fixture()
+  const r = geometry(l).rooms[0]
+  for (const setting of settings) {
+    const proposals = arrangements(l, r, setting)
+    expect(proposals.length, setting).toBeGreaterThan(0)
+    for (const set of proposals)
+      for (const e of set) expect(footprint(e, l).every((p) => contains(p, r.poly))).toBe(true)
+  }
+  const blocked = { ...l, entities: [...l.entities, makeItem('block', [0, 0], { w: 5.7, d: 3.7 })] }
+  expect(arrangements(blocked, r, 'Study')).toEqual([])
+})

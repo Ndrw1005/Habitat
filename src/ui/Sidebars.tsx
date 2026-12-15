@@ -1,3 +1,4 @@
+import { dock, dockable } from '../model/layout'
 import { volumeOf, conduction, envelope } from '../model/envelope'
 import { flights, stairLayout } from '../model/stairs'
 import { gradeAt } from '../model/site'
@@ -585,7 +586,7 @@ function Properties() {
         name={es.length > 1 ? es.length + ' selected' : e.type}
         action={
           <div className="row">
-            {es.some((e) => 'r' in e) && (
+            {es.every((e) => 'r' in e) && (
               <button title="Rotate (R)" onClick={rotate}>
                 <RotateCw />
               </button>
@@ -599,6 +600,26 @@ function Properties() {
           </div>
         }
       >
+        {allItems && (
+          <>
+            <button className="wide" onClick={() => set({ dialog: 'pattern' })}>
+              <Columns2 />
+              Repeat objects
+            </button>
+            {es.length === 1 && e.type === 'item' && dockable.has(e.kind) && (
+              <button
+                className="wide"
+                onClick={() => {
+                  const next = dock(e, walls(l))
+                  if (next) patch(next)
+                  else notify('No wall is long enough for this object.')
+                }}
+              >
+                Align to nearest wall
+              </button>
+            )}
+          </>
+        )}
         {es.length === 1 ? (
           <>
             <Input
@@ -837,6 +858,12 @@ function Properties() {
                       <br />
                       Volume {fmt(volumeOf(p, l, r), u, 3)}
                     </p>
+                    {e.usage === 'Interior' && (
+                      <button className="wide" onClick={() => set({ dialog: 'arrange' })}>
+                        <Armchair />
+                        Suggest furniture
+                      </button>
+                    )}
                   </>
                 ) : (
                   <p>Room marker outside enclosure</p>

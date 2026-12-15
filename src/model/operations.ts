@@ -46,8 +46,9 @@ export function validate(p: Project) {
         (e.type === 'wall' && e.back && !Object.hasOwn(p.materials, e.back))
       )
         throw Error('Missing material.')
-    for(const e of l.entities)if(e.type==='item'&&e.kind==='stair'&&e.flight&&e.flight!=='Straight'&&e.count<4)
-      throw Error('A winding stair needs at least four risers.')
+    for (const e of l.entities)
+      if (e.type === 'item' && e.kind === 'stair' && e.flight && e.flight !== 'Straight' && e.count < 4)
+        throw Error('A winding stair needs at least four risers.')
     for (const e of l.entities)
       if (e.type === 'item' && e.kind === 'mass') {
         if (
