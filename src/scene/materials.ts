@@ -6,7 +6,16 @@ export function random(seed = 321) {
     return seed / 4294967296
   }
 }
-export function texture(s: Surface) {
+// Cache only immutable source pixels. Each renderer owns its GPU texture and UV transform.
+const samples = new Map<string, HTMLCanvasElement>()
+export function sample(s: Surface) {
+  const key = s.texture + s.color
+  const previous = samples.get(key)
+  if (previous) {
+    samples.delete(key)
+    samples.set(key, previous)
+    return previous
+  }
   const canvas = document.createElement('canvas'),
     n = 512
   canvas.width = canvas.height = n
@@ -32,6 +41,45 @@ export function texture(s: Surface) {
       }
     }
   }
+  if (t === 'slate') {
+    for (let j = 0; j < 16; j++)
+      for (let i = -1; i < 8; i++) {
+        const x = 64 * i + (j % 2) * 32,
+          y = 32 * j
+        line(x, y, 64, 32, (rand() - 0.5) * 0.19)
+        line(x, y, 64, 3, -0.38)
+        line(x, y, 1.5, 32, -0.34)
+        line(x, y + 31, 64, 1, 0.16)
+      }
+  }
+  if (t === 'terrazzo' || t === 'gravel' || t === 'granite') {
+    const grit = t === 'granite',
+      fine = t === 'gravel'
+    const shades = ['#87746b', '#f6efe1', '#bb7856', '#2f3834', '#ad9875', '#55605e', '#eeeeea']
+    for (let i = 0; i < (grit ? 14500 : fine ? 7900 : 1900); i++) {
+      const x = rand() * n,
+        y = rand() * n,
+        v = rand() ** 2
+      const size = grit ? 0.5 + v * 2 : fine ? 1 + v * 3 : 1.6 + v * 6.8
+      c.fillStyle = shades[Math.floor(rand() * shades.length)]
+      c.globalAlpha = (grit || fine ? 0.2 : 0.42) + rand() * 0.4
+      c.beginPath()
+      for (let j = 0; j < 6; j++) {
+        const a = (j * Math.PI) / 3,
+          r = size * (0.6 + 0.4 * rand())
+        c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
+      }
+      c.closePath()
+      c.fill()
+    }
+    c.globalAlpha = 1
+  }
+  if (t === 'fabric') {
+    for (let j = 0; j < n; j += 4) {
+      line(0, j, n, 1, -0.19)
+      line(j, 0, 1, n, 0.17)
+    }
+  }
   if (t === 'tile' || t === 'brick') {
     const w = t === 'tile' ? 128 : 64,
       h = t === 'tile' ? 128 : 24
@@ -52,14 +100,36 @@ export function texture(s: Surface) {
   const amplitude = t === 'grass' ? 54 : t === 'metal' ? 4 : t === 'stone' ? 20 : 26
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const value =
+      let value =
         (rand() - 0.5) * amplitude +
         (t === 'stone' ? Math.sin(x * 0.083 + Math.cos(y * 0.061)) * 5 : 0) +
         (t === 'water' ? Math.sin(y * 0.23 + Math.sin(x * 0.11)) * 11 : 0)
+      if (t === 'marble') {
+        const a = (x * 2 * Math.PI) / n,
+          b = (y * 2 * Math.PI) / n
+        const turbulence =
+          0.5 * Math.sin(a * 2 + b * 3) +
+          0.22 * Math.cos(a * 4 - b * 3) +
+          0.1 * Math.sin(a * 7 + b * 11) +
+          0.06 * Math.cos(a * 14 - b * 23) +
+          0.026 * Math.cos(a * 33 + b * 14)
+        const vein = Math.abs(Math.sin(a - b * 2 + turbulence))
+        const filament = Math.abs(Math.cos(2 * a - b * 3 - 1.8 * turbulence))
+        const dark = parseInt(s.color.slice(1, 3), 16) < 135
+        value =
+          value * 0.55 +
+          (dark ? 1.1 : -1) *
+            (Math.exp(-vein * 22) * 64 + Math.exp(-filament * 40) * 35 + Math.exp(-vein * 3) * 21)
+      }
       for (let i = 0; i < 3; i++) im.data[(y * n + x) * 4 + i] += value
     }
   c.putImageData(im, 0, 0)
-  const map = new T.CanvasTexture(canvas)
+  samples.set(key, canvas)
+  if (samples.size > 48) samples.delete(samples.keys().next().value!)
+  return canvas
+}
+export function texture(s: Surface) {
+  const map = new T.CanvasTexture(sample(s))
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   map.wrapS = map.wrapT = T.RepeatWrapping

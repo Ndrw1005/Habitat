@@ -39,6 +39,18 @@ for (const [key, name, color, texture = 'plain', rough = 0.84, metal = 0, opacit
   ['spruce', 'Juniper', '#384f39', 'grass'],
   ['moss', 'Moss', '#899439', 'grass'],
   ['earth', 'Umber', '#876b50', 'stone'],
+  ['carrara', 'Carrara marble', '#e7e3de', 'marble', 0.31],
+  ['verde', 'Green marble', '#395951', 'marble', 0.29],
+  ['aggregate', 'Exposed aggregate', '#a9a193', 'gravel'],
+  ['granite', 'Flamed granite', '#63605c', 'granite', 0.58],
+  ['opal', 'Terrazzo', '#e5ddd2', 'terrazzo', 0.4],
+  ['rose', 'Rose terrazzo', '#ba7969', 'terrazzo', 0.55],
+  ['roofslate', 'Slate shingles', '#47545c', 'slate', 0.77],
+  ['steel', 'Brushed steel', '#aeb5b7', 'plain', 0.29, 0.88],
+  ['aluminium', 'Aluminium', '#ccd0cc', 'metal', 0.34, 0.75],
+  ['copper', 'Weathered copper', '#50827a', 'metal', 0.59, 0.55],
+  ['smoke', 'Bronze glazing', '#80593a', 'plain', 0.14, 0.28, 0.42],
+  ['indigo', 'Indigo twill', '#2e4867', 'fabric'],
   ['bronze', 'Bronze', '#ba9157', 'metal', 0.38, 0.65],
 ] as [string, string, string, Surface['texture']?, number?, number?, number?][])
   palette[key] = { name, color, texture, rough, metal, opacity, scale: 2.4, angle: 0 }

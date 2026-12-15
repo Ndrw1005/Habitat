@@ -43,6 +43,12 @@ Click an interior room and enable Suspended ceiling. Choose the clear height abo
 
 ![Comparing candidate bedroom layouts](gallery/layout.png)
 
+### Finish samples
+
+Select a surface, choose an Inspector swatch and open Edit material. The beveled panel and sphere show the pattern and response to studio light. Edit the tile size, angle, color, texture, roughness, metallic value or opacity. Changes affect every use of that finish. Use Duplicate & assign to selection before editing to keep other uses unchanged.
+
+![Material editor](gallery/material.png)
+
 ### Stories and movement
 
 Use the plus beside Levels to add above, duplicate or insert a basement below the lowest story. Story elevations accumulate from the base datum. Changing a lower level height moves upper levels. Trace level below under Layers to align a new story. Duplicating a level includes landscape, roofs and furnishings, so remove anything you do not want repeated.

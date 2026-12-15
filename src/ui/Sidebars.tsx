@@ -1,3 +1,4 @@
+import { FinishChip } from './Finish'
 import { ceiling, maxCeilingHeight } from '../model/ceilings'
 import { linkedCut, makeCut } from '../model/links'
 import { Divider } from './Divider'
@@ -1077,7 +1078,9 @@ function Properties() {
                     ),
                   )
                 }
-              />
+              >
+                <FinishChip surface={m} />
+              </button>
             ))}
           </div>
           <button className="listButton" onClick={() => set({ dialog: 'material' })}>

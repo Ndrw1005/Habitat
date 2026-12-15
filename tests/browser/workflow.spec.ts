@@ -463,3 +463,27 @@ test('a custom ceiling changes room volume and its reflected plan', async ({ pag
   await page.locator('.sheettools .listButton').filter({ hasText: 'Ceiling plan' }).click()
   await expect(page.getByTestId('sheet')).toContainText('2.50 m · Red cedar')
 })
+test('material specimen responds to texture and rotation and persists the edited finish', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('./')
+  await button(page, 'Open studio').click()
+  const w = page.getByTestId('plan').locator('polygon[data-id]').first()
+  await w.click({ position: { x: 22, y: 2 } })
+  await button(page, 'Green marble').click()
+  await page.getByTitle('Edit material').click()
+  const canvas = page.locator('.specimen canvas')
+  const previous = await canvas.screenshot()
+  await input(page, 'Rotation', '45')
+  const next = await canvas.screenshot()
+  expect(next).not.toEqual(previous)
+  await page.screenshot({ path: artifacts + '/gallery/material.png' })
+  await page.getByLabel('Texture', { exact: true }).selectOption('terrazzo')
+  expect(await canvas.screenshot()).not.toEqual(next)
+  await page.keyboard.press('Escape')
+  const { p } = await backup(page)
+  expect(p.materials.verde).toMatchObject({ angle: 45, texture: 'terrazzo' })
+  expect(errors).toEqual([])
+})

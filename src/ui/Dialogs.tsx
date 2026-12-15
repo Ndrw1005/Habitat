@@ -1,3 +1,4 @@
+import { Specimen } from './Finish'
 import { lesson } from './Lesson'
 import { Orientation } from './SunPath'
 import { arrangements, repeatItems, settings, type Setting, type Pattern } from '../model/layout'
@@ -488,6 +489,7 @@ function Material() {
     commit({ ...p, materials: { ...p.materials, [key]: { ...m, [k]: v } } })
   return (
     <>
+      <Specimen surface={m} />
       <p>Changes apply to every use of {m.name} in this project.</p>
       <Input name="Name" value={m.name} onChange={(v) => setM('name', v)} />
       <label className="field">
@@ -507,6 +509,11 @@ function Material() {
           'metal',
           'fabric',
           'water',
+          'marble',
+          'terrazzo',
+          'gravel',
+          'slate',
+          'granite',
         ]}
         value={m.texture}
         onChange={(v) => setM('texture', v)}

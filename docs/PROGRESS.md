@@ -75,3 +75,7 @@ Stairs created in Plan follow the story height by default. Cutting the slab abov
 ## Room ceilings
 
 Optional interior ceilings carry their own height and finish. The same clipped panels drive the model, daylight projection, room volume, quantities, section and a reflected ceiling plan sheet. A numerical roof-aperture case and Chrome editing test bring the suite to 41 kernel cases. Chrome checked a 22.04 m² room at 2.5 m clear height against 55.10 m³ and a cedar ceiling in Sheets.
+
+## Studio finishes
+
+The material editor now renders a beveled panel and a sphere with the actual texture scale, rotation, roughness, metallic value and opacity. Swatches sample the same generated pixels. Added marble, terrazzo, gravel, granite, shingles, metal and fabric options. Reuse up to 48 cached texture source canvases with renderer-specific GPU ownership. Chrome compared rendered pixels before and after rotation and texture changes and verified the exported project retained the edit.
