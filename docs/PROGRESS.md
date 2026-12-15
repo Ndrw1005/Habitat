@@ -109,3 +109,7 @@ Versions can compare the current project to any named snapshot or automatic reco
 ## Hosted renderer timing
 
 The next hosted run passed the route and 21 other tests. The first camera click timed out at 14 seconds while the headless runner prepared WebGL. The complete local production run at 58bacc9 passed 46 unit and 26 Chrome scenarios, including the camera and route. Hosted tests now run in three independent shards. Software rendering has longer action and video budgets, with one CI retry. Publication waits for all shards. Only the publish job receives the Pages deployment permission.
+
+## Wall junctions
+
+Added optional per-level fitted corners. Oblique walls of unequal thickness share actual face intersections. The same cut geometry reaches plan, enclosure detection, 3D, DXF, sections, sunlight projection and walking clearance. The material schedule distinguishes interior and exterior face lengths. Unsupported or unsafe ends retain square profiles. The unit suite passed 51 cases including mixed orientations, seam continuity, openings, changes of height, collinear ends and face areas. Chrome exercised undo, redo and reload on an oblique workshop and validated its GLB with zero errors or warnings.

@@ -14,7 +14,7 @@ import {
   type Opening,
   type Roof,
 } from '../model/schema'
-import { itemRing, angle, dot, geometry, lerp, rad, wallPieces } from '../model/geometry'
+import { itemRing, angle, dot, geometry, lerp, rad, wallPrisms } from '../model/geometry'
 import { layer, type State } from '../store'
 import { random, texture } from './materials'
 type V = [number, number, number]
@@ -138,19 +138,62 @@ export function build(p: Project, s: Options) {
       q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize())
     instance(cylinder, m, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2, (a[1] + b[1]) / 2, w, w, len, q)
   }
-  function triangles(v: number[], key: string) {
+  function triangles(v: number[], key: string, mapped?: number[]) {
     if (!v.length) return
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
     g.computeVertexNormals()
     const uv = []
-    for (let i = 0; i < v.length; i += 3) uv.push(v[i], v[i + 2] + 0.2 * v[i + 1])
-    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    if (!mapped) for (let i = 0; i < v.length; i += 3) uv.push(v[i], v[i + 2] + 0.2 * v[i + 1])
+    g.setAttribute('uv', new T.Float32BufferAttribute(mapped ?? uv, 2))
     const mesh = new T.Mesh(g, material(key))
     mesh.applyMatrix4(matrix)
     mesh.userData = ref
     mesh.castShadow = mesh.receiveShadow = true
     root.add(mesh)
+  }
+  // One solid with independent finishes on the two long faces. Using the
+  // same cut polygon as plan and sections avoids intersecting finish boxes.
+  function cutWall(profile: P[], z: number, h: number, mat: string, back: string) {
+    const bottom = profile.map(([x, y]): V => [x, z - h / 2, y])
+    const top = profile.map(([x, y]): V => [x, z + h / 2, y])
+    const body: number[] = [],
+      uv: number[] = [],
+      reverse: number[] = [],
+      reverseUV: number[] = []
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      const side = i === 2 && mat !== back
+      const vertices = side ? reverse : body,
+        coords = side ? reverseUV : uv
+      const u = (k: number) =>
+        i % 2 === 0
+          ? (i === 0 ? 1 : -1) * profile[k][0]
+          : Math.hypot(profile[i][0] - profile[k][0], profile[i][1] - profile[k][1])
+      for (const v of [bottom[i], top[i], top[j], bottom[i], top[j], bottom[j]]) {
+        vertices.push(...v)
+        coords.push(u(v === bottom[i] || v === top[i] ? i : j), v[1])
+      }
+    }
+    for (const v of [
+      top[0],
+      top[2],
+      top[1],
+      top[0],
+      top[3],
+      top[2],
+      bottom[0],
+      bottom[1],
+      bottom[2],
+      bottom[0],
+      bottom[2],
+      bottom[3],
+    ]) {
+      body.push(...v)
+      uv.push(v[0], v[2])
+    }
+    triangles(body, mat, uv)
+    triangles(reverse, back, reverseUV)
   }
   function slab(
     poly: Polygon,
@@ -426,8 +469,9 @@ export function build(p: Project, s: Options) {
       if (e.type === 'wall') {
         const [x, y] = lerp(e.a, e.b)
         origin(e.id, x, base, y, angle(e.a, e.b))
-        for (const v of wallPieces(l, e)) {
-          if (e.back && e.mat !== e.back) {
+        for (const v of wallPrisms(l, e)) {
+          if (v.custom) cutWall(v.profile, v.z, v.h, e.mat, e.back ?? e.mat)
+          else if (e.back && e.mat !== e.back) {
             const finish = Math.min(0.008, e.t * 0.2)
             cube(v.x, -finish / 2, v.z, v.w, e.t - finish, v.h, e.mat)
             cube(v.x, (e.t - finish) / 2, v.z, v.w, finish, v.h, e.back)

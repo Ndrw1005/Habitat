@@ -1,3 +1,4 @@
+import { joints, type Joint } from './junctions'
 import pc, { type Polygon, type MultiPolygon } from 'polygon-clipping'
 import polylabel from 'polylabel'
 import {
@@ -62,9 +63,29 @@ export function box(p: P, w: number, d: number, r = 0): P[] {
     ] as P[]
   ).map((q) => precise(add(p, rot(q, r * rad))))
 }
-export const wallRing = (w: Wall) => box(lerp(w.a, w.b), length(w) + w.t, w.t, angle(w.a, w.b) / rad)
+function wallProfile(w: Wall, left: number, right: number, joint?: Joint): P[] {
+  const d = w.t / 2
+  const half = length(w) / 2
+  const a = joint?.start,
+    b = joint?.end
+  return [
+    [a === undefined ? left : -half - a, -d],
+    [b === undefined ? right : half - b, -d],
+    [b === undefined ? right : half + b, d],
+    [a === undefined ? left : -half + a, d],
+  ]
+}
+function toPlan(w: Wall, profile: P[]) {
+  const mid = lerp(w.a, w.b),
+    a = angle(w.a, w.b)
+  return profile.map((pt) => precise(add(mid, rot(pt, a))))
+}
+export function wallRing(w: Wall, l?: Level) {
+  const x = (length(w) + w.t) / 2
+  return toPlan(w, wallProfile(w, -x, x, l?.miter ? joints(l).get(w.id) : undefined))
+}
 export function footprint(e: Entity, l: Level): P[] {
-  if (e.type === 'wall') return wallRing(e)
+  if (e.type === 'wall') return wallRing(e, l)
   if (e.type === 'item') return itemRing(e).map((v) => precise(add(e.p, rot(v, e.r * rad))))
   if (e.type === 'roof') return box(e.p, e.w, e.d, e.r)
   if (e.type === 'room') return [e.p]
@@ -125,7 +146,7 @@ export function geometry(l: Level) {
   const solid = union(
     walls(l)
       .filter((w) => length(w) > 0.001)
-      .map((w) => [wallRing(w)]),
+      .map((w) => [wallRing(w, l)]),
   )
   const rooms: Room[] = []
   for (const group of solid)
@@ -198,6 +219,18 @@ export function wallPieces(l: Level, w: Wall) {
   }
   part(cursor, len + endCap(w.b), 0, h)
   return out
+}
+export function wallPrisms(l: Level, w: Wall) {
+  const len = length(w),
+    joint = l.miter ? joints(l).get(w.id) : undefined
+  return wallPieces(l, w).map((v) => {
+    const left = v.x - v.w / 2,
+      right = v.x + v.w / 2
+    const start = left <= -len / 2 + eps ? joint?.start : undefined
+    const end = right >= len / 2 - eps ? joint?.end : undefined
+    const profile = wallProfile(w, left, right, { start, end })
+    return { ...v, profile, ring: toPlan(w, profile), custom: start !== undefined || end !== undefined }
+  })
 }
 export function roofFaces(e: Roof) {
   const w = e.w / 2 + e.over,

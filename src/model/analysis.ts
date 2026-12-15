@@ -1,3 +1,4 @@
+import { joints } from './junctions'
 import { ceiling } from './ceilings'
 import { volumeOf } from './envelope'
 import { stairLayout } from './stairs'
@@ -71,8 +72,10 @@ export function metrics(p: Project) {
         holes += o.h * o.w
         if (o.type === 'window') glazing += o.h * o.w
       }
-      count(w.mat, a - holes)
-      count(w.back || w.mat, a - holes)
+      const cut = l.miter ? joints(l).get(w.id) : undefined
+      const adjust = ((cut?.start ?? 0) - (cut?.end ?? 0)) * wallHeight(l, w)
+      count(w.mat, a + adjust - holes)
+      count(w.back || w.mat, a - adjust - holes)
     }
   }
   const footprint = totalArea(union(p.levels.flatMap((l) => geometry(l).slab)))

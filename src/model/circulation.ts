@@ -10,7 +10,7 @@ import {
   rad,
   rot,
   add,
-  wallPieces,
+  wallPrisms,
 } from './geometry'
 import { slices } from './drawings'
 
@@ -67,11 +67,9 @@ function field(l: Level, furniture: boolean) {
   }
   for (const poly of slab) paint(poly, 1e9)
   for (const w of walls(l)) {
-    const a = angle(w.a, w.b),
-      mid = lerp(w.a, w.b)
-    for (const seg of wallPieces(l, w))
-      if (seg.z - seg.h / 2 < 1.95 && seg.z + seg.h / 2 > 0.02)
-        paint([box(add(mid, rot([seg.x, 0], a)), seg.w, w.t, a / rad)], 0)
+    const a = angle(w.a, w.b)
+    for (const seg of wallPrisms(l, w))
+      if (seg.z - seg.h / 2 < 1.95 && seg.z + seg.h / 2 > 0.02) paint([seg.ring], 0)
     for (const o of openings(l, w.id)) {
       const c = lerp(w.a, w.b, o.u)
       if (o.type !== 'door' || o.z > 0.02 || o.h - o.frame < 1.95) paint([box(c, o.w, w.t, a / rad)], 0)

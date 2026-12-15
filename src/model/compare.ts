@@ -64,7 +64,8 @@ export function compareProjects(before: Project, after: Project) {
     const changed =
       left &&
       right &&
-      (left.height !== right.height ||
+      (!!left.miter !== !!right.miter ||
+        left.height !== right.height ||
         left.slab !== right.slab ||
         left.name !== right.name ||
         datum(before, left) !== datum(after, right))

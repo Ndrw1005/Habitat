@@ -4,7 +4,7 @@ import { worldStairs } from '../model/stairs'
 import { build, dispose } from '../scene/build'
 import { InstancedMesh, Mesh, Matrix4 } from 'three'
 import { type P, type Project, walls, openings, fmt, round } from '../model/schema'
-import { geometry, dist, footprint, angle, rot, lerp, add, wallPieces } from '../model/geometry'
+import { geometry, dist, footprint, wallPrisms } from '../model/geometry'
 import { interior, metrics } from '../model/analysis'
 export function dxf(p: Project, i: number) {
   const marks = openingMarks(p)
@@ -44,13 +44,8 @@ export function dxf(p: Project, i: number) {
   }
   emit(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES')
   for (const w of walls(l)) {
-    const origin = lerp(w.a, w.b),
-      point = (x: number, y: number) => add(origin, rot([x, y], angle(w.a, w.b)))
-    for (const piece of wallPieces(l, w).filter((v) => v.z - v.h / 2 < 1 && v.z + v.h / 2 > 1)) {
-      const a = piece.x - piece.w / 2,
-        b = piece.x + piece.w / 2
-      ring([point(a, -w.t / 2), point(b, -w.t / 2), point(b, w.t / 2), point(a, w.t / 2)], 'WALL')
-    }
+    for (const piece of wallPrisms(l, w))
+      if (piece.z - piece.h / 2 < 1 && piece.z + piece.h / 2 > 1) ring(piece.ring, 'WALL')
   }
   for (const e of l.entities) {
     if (e.type === 'wall' || e.type === 'room') continue

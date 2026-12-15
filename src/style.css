@@ -2036,3 +2036,9 @@ dialog.versions:has(.comparison) {
     padding: 7px 2px;
   }
 }
+.jointHint {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 2px 0 10px;
+}

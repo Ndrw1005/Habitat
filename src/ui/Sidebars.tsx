@@ -1,3 +1,4 @@
+import { jointCount } from '../model/junctions'
 import { FinishChip } from './Finish'
 import { ceiling, maxCeilingHeight } from '../model/ceilings'
 import { linkedCut, makeCut } from '../model/links'
@@ -496,6 +497,17 @@ function Properties() {
           <Input name="Level" value={l.name} onChange={(v) => update({ ...l, name: v })} />
           <Input name="Height" value={l.height} unit={u} onChange={(v) => update({ ...l, height: v })} />
           <Input name="Slab" value={l.slab} unit={u} onChange={(v) => update({ ...l, slab: v })} />
+          <Check
+            name="Miter wall corners"
+            value={!!l.miter}
+            onChange={(miter) => update({ ...l, miter })}
+          />
+          {l.miter && (
+            <p className="jointHint">
+              {jointCount(l)} fitted wall joints. Short returns, nearby openings and changes in height
+              can keep square ends.
+            </p>
+          )}
           <Input name="Base datum" value={p.base} unit={u} onChange={(v) => commit({ ...p, base: v })} />
         </Section>
         <Section name="Site">

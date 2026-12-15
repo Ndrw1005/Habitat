@@ -21,6 +21,12 @@ Open **Guide → Start a guided project** for an eight-step studio exercise. Eac
 
 ## Going further
 
+### Fit a wall corner
+
+Open **Inspect → Current level → Miter wall corners** with nothing selected. Two walls of matching height at one endpoint can meet along a cut that follows their thicknesses and angle. Straight continuations meet end to end. The displayed number counts fitted joints. A short return, sharp angle, nearby door or window, change in wall height or shared node with three or more ends may retain square ends. Check the corners in Plan and 3D after changing the geometry.
+
+This is optional per level. It can change slab outlines, room areas and material quantities. Save a snapshot first to compare alternatives.
+
 ### Precision and shape
 
 The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.

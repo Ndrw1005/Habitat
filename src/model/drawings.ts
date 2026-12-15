@@ -3,7 +3,7 @@ import { ceiling, lining } from './ceilings'
 import { roofHeight, roofPanels } from './roofs'
 import { worldStairs } from './stairs'
 import { type P, type Project, elevation, walls, openings, wallHeight } from './schema'
-import { box, angle, lerp, wallPieces, rot, rad, geometry, roofFaces, add, footprint } from './geometry'
+import { box, angle, lerp, wallPrisms, rot, rad, geometry, roofFaces, add, footprint } from './geometry'
 export type Face = { points: P[]; mat: string; depth: number; cut?: boolean }
 export const directions = ['South', 'West', 'North', 'East'] as const
 export function slices(poly: P[][], y: number) {
@@ -86,8 +86,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
           for (const panel of finish.panels) solid(panel, z + finish.height, lining, finish.mat)
       }
     for (const w of walls(l)) {
-      const mid = lerp(w.a, w.b),
-        a = angle(w.a, w.b)
+      const a = angle(w.a, w.b)
       if (cut === undefined) {
         solid(
           [footprint(w, l)],
@@ -96,13 +95,8 @@ export function projection(p: Project, direction = 0, cut?: number) {
           w.back && Math.cos(a - (direction * Math.PI) / 2) > 0 ? w.back : w.mat,
         )
       } else
-        for (const piece of wallPieces(l, w))
-          solid(
-            [box(add(mid, rot([piece.x, 0], a)), piece.w, w.t, a / rad)],
-            z + piece.z - piece.h / 2,
-            piece.h,
-            w.mat,
-          )
+        for (const piece of wallPrisms(l, w))
+          solid([piece.ring], z + piece.z - piece.h / 2, piece.h, w.mat)
       for (const o of openings(l, w.id)) {
         const c = lerp(w.a, w.b, o.u),
           f = o.frame

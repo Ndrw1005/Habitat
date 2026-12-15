@@ -302,7 +302,7 @@ export function Drawing({
           <polygon
             key={w.id}
             data-id={w.id}
-            points={pointstr(wallRing(w))}
+            points={pointstr(wallRing(w, l))}
             fill={sel.includes(w.id) ? accent : '#303330'}
           />
         ))}

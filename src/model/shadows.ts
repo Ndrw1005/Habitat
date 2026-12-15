@@ -1,6 +1,6 @@
 import { ceiling, lining } from './ceilings'
 import { type P, type Project, type Level, walls, openings, elevation } from './schema'
-import { add, angle, bounds, box, footprint, geometry, lerp, rad, rot, wallPieces } from './geometry'
+import { add, angle, bounds, box, footprint, geometry, lerp, rad, rot, wallPrisms } from './geometry'
 import { roofHeight, roofPanels } from './roofs'
 import { slices } from './drawings'
 import { interior } from './analysis'
@@ -42,12 +42,11 @@ export function obstructions(p: Project, l: Level) {
     if (index === p.levels.length - 1 && !level.entities.some((e) => e.type === 'roof'))
       for (const room of interior(level)) prism(room.poly, top, 0)
     for (const w of walls(level)) {
-      const mid = lerp(w.a, w.b),
-        a = angle(w.a, w.b)
+      const a = angle(w.a, w.b)
       const part = (origin: P, x: number, z: number, width: number, height: number, d = w.t) => {
         prism([box(add(origin, rot([x, 0], a)), width, d, a / rad)], base + z, height)
       }
-      for (const v of wallPieces(level, w)) part(mid, v.x, v.z - v.h / 2, v.w, v.h)
+      for (const v of wallPrisms(level, w)) prism([v.ring], base + v.z - v.h / 2, v.h)
       for (const o of openings(level, w.id)) {
         const c = lerp(w.a, w.b, o.u),
           f = o.frame
