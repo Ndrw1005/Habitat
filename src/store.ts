@@ -1,3 +1,4 @@
+import type { DoorMode } from './model/motion'
 import { isComposing } from './locale'
 import { savedQuality, type Quality } from './scene/quality'
 import { resolveLinks } from './model/links'
@@ -91,6 +92,8 @@ export type State = {
   fov: number
   view?: View
   rotate: number
+  doorPosition: DoorMode
+  inspectTravel: boolean
   passage: number
   furniture: boolean
   waypoints: P[]
@@ -135,6 +138,8 @@ export const useStore = create<State>(() => ({
   eye: 1.62,
   fov: 55,
   rotate: 0,
+  doorPosition: 'Clear frames',
+  inspectTravel: false,
   passage: 0.75,
   furniture: true,
   waypoints: [],

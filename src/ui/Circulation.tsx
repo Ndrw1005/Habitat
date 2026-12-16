@@ -6,12 +6,14 @@ import { useStore, set, startWalk } from '../store'
 import { pointstr } from './Drawing'
 
 export function useRoute() {
-  const { p, i, tool, passage, furniture, waypoints } = useStore()
+  const { p, i, tool, passage, furniture, waypoints, doorPosition } = useStore()
   const level = p.levels[i]
   return useMemo(
     () =>
-      tool === 'route' ? circulation(level, passage, furniture, waypoints[0], waypoints[1]) : undefined,
-    [level, tool, passage, furniture, waypoints],
+      tool === 'route'
+        ? circulation(level, passage, furniture, waypoints[0], waypoints[1], doorPosition)
+        : undefined,
+    [level, tool, passage, furniture, waypoints, doorPosition],
   )
 }
 type Route = NonNullable<ReturnType<typeof useRoute>>

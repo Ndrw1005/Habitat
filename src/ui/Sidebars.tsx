@@ -90,6 +90,8 @@ import {
   type Item,
 } from '../model/schema'
 import { chooseStyle, glazed, operable } from '../model/openings'
+import { TravelReadout } from './TravelStudy'
+import { doorModes } from '../model/motion'
 import { OpeningDetail } from './OpeningDetail'
 import { angle, rad, length, add, rot, sub, geometry, footprint } from '../model/geometry'
 import { metrics, issues, solar, interior, sunHours } from '../model/analysis'
@@ -786,6 +788,7 @@ function Properties() {
                     onChange={(v) => change('open', v / 100)}
                   />
                 )}
+                <TravelReadout p={p} l={l} o={e} />
                 {e.style === 'folding' && (
                   <Pick
                     name="Folding panels"
@@ -1440,6 +1443,12 @@ function Analysis() {
           unit=" m"
           onChange={(passage) => set({ passage })}
         />
+        <Pick
+          name="Door positions"
+          values={doorModes}
+          value={s.doorPosition}
+          onChange={(doorPosition) => set({ doorPosition })}
+        />
         <Check
           name="Include furniture"
           value={s.furniture}
@@ -1462,7 +1471,7 @@ function Analysis() {
         </button>
         <p>
           {tr(
-            'Green shows clear floor around a circular footprint. Pick A and B to test a route. Rust marks disconnected areas. Open doors, 1.95 m headroom at walls, one floor. Approximate grid, no code check.',
+            'Pick A and B on green floor. Rust marks disconnected areas. Clear frames ignores leaves. As drawn uses current travel. Fully open checks maximum travel. Single level, 1.95 m at walls. Approximate grid, no code check.',
           )}
         </p>
       </Section>

@@ -12,6 +12,8 @@ import {
   add,
   wallPrisms,
 } from './geometry'
+import { type DoorMode, leafRings } from './motion'
+import { toHost } from './openings'
 import { slices } from './drawings'
 
 // Two passes of the lower envelope of squared distances to occupied grid sites.
@@ -45,8 +47,8 @@ function transform(data: Float64Array, offset: number, stride: number, n: number
   }
 }
 
-const cache = new WeakMap<Level, Map<boolean, ReturnType<typeof field>>>()
-function field(l: Level, furniture: boolean) {
+const cache = new WeakMap<Level, Map<string, ReturnType<typeof field>>>()
+function field(l: Level, furniture: boolean, position: DoorMode) {
   const slab = geometry(l).slab
   const b = bounds(slab.flat(2)),
     step = Math.max(0.035, b.w / 450, b.d / 450)
@@ -73,9 +75,29 @@ function field(l: Level, furniture: boolean) {
     for (const o of openings(l, w.id)) {
       const c = lerp(w.a, w.b, o.u)
       if (o.type !== 'door' || o.z > 0.02 || o.h - o.frame < 1.95) paint([box(c, o.w, w.t, a / rad)], 0)
-      else
+      else {
         for (const i of [-1, 1])
           paint([box(add(c, rot([(i * (o.w - o.frame)) / 2, 0], a)), o.frame, w.t, a / rad)], 0)
+        if (position !== 'Clear frames') {
+          const world = toHost(w, o)
+          for (const ring of leafRings(position === 'Fully open' ? { ...o, open: 1 } : o, w.t)) {
+            const poly = ring.map(world)
+            paint([poly], 0)
+            // Scan thin panels along their edges too. A panel can otherwise
+            // fall wholly between grid rows and create a false shortcut.
+            poly.forEach((a, i) => {
+              const b = poly[(i + 1) % poly.length]
+              const count = Math.ceil((dist(a, b) * 2) / step)
+              for (let j = 0; j <= count; j++) {
+                const [u, v] = lerp(a, b, j / (count || 1)),
+                  ix = Math.floor((u - x) / step),
+                  iy = Math.floor((v - y) / step)
+                if (ix >= 0 && iy >= 0 && ix < nx && iy < ny) data[iy * nx + ix] = 0
+              }
+            })
+          }
+        }
+      }
     }
   }
   for (const e of l.entities)
@@ -93,11 +115,19 @@ function field(l: Level, furniture: boolean) {
   return { data, step, x, y, nx, ny }
 }
 
-export function circulation(l: Level, width: number, furniture = true, from?: P, to?: P) {
-  const store = cache.get(l) ?? new Map<boolean, ReturnType<typeof field>>()
-  if (!store.has(furniture)) store.set(furniture, field(l, furniture))
+export function circulation(
+  l: Level,
+  width: number,
+  furniture = true,
+  from?: P,
+  to?: P,
+  position: DoorMode = 'Clear frames',
+) {
+  const key = String(furniture) + position
+  const store = cache.get(l) ?? new Map<string, ReturnType<typeof field>>()
+  if (!store.has(key)) store.set(key, field(l, furniture, position))
   cache.set(l, store)
-  const { data, step, nx, ny, x, y } = store.get(furniture)!
+  const { data, step, nx, ny, x, y } = store.get(key)!
   const enough = (k: number) => (Math.sqrt(data[k]) - 0.5) * step * 2 >= width
   const pos = (k: number): P => [x + ((k % nx) + 0.5) * step, y + (Math.floor(k / nx) + 0.5) * step]
   function index(p: P) {

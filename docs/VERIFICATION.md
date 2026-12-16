@@ -1,5 +1,9 @@
 # Verification report
 
+## Lantern Studio · 16 December 2026
+
+[The deployment of 77cfa1e](https://github.com/Ndrw1005/Habitat/actions/runs/49773078443) passed all three test groups and published the studio. All 14 public assets matched, totaling 1,618,375 bytes. The local production suite passed 98 unit tests and 42 Chrome workflows. Three live workflows verified the editable assemblies and GLB, the offline reload and export, and an independent profile transfer. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test lantern production transfer`.
+
 ## Presentation boards · 16 December 2026
 
 [The deployment of cf533a4](https://github.com/Ndrw1005/Habitat/actions/runs/49770947187) passed. Verified 14 public assets totaling 1,605,165 bytes. The local suite passed 91 unit tests and 41 production Chrome workflows. Seven public Chrome workflows passed, covering the board editor, narrow Chinese layout, saved-set exports, missing levels, schedule paging, offline use and project library transfer. To repeat, use `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test board.spec.ts book.spec.ts production transfer`.

@@ -179,3 +179,9 @@ Passed 91 unit tests and 41 production Chrome workflows. Use RECORD=1 npx playwr
 [Presentation boards cf533a4](https://github.com/Ndrw1005/Habitat/actions/runs/49770947187) passed deployment. Seven browser checks and all 14 public assets verified. New shared opening assemblies keep moving panels, jambs, glass and bay caps coordinated between plan, the inspector detail, 3D, drawing surfaces, DXF, GLB and direct sunlight. Glass finish and frame material are independent. The append-only CSV extension adds style, panel count, travel, glass and projection. Reversing a host during merge preserves the world orientation of its openings.
 
 Lantern Studio is the eighth example. Its 63.24 m² interior, six-panel folding door, angled bay, clerestory, two saved cameras and four-sheet set are editable. The example exported with zero GLB validator warnings or errors. The local production suite passed all 98 unit tests and 42 browser workflows. Reproduce the model and images with RECORD=1 npx playwright test lantern. Next, distinguish frame width from usable travel and bring panel positions and movement into circulation studies.
+
+## Door clearance and circulation · 16 December 2026
+
+[Lantern Studio 77cfa1e](https://github.com/Ndrw1005/Habitat/actions/runs/49773078443) deployed. Verified all 14 assets and three live workflows. The inspector now distinguishes straight-through gap from the opening width and compares current and maximum travel. Turn on Check panel travel to identify obstructions in plan. The route study can include current or fully open leaves, with a frame-only default for continuity. The model and exports retain the authored poses.
+
+The local production suite passed 102 unit tests and 43 Chrome workflows. Recreate the swing study with RECORD=1 npx playwright test motion.spec.ts. Next, use actual tread polygons and overhead slab cuts to locate headroom conflicts and improve the stair connection study.

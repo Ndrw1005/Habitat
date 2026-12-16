@@ -1088,4 +1088,20 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
     '繪畫室的整排折疊門通往有遮蔭的木露臺，茶色玻璃凸窗面向花園，北側高窗從收納牆上方引入光線。',
   'From the garden': '由花園望向畫室',
   'At the worktable': '工作桌旁',
+  'Straight gap': '直行淨寬',
+  'At full travel': '完全開啟時',
+  'Check panel travel': '檢查開啟範圍',
+  'Travel check unavailable': '無法計算開啟範圍',
+  'Blue shows full travel. Orange marks overlaps. Green marks the current straight gap through a door.':
+    '藍色為完整開啟範圍，橘色為重疊區域，綠色為現況下可直行通過門洞的範圍。',
+  'Overlap with {name}': '與「{name}」重疊',
+  'No overlaps found in sampled travel.': '取樣範圍內未發現重疊。',
+  'Approximate plan study of panels, walls and objects at matching heights. Excludes handles and pocket cavities. No code check.':
+    '依高度相交的門窗扇、牆與物件進行平面概算。未計入把手與暗藏門槽，亦未核對法規。',
+  'Door positions': '門扇位置',
+  'Clear frames': '僅門框',
+  'As drawn': '依目前開度',
+  'Fully open': '完全開啟',
+  'Pick A and B on green floor. Rust marks disconnected areas. Clear frames ignores leaves. As drawn uses current travel. Fully open checks maximum travel. Single level, 1.95 m at walls. Approximate grid, no code check.':
+    '在綠色區域選擇 A、B 兩點，紅褐色表示無法連通。「僅門框」不計入門扇，「依目前開度」採用現況，「完全開啟」檢查最大開度。以單一樓層及牆面開口淨高 1.95 公尺為條件，使用網格概算，未核對法規。',
 }

@@ -94,6 +94,11 @@ export function visibleLeaves(o: Opening, t: number) {
 
 // Each part uses local plan coordinates and a base above the opening sill.
 // The wall cut itself always remains the rectangular rough opening.
+export function leafThickness(o: Opening, t: number, width: number) {
+  return o.style === 'sliding' || o.style === 'folding'
+    ? Math.min(0.045, t * 0.34, width * 0.24)
+    : Math.min(0.055, Math.min(0.077, t * 0.92) * 0.84, width * 0.24)
+}
 export function assembly(o: Opening, t: number, walk = false) {
   const parts: Part[] = []
   const { w, h, frame: f } = o
@@ -155,10 +160,7 @@ export function assembly(o: Opening, t: number, walk = false) {
     const r = angle(a, b),
       width = dist(a, b),
       mid = lerp(a, b)
-    const stock =
-      o.style === 'sliding' || o.style === 'folding'
-        ? Math.min(0.045, t * 0.34, width * 0.24)
-        : Math.min(0.055, d * 0.84, width * 0.24)
+    const stock = leafThickness(o, t, width)
     const local = (x: number, y = 0) => add(mid, rot([x, y], r))
     const height = h - f - sill
     if (glass) {

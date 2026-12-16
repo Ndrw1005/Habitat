@@ -117,7 +117,13 @@ Right-click the plan in Select and choose **Walk from here** to start on that fl
 
 Open **Study → Circulation**. Set a test width, decide whether to include furnishings, then choose **Test clear paths**. Pick a green starting point A, then a destination B. Rust indicates floor disconnected from A for that width. Pick again to begin another route. Try widening a door, moving a cabinet or switching off furniture. Walk route follows a successful path in first person. Drag or use the movement keys to take control.
 
-The report shows a sampled path distance, its estimated narrowest clear width and the grid interval. The study treats doors as open and excludes vertical circulation. A route can change near the resolution limit. Review dimensions independently.
+The report shows a sampled path distance, its estimated narrowest clear width and the grid interval. Choose **Door positions** to compare the same route through unobstructed frames, with panels as drawn or with panels fully open. This leaves the model untouched. The route stays on one level. Results near the grid interval can change with small edits.
+
+Select an operable door or window and turn on **Check panel travel** in Inspect. Blue shows the full movement. Choose an orange overlap in the inspector to select the obstruction. Flip the opening or move the object, then repeat. For doors, the green line and **Straight gap** show the widest slot for a straight approach perpendicular to the wall past the jambs and panels. Compare that with **At full travel** before you widen a door.
+
+![Chair blocking a hinged door](gallery/swing-study.png)
+
+Movement is sampled against walls, other assemblies at their current positions and solid object footprints at overlapping heights. Handles, pocket cavities and simultaneous movements are excluded. A fully open route assumes the panels can reach that position. Review overlaps and dimensions separately. These estimates do not assess code compliance.
 
 ![A route through a new doorway](gallery/route.png)
 

@@ -103,3 +103,7 @@ The React root subscribes to the language preference through `useSyncExternalSto
 Use `tr` for interface strings and named placeholders for their variable parts. Add the matching entry in `src/locale/zhTW.ts`. Keep select values, commands, material IDs, schema keys and units language independent. Localize names once when creating a new example or object. Render inferred room numbers and unchanged catalogue finish names in the selected language. Never translate user-entered text.
 
 The SVG sheet layout budgets two columns for Han characters. Traditional Chinese CSV downloads include a UTF-8 byte order mark. DXF uses ASCII Unicode escapes for non-ASCII room labels and notes. Keep presentation strings out of the design decoder. Run `npx playwright test traditional` for language and input-method checks.
+
+## Panel clearance
+
+The inspector and the route grid both consume the same panel poses as the model. In motion.ts, straightGap projects leaf corners onto the host axis, clips to the jambs and measures the longest remaining continuous interval. The travel overlay unions consecutive convex hulls from 24 pose intervals for rotating assemblies and one interval for translation. Conflicts use a height filter before intersecting plan polygons. Comparisons keep other assemblies stationary. Weak level keys bound the cache lifetime. Grid occupancy includes panel thickness even below cell size. Door position and furniture options are part of the field cache key. These inspection settings stay outside project history.

@@ -2583,3 +2583,13 @@ dialog.program {
   border-radius: 7px;
   margin: 8px 0;
 }
+.travelStudy .field {
+  min-height: 26px;
+}
+.travelStudy b {
+  font-variant-numeric: tabular-nums;
+}
+.travelHits button {
+  color: var(--deep);
+  background: var(--light);
+}
