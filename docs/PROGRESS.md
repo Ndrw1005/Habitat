@@ -257,3 +257,9 @@ Release checks passed 161 unit cases and 63 production Chrome workflows. Next im
 ## Multi-floor window arrays · 17 December 2026
 
 Seat sightlines c603415 entered the [Pages pipeline](https://github.com/Ndrw1005/Habitat/actions/runs/49901152260). Window array now previews every matched floor and can skip individual bays. It handles opposite wall directions, plan intersections and blocked openings. Changing settings is reversible before insertion and the batch is one undo step. Corrected a CSS collision between the study panel and the window dialog. Passed 165 unit cases and 64 production Chrome workflows. The independent scale benchmark remains opt-in. RECORD=1 npx playwright test facade.spec.ts refreshes the example. Review VERIFICATION.md for public release evidence.
+
+## Release handoff · 17 December 2026
+
+Both c603415 and [f318939](https://github.com/Ndrw1005/Habitat/actions/runs/49902555990) deployed successfully. The latter is the current app release. The subsequent commit records verification only. Ten public workflows and all 17 asset checks passed. See VERIFICATION.md for commands. Local source and studio ZIP files for f318939 passed integrity checks in release/. Run npm ci and npm run verify before continuing. The scale benchmark runs separately with npm run benchmark after a build.
+
+Next priorities include wall junction geometry at unequal heights, survey breaklines and grading pads, and physical sheet calibration. For sightlines, investigate multi-point targets and overhead obstructions. For window patterns, retain existing host IDs and opening marks when exploring partially overlapping spans. Document limits alongside each study and keep both language guides in sync.

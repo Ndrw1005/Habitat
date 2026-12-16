@@ -1,5 +1,20 @@
 # Verification report
 
+## Public release · 17 December 2026
+
+The [window array release](https://github.com/Ndrw1005/Habitat/actions/runs/49902555990) deployed commit f318939a914bcc3e267c7e9e5ab70fdc5f7739c2 to [GitHub Pages](https://ndrw1005.github.io/Habitat/). The local production check passed 165 unit tests across 28 files and 64 browser workflows on the Pages subpath. The opt-in scale test is reported separately below. The preceding [seat study release](https://github.com/Ndrw1005/Habitat/actions/runs/49901152260) passed five public browser checks and verified all 17 public files.
+
+A clean check of f318939 verified 17 public assets totaling 2,276,353 bytes against the offline manifest. Ten Chrome workflows passed on the public site. Coverage included inserting and undoing a three-floor window pattern, reading actual lighting preview pixels, seasonal time changes, viewing 1,000 seat rays, exporting the A3 report, saving a camera, Traditional Chinese at phone width, language switching, Chinese schedules, the guided lesson, project transfer, offline reload and GLB export.
+
+Reproduce the public checks from a checkout with npm dependencies and Chrome installed. Change the revision after subsequent deployments.
+
+```sh
+node scripts/check-pages.mjs f318939
+HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test facade.spec.ts sightlines.spec.ts lighting.spec.ts production transfer.spec.ts traditional.spec.ts
+```
+
+The example [sightline study](examples/Alder-sightlines.svg) has 746 unobstructed rays at 2.03 m for the specified audience assumptions. A height of 4.50 m is the first sample with 1,000 unobstructed rays. The test checks a single point. See the [guide](GUIDE.md#check-the-view-from-a-seat) for exclusions.
+
 ## Assembly hall measurements · 17 December 2026
 
 The optional scale test uses the same generator parameters and actions against production builds, once before and once after the indexing and plan rendering changes. Entity IDs are newly allocated on generation. Execute `npm run build` followed by `npm run benchmark`. The test imports two projects, measures 30 pointer, zoom and orbit frames per action after five warmup frames, switches views, exports the project and verifies the reopened entity count. Three timed overlap reports run in the test runner after warmup. The timing file is test-results/scale/timing.json.
