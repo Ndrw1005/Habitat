@@ -2,7 +2,13 @@
 
 ## Traditional Chinese · 16 December 2026
 
-The local production check passed 60 unit tests and 31 Chrome workflows. The six language unit tests cover locale detection, message variables, catalogue coverage, editable examples, CJK text layout and drawing interchange. The three language browser workflows cover both preference directions, composition events, Chinese and English search, a native backup, SVG and CSV downloads, narrow screens and a measured drawing exercise. The input method check dispatches composition-aware key events. It does not automate an operating system candidate picker.
+[Open Habitat](https://ndrw1005.github.io/Habitat/) · [Release source](https://github.com/Ndrw1005/Habitat/tree/20e4816c19baf42302af8f095fcf510254181a13) · [Successful deployment](https://github.com/Ndrw1005/Habitat/actions/runs/49721382130)
+
+GitHub Pages served revision `20e4816` after all three test groups passed. A separate download check verified 13 files totaling 1,524,305 bytes. The service worker SHA-256 matched the local release archive. Chrome 159 passed five live workflows for the three language scenarios, responsive editing and offline recovery. An additional offline session in Traditional Chinese opened the saved project, switched languages in 3D and visited all nine drawing types.
+
+Reproduce the public checks with `node scripts/check-pages.mjs 20e4816` and `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test traditional compatibility production` while this release is live.
+
+The local production check passed 60 unit tests and 31 Chrome workflows. The six language unit tests cover locale detection, message variables, catalogue coverage, editable examples, CJK text layout and drawing interchange. The three language browser workflows cover both preference directions, composition events, Chinese and English search, a native backup, SVG and CSV downloads, narrow screens and a measured drawing exercise. The three language workflows also passed locally in WebKit and Firefox. The input method check dispatches composition-aware key events. It does not automate an operating system candidate picker.
 
 Run `npm run verify` for the full suite or `npx playwright test traditional` for the browser language tests. [Traditional Chinese guide and screenshots](GUIDE.zh-TW.md)
 
