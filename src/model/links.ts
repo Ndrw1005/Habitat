@@ -1,8 +1,9 @@
+import { gradeAt } from './site'
 import { checkRoof, followRoofs } from './roofLinks'
 import { followRooms } from './roomLinks'
 import { tr } from '../locale'
 import { makeItem } from './catalog'
-import { type Project, type Item, type Level, type Entity } from './schema'
+import { elevation, type Project, type Item, type Level, type Entity } from './schema'
 import { dist, eps } from './geometry'
 
 function stairOn(l: Level | undefined, id: string) {
@@ -47,6 +48,13 @@ export function validateLinks(p: Project) {
     for (const e of l.entities)
       if (e.type === 'roof') checkRoof(l, e)
       else if (e.type === 'item') {
+        if (
+          e.gradeOffset !== undefined &&
+          (e.kind === 'stair' ||
+            e.kind === 'void' ||
+            Math.abs(gradeAt(p.site, e.p) + e.gradeOffset - elevation(p, i) - e.z) > eps)
+        )
+          throw Error('Invalid terrain offset or base height.')
         if (e.matchLevel && (e.kind !== 'stair' || Math.abs(e.h + e.z - l.height) > eps))
           throw Error('Stair height must meet the next floor.')
         const id = e.stairCut?.stair
@@ -64,10 +72,25 @@ export function resolveLinks(before: Project, next: Project) {
   const levels = next.levels.map((l, i) => {
     const old = before.levels.find((q) => q.id === l.id)
     const below = next.levels[i - 1]
-    if (old === l && below === before.levels[before.levels.indexOf(l) - 1]) return l
+    const base = elevation(next, i)
+    if (
+      old === l &&
+      below === before.levels[before.levels.indexOf(l) - 1] &&
+      before.site === next.site &&
+      elevation(before, before.levels.indexOf(l)) === base
+    )
+      return l
     let dirty = false
     const entities: Entity[] = []
     for (const e of l.entities) {
+      if (e.type === 'item' && e.gradeOffset !== undefined) {
+        const z = gradeAt(next.site, e.p) + e.gradeOffset - base
+        if (Math.abs(z - e.z) > eps) {
+          entities.push({ ...e, z })
+          dirty = true
+          continue
+        }
+      }
       if (e.type === 'item' && e.matchLevel && Math.abs(e.h + e.z - l.height) > eps) {
         entities.push({ ...e, h: l.height - e.z })
         dirty = true

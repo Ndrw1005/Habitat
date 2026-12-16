@@ -1,5 +1,9 @@
 # Verification report
 
+## Roof links and slopes · 16 December 2026
+
+[GitHub published 83639b9](https://github.com/Ndrw1005/Habitat/actions/runs/49823514362) after all groups passed. Verified 14 public files totaling 1,640,471 bytes. Five live Chrome workflows passed for roofs, GLB validation, tread headroom, independent transfer and offline recovery. First WebGL took 1,438 ms and the 36-frame zoom sample averaged 16.7 ms on this computer. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test pitched headroom production transfer`. The local suite passed 112 unit tests and 46 production Chrome workflows.
+
 ## Panel travel and headroom · 16 December 2026
 
 Both [902faea](https://github.com/Ndrw1005/Habitat/actions/runs/49774213627) and [ed4fb55](https://github.com/Ndrw1005/Habitat/actions/runs/49775220051) passed all CI groups and deployed. Local production passed 106 unit tests and 44 Chrome workflows at ed4fb55. Verified the 14 public assets totaling 1,628,960 bytes and five public Chrome workflows, including the chair conflict, route alternatives, tread clearance after cutting a slab, articulated GLB, offline export and library transfer. Reproduce with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test headroom motion lantern production transfer`.

@@ -1,5 +1,5 @@
 import { openingSolids } from './openings'
-import { terrain, gradeAt, terrainDepth } from './site'
+import { terrain, gradeAt, terrainDepth, gradeKnots } from './site'
 import { ceiling, lining } from './ceilings'
 import { roofPanels, roofEdges } from './roofs'
 import { worldStairs } from './stairs'
@@ -33,9 +33,15 @@ export function groundSection(p: Project, direction: number, cut: number, window
       const x = Math.max(window?.[0] ?? -Infinity, left)
       const y = Math.min(window?.[1] ?? Infinity, right)
       if (y - x < 1e-5) continue
-      const a = point(x),
-        b = point(y)
-      runs.push({ a, b, band: [a, b, [y, b[1] + terrainDepth], [x, a[1] + terrainDepth]] })
+      const knots = gradeKnots(p.site, rot([x, cut], angle), rot([y, cut], angle)).map(
+        (v) => rot(v, -angle)[0],
+      )
+      for (let i = 1; i < knots.length; i++) {
+        const a = point(knots[i - 1]),
+          b = point(knots[i])
+        if (b[0] - a[0] > 1e-6)
+          runs.push({ a, b, band: [a, b, [b[0], b[1] + terrainDepth], [a[0], a[1] + terrainDepth]] })
+      }
     }
   }
   return runs.sort((r, s) => r.a[0] - s.a[0])

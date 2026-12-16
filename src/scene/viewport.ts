@@ -1,6 +1,6 @@
 import { displayBudget, type Quality } from './quality'
 import { boundsOf, framing } from './framing'
-import { boundary, gradeAt } from '../model/site'
+import { boundary, gradeAt, surfaceMesh } from '../model/site'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Handles } from './handles'
@@ -259,6 +259,7 @@ export class Viewport {
     this.sun.shadow.camera.updateProjectionMatrix()
     this.ground.position.y = Math.min(
       p.base,
+      p.site.spots?.length ? surfaceMesh(p.site).low - 0.35 : p.base,
       ...boundary(p.site).map((pt) => gradeAt(p.site, pt) - 0.35),
     )
     this.ground.visible = !s.isolated

@@ -98,6 +98,7 @@ const item = z.object({
   flightWidth: positive.optional(),
   rails: z.boolean().optional(),
   matchLevel: z.boolean().optional(),
+  gradeOffset: number.optional(),
   stairCut: z.object({ stair: id, gap: number.min(0).max(5) }).optional(),
   outline: z.array(point).min(3).max(128).optional(),
 })
@@ -275,6 +276,12 @@ export const schema = z.object({
     w: positive,
     d: positive,
     slope: number.min(-60).max(60),
+    spots: z
+      .array(z.tuple([number, number, number]))
+      .max(256)
+      .optional(),
+    contourInterval: number.min(0.05).max(1000).optional(),
+    gradeTarget: number.optional(),
     aspect: number.optional(),
     center: point.optional(),
     boundary: z.array(point).min(3).max(128).optional(),

@@ -599,6 +599,10 @@ function Properties() {
           <Input name="Base datum" value={p.base} unit={u} onChange={(v) => commit({ ...p, base: v })} />
         </Section>
         <Section name="Site">
+          <button className="wide" onClick={() => set({ dialog: 'terrain' })}>
+            {tr('Terrain study')}
+            <ArrowUpRight />
+          </button>
           {(
             [
               ['Width', 'w', u],
@@ -978,10 +982,16 @@ function Properties() {
                 ) : (
                   num(e.type === 'roof' ? 'Thickness' : 'Height', 'h')
                 )}
-                {num(
-                  e.type === 'roof' ? 'Above level' : isChinese() ? 'Height above level' : 'Elevation',
-                  'z',
-                )}
+                {e.type === 'item' && e.gradeOffset !== undefined
+                  ? num('Terrain offset', 'gradeOffset')
+                  : num(
+                      e.type === 'roof'
+                        ? 'Above level'
+                        : isChinese()
+                          ? 'Height above level'
+                          : 'Elevation',
+                      'z',
+                    )}
                 {num('Rotation', 'r', '°')}
                 {e.type === 'roof' ? (
                   <>
@@ -1079,12 +1089,21 @@ function Properties() {
                         {tr('Convert to plot boundary')}
                       </button>
                     )}
-                    <button
-                      className="wide"
-                      onClick={() => change('z', round(gradeAt(p.site, e.p) - elevation(p, i)))}
-                    >
-                      {tr('Set base to terrain')}
-                    </button>
+                    {e.kind !== 'stair' && e.kind !== 'void' && (
+                      <Check
+                        name="Follow terrain"
+                        value={e.gradeOffset !== undefined}
+                        onChange={(on) => change('gradeOffset', on ? 0 : undefined)}
+                      />
+                    )}
+                    {e.gradeOffset === undefined && (
+                      <button
+                        className="wide"
+                        onClick={() => change('z', round(gradeAt(p.site, e.p) - elevation(p, i)))}
+                      >
+                        {tr('Set base to terrain')}
+                      </button>
+                    )}
                     {e.kind === 'stair' && (
                       <>
                         <Pick

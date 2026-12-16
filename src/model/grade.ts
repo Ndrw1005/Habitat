@@ -1,5 +1,5 @@
 import type { Project, P } from './schema'
-import { boundary, excavation, gradeAt } from './site'
+import { boundary, excavation, gradeAt, gradeKnots } from './site'
 import { bounds, inside, intersect, lerp, precise, rot } from './geometry'
 
 import { gradeModes } from './schema'
@@ -78,7 +78,7 @@ export function elevationGrade(p: Project, direction: number, mode: GradeMode, o
   // depth jumps as vertical steps in the projected profile.
   for (const edge of spans) {
     const { a, b } = edge
-    const events = [a[0], b[0]]
+    const events = gradeKnots(p.site, rot(a, angle), rot(b, angle)).map((v) => local(v)[0])
     for (let j = 0; j < plot.length; j++) {
       const pt = intersect(a, b, plot[j], plot[(j + 1) % plot.length])
       if (pt && pt[0] > a[0] && pt[0] < b[0]) events.push(pt[0])

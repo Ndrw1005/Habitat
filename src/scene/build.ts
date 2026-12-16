@@ -2,7 +2,15 @@ import { assembly } from '../model/openings'
 import { ceiling, lining } from '../model/ceilings'
 import { roofPanels, roofEdges } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
-import { terrain, terrainDepth, gradeDatum, slopeVector } from '../model/site'
+import {
+  terrain,
+  terrainDepth,
+  gradeDatum,
+  slopeVector,
+  terrainPatches,
+  gradeAt,
+  gradeKnots,
+} from '../model/site'
 import * as T from 'three'
 import earcut from 'earcut'
 import { type Polygon } from 'polygon-clipping'
@@ -200,13 +208,14 @@ export function build(p: Project, s: Options) {
     h: number,
     key: string,
     slope: P | ((pt: P) => number) = [0, 0],
+    batch?: number[],
   ) {
     // Clipping libraries close rings. Earcut closes them too, as does the
     // side-wall loop. Drop duplicate endpoints before building normals.
     poly = poly.map((r) =>
       r.length > 1 && r.at(-1)![0] === r[0][0] && r.at(-1)![1] === r[0][1] ? r.slice(0, -1) : r,
     )
-    const vs: number[] = [],
+    const vs: number[] = batch ?? [],
       holes: number[] = [],
       ps = poly.flatMap((ring, i) => {
         if (i) holes.push(poly.slice(0, i).reduce((n, r) => n + r.length, 0))
@@ -223,14 +232,14 @@ export function build(p: Project, s: Options) {
       vs.push(...v(c), ...v(b), ...v(a))
       if (h) vs.push(...v(a, h), ...v(b, h), ...v(c, h))
     }
-    if (h)
+    if (h && !batch)
       for (const ring of poly)
         for (let i = 0; i < ring.length; i++) {
           const a = ring[i],
             b = ring[(i + 1) % ring.length]
           vs.push(...v(a), ...v(b), ...v(a, h), ...v(b), ...v(b, h), ...v(a, h))
         }
-    triangles(vs, key)
+    if (!batch) triangles(vs, key)
   }
   function roof(e: Roof) {
     for (const panel of roofPanels(e)) {
@@ -436,8 +445,32 @@ export function build(p: Project, s: Options) {
     } else if (k !== 'void') part(0, 0, 0.5, 1, 1, 1)
   }
   if (!s.hidden.includes('Site') && !s.isolated) {
-    const slope = slopeVector(p.site)
-    for (const poly of terrain(p)) slab(poly, gradeDatum, terrainDepth, p.site.mat, slope)
+    const mask = terrain(p)
+    if (p.site.spots?.length) {
+      const batch: number[] = []
+      for (const { poly, at } of terrainPatches(p, mask))
+        slab(poly, 0, terrainDepth, p.site.mat, at, batch)
+      for (const ring of mask.flat()) {
+        for (let i = 1; i < ring.length; i++) {
+          const pts = gradeKnots(p.site, ring[i - 1], ring[i])
+          for (let j = 1; j < pts.length; j++) {
+            const a = pts[j - 1],
+              b = pts[j]
+            const z = gradeAt(p.site, a),
+              h = gradeAt(p.site, b)
+            const A = [a[0], z, a[1]],
+              B = [b[0], h, b[1]],
+              C = [a[0], z - terrainDepth, a[1]],
+              D = [b[0], h - terrainDepth, b[1]]
+            batch.push(...A, ...B, ...C, ...C, ...B, ...D)
+          }
+        }
+      }
+      triangles(batch, p.site.mat)
+    } else {
+      const slope = slopeVector(p.site)
+      for (const poly of mask) slab(poly, gradeDatum, terrainDepth, p.site.mat, slope)
+    }
   }
   p.levels.forEach((l, i) => {
     if (s.isolated && i !== s.i) return

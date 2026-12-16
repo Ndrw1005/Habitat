@@ -1,4 +1,5 @@
 import { tr, isChinese } from '../locale'
+import { contours, surfaceMesh } from '../model/site'
 import { connections, roomUse } from '../model/program'
 import { roomName, materialName } from '../locale/names'
 import { panelCount, visibleLeaves, toHost, glazed, operable } from '../model/openings'
@@ -96,6 +97,14 @@ export function dxf(p: Project, i: number) {
     } else if (e.type === 'item' && e.kind === 'stair') {
       for (const t of worldStairs(e)) ring(t.ring, 'STAIR')
     } else ring(footprint(e, l), e.type === 'item' ? e.kind.toUpperCase() : e.type.toUpperCase())
+  }
+  if (p.site.spots?.length) {
+    for (const { a, b } of contours(p.site)) line(a, b, 'CONTOUR')
+    for (const [x, y, z] of surfaceMesh(p.site).active) {
+      line([x - 0.09, y], [x + 0.09, y], 'SURVEY')
+      line([x, y - 0.09], [x, y + 0.09], 'SURVEY')
+      text([x + 0.12, y], fmt(z, p.units), 'SPOT_HEIGHT')
+    }
   }
   for (const r of geometry(l).rooms) text(r.p, roomName(r) + ' ' + r.area.toFixed(2) + ' m2', 'ROOM')
   emit(0, 'ENDSEC', 0, 'EOF')

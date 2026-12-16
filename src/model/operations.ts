@@ -1,7 +1,7 @@
 import { tr } from '../locale'
 import { maxCeilingHeight } from './ceilings'
 import { validateLinks } from './links'
-import { boundary } from './site'
+import { boundary, checkSpots } from './site'
 import {
   uid,
   walls,
@@ -37,6 +37,7 @@ export function validate(p: Project) {
     (!simple(boundary(p.site)) || p.site.boundary.some((q) => q.some((v) => Math.abs(v) > 0.501)))
   )
     throw Error('Invalid site polygon.')
+  if (p.site.spots?.length) checkSpots(p.site.spots)
   validateLinks(p)
   const ids = new Set<string>()
   for (const sheet of p.sheets ?? []) {

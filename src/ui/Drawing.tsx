@@ -1,7 +1,7 @@
 import { leaves, visibleLeaves, glazed } from '../model/openings'
 import { stairLayout, nosingGuide } from '../model/stairs'
 import { roomName } from '../locale/names'
-import { boundary, contours } from '../model/site'
+import { boundary, contours, surfaceMesh } from '../model/site'
 import {
   type Level,
   type Project,
@@ -298,6 +298,23 @@ export function Drawing({
             strokeDasharray=".16 .11"
             strokeWidth=".025"
           />
+          {!!p.site.spots?.length &&
+            surfaceMesh(p.site).active.map(([x, y, z], i) => (
+              <g
+                key={'spot' + i}
+                data-survey={i}
+                pointerEvents="none"
+                transform={`translate(${x} ${y})`}
+                fill="#356358"
+              >
+                <circle r={size * 0.33} stroke="white" strokeWidth={size * 0.1} />
+                {labels && (
+                  <text x={size * 0.52} y={size * 0.25} fontSize={size * 0.78}>
+                    {fmt(z, p.units)}
+                  </text>
+                )}
+              </g>
+            ))}
           {contours(p.site).map(({ a, b, z }, i) => (
             <g key={i} pointerEvents="none">
               <line
@@ -309,9 +326,11 @@ export function Drawing({
                 stroke="#828572"
                 opacity=".55"
               />
-              <text x={a[0]} y={a[1] - 0.06} fill="#636956" fontSize={size * 0.78}>
-                {fmt(z, p.units, 1, 1)}
-              </text>
+              {!p.site.spots?.length && (
+                <text x={a[0]} y={a[1] - 0.06} fill="#636956" fontSize={size * 0.78}>
+                  {fmt(z, p.units, 1, 1)}
+                </text>
+              )}
             </g>
           ))}
         </g>

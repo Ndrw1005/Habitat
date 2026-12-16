@@ -51,6 +51,7 @@ function translate(p: Project, i: number, e: Entity, axis: Axis, d: number) {
   const l = p.levels[i]
   if (axis.dir[1] && 'z' in e) {
     const v = { ...e, z: round(e.z + d) }
+    if (v.type === 'item' && v.gradeOffset !== undefined) v.gradeOffset = round(v.gradeOffset + d)
     if ('host' in v) {
       const issue = openingIssue(l, v)
       if (issue || v.z < 0) throw Error(issue || 'Sill cannot be below floor level.')

@@ -105,6 +105,22 @@ The inspector draws the uncut section through the ridge. Rise is measured from t
 
 ![Mansard with an editable section and skylight](gallery/mansard.png)
 
+### Terrain study
+
+Open [Hillside Residence with an editable survey](examples/Valley.habitat) or start with the built-in Hillside Residence. Clear the selection and choose **Inspect → Site → Terrain study**. You can also search for Terrain study with Ctrl/⌘ K. The [sample CSV](examples/Valley-survey.csv) uses local coordinates developed for the example. No geographic data service is involved.
+
+![Survey points, triangulation and the lower floor](gallery/valley.png)
+
+1. Set the plot and initial slope first. Click the map to add a spot at the interpolated height. Drag its marker or enter X, Y and **Spot height**. Use the point selector for close or overlapping labels. Survey heights are absolute elevations on the same datum as the floors. Project units apply to the editor.
+2. **Import CSV** replaces the points in this draft. Use up to 256 local x,y,z rows in metres with an optional x,y,z header. X increases right, Y down the plan and Z upward. Coordinates are independent of project north. Points must be at least 1 cm apart. No latitude, longitude or coordinate conversion is applied. Keep a compatible plot around your dataset. Outside points remain in the file and become active if you expand the plot to include them.
+3. Plot corners use the original slope until a point occupies that corner. Set the contour interval and check the mesh around ridges. The displayed interval increases for a range exceeding 80 steps. Terrain cuts in 3D and sections follow ground and basement slabs. The site plan and DXF show the full survey.
+4. **Cut and fill** compares the terrain to a horizontal target. Orange must be cut and blue needs fill. **Balance cut and fill** sets the target to the plot's area-weighted mean height. It does not flatten the model. The volumes cover the entire plot before building excavation. They exclude compaction, material suitability, retaining structures and soil expansion.
+5. The undo and redo buttons act on the draft. Closing the window discards it. **Apply terrain** creates one project edit. To follow later terrain changes, check **Link outdoor trees and rocks**. This affects unlinked trees, pines and boulders outside ground and basement footprints. In the object inspector, **Follow terrain** tracks the grade at an object's centre and allows a vertical offset. The object stays upright. **Set base to terrain** is a one-time alignment.
+
+![Cut and fill after a survey edit](gallery/earthworks.png)
+
+The surface uses straight triangles between points. It can smooth across ridges or hollows without enough samples. The editor has no retaining breaklines, geological data or survey certification. See the [3D result](gallery/valley-model.png) and [Traditional Chinese phone layout](gallery/terrain-mobile.png).
+
 ### Site, roof and furniture
 
 - Select an outlined polygon and convert it to a site boundary. This replaces the plot shape and consumes the polygon. Undo reverses both changes. Adjust the plot dimensions, slope, slope turn and ground material in Inspect. Align individual trees or other items to the grade at their center after adjusting the site.
@@ -200,7 +216,7 @@ Choose **Sheets → Presentation board → Save to drawing set**. Saving first g
 
 ### Read the site in vertical drawings
 
-**Exterior ground line.** Open Hillside Residence and choose **Sheets → Elevation → West**. The orange locator in plan follows the nearest ground or basement slab edge. Areas below the resulting grade line fade so that you can still read the foundations. Steps show changes in façade depth. Across gaps between wings the line interpolates, then extends at constant depth to either side, clipped by the site. An elevated or empty building uses the site center. To compare a parallel slice through the original site, choose **Exterior grade → Site profile** and adjust **Profile offset**. Choose **Off** to see the entire elevation. The ground line uses the modeled slope, without surveying or retaining walls.
+**Exterior ground line.** Open Hillside Residence and choose **Sheets → Elevation → West**. The orange locator in plan follows the nearest ground or basement slab edge. Areas below the resulting grade line fade so that you can still read the foundations. Steps show changes in façade depth. Across gaps between wings the line interpolates, then extends at constant depth to either side, clipped by the site. An elevated or empty building uses the site center. To compare a parallel slice through the original site, choose **Exterior grade → Site profile** and adjust **Profile offset**. Choose **Off** to see the entire elevation. The ground line follows the site slope or triangulated survey. Retaining walls require separate geometry.
 
 Choose **Drawing style** for material colors, grayscale or linework. The style applies to the elevation, the section and these views in the portfolio packet. The section shows cut elements in solid ink and the view beyond in a lighter tone. An **Approximate depth order** label indicates a simplified projection. Check angled overlaps, closely spaced levels and opening details before printing.
 
@@ -208,7 +224,7 @@ Choose **Drawing style** for material colors, grayscale or linework. The style a
 
 [View the exported grayscale SVG](examples/Hillside-elevation.svg)
 
-**Reading a grade section.** Choose Section, then change View and slide the cut through the plan locator. The olive band shows the modeled ground at this exact cut. Its elevation marks use the project datum and current units. Terrain stops at the excavations for ground and basement slabs. To keep a building legible on large plots, sections show a margin of terrain beyond the building. The site plan shows the entire plot. This is a single slope with a schematic ground thickness. Cut through a room to see inside it. A cut running along a solid wall fills its full profile.
+**Reading a grade section.** Choose Section, then change View and slide the cut through the plan locator. The olive band shows the modeled ground at this exact cut. Its elevation marks use the project datum and current units. Terrain stops at the excavations for ground and basement slabs. To keep a building legible on large plots, sections show a margin of terrain beyond the building. The site plan shows the entire plot. The surface uses the slope or supplied spot heights, with a schematic ground thickness. Cut through a room to see inside it. A cut running along a solid wall fills its full profile.
 
 [Open the west section as an SVG](examples/Hillside-section.svg)
 
