@@ -1,4 +1,5 @@
 import { tr, isChinese } from '../locale'
+import { gridLines } from '../model/guides'
 import { contours, surfaceMesh } from '../model/site'
 import { connections, roomUse } from '../model/program'
 import { roomName, materialName } from '../locale/names'
@@ -73,6 +74,11 @@ export function dxf(p: Project, i: number) {
     })
   }
   emit(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES')
+  if (p.guides)
+    for (const { a, b, id } of gridLines(p.guides).lines) {
+      line(a, b, 'GRID')
+      text(a, id, 'GRID_ID')
+    }
   for (const w of walls(l)) {
     for (const piece of wallPrisms(l, w))
       if (piece.z - piece.h / 2 < 1 && piece.z + piece.h / 2 > 1) ring(piece.ring, 'WALL')

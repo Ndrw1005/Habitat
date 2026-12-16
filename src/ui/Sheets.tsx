@@ -1,3 +1,5 @@
+import { gridLines } from '../model/guides'
+import { ReferenceAxes } from './ReferenceAxes'
 import { dimensionModes } from '../model/schema'
 import { fitDimensions } from '../model/dimensions'
 import { DimensionStrings } from './DimensionStrings'
@@ -76,6 +78,7 @@ function Frame({
   direction,
   cut,
   tags = false,
+  axes = false,
   dimensions = 'Wall axes',
   grade = 'Façade',
   tone = 'Materials',
@@ -92,6 +95,7 @@ function Frame({
   direction: number
   cut: number
   tags?: boolean
+  axes?: boolean
   dimensions?: Sheet['dimensions']
   grade?: GradeMode
   tone?: Tone
@@ -120,6 +124,8 @@ function Frame({
     : site
       ? [...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))]
       : l.entities.flatMap((e) => (kind === 'Floor plan' && e.type === 'roof' ? [] : footprint(e, l)))
+  const grid = kind === 'Floor plan' && axes ? p.guides : undefined
+  if (grid) pts.push(...gridLines(grid).lines.flatMap((g) => [g.a, g.b]))
   const exterior =
     kind === 'Floor plan' &&
     (dimensions === 'Exterior chains' || dimensions === 'Overall extents') &&
@@ -142,7 +148,15 @@ function Frame({
       (h - (annotated ? 112 : 0)) / (b.d + pad * 2),
     )
   const layout = exterior
-    ? fitDimensions(l, p.units, b, w, h, preferred, dimensions === 'Overall extents')
+    ? fitDimensions(
+        l,
+        p.units,
+        b,
+        grid ? w - 50 : w,
+        grid ? h - 50 : h,
+        preferred,
+        dimensions === 'Overall extents',
+      )
     : null
   const { scale, ratio } =
     layout ?? (w > 800 && h > 300 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 })
@@ -366,7 +380,14 @@ function Frame({
             size={Math.min(0.34, Math.max(0.14, 14 / scale))}
           />
         )}
-        {layout && <DimensionStrings chains={layout.chains} scale={scale} extent={b} />}
+        {grid && <ReferenceAxes grid={grid} scale={scale} paper />}
+        {layout && (
+          <DimensionStrings
+            chains={layout.chains}
+            scale={scale}
+            extent={grid ? { ...b, w: b.w + 50 / scale, d: b.d + 50 / scale } : b}
+          />
+        )}
         {tags &&
           kind === 'Floor plan' &&
           walls(l).flatMap((w) =>
@@ -882,6 +903,7 @@ export function Sheets() {
         ) : (
           <Frame
             tags={tags}
+            axes={settings.axes}
             dimensions={settings.dimensions}
             {...presentation}
             p={p}
@@ -1045,6 +1067,9 @@ export function Sheets() {
                   values={dimensionModes}
                   onChange={(v) => patch({ dimensions: v })}
                 />
+                {p.guides && (
+                  <Check name="Grid axes" value={!!settings.axes} onChange={(axes) => patch({ axes })} />
+                )}
                 {settings.dimensions === 'Exterior chains' && (
                   <p>
                     {tr(

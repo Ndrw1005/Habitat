@@ -51,6 +51,7 @@ export type Dialog =
   | 'facade'
   | 'register'
   | 'shading'
+  | 'guides'
   | 'terrain'
   | 'program'
   | 'arrange'
@@ -78,6 +79,7 @@ export type State = {
   locked: Layer[]
   snap: boolean
   grid: number
+  showGuides: boolean
   underlay: boolean
   fit: number
   roof: boolean
@@ -127,6 +129,7 @@ export const useStore = create<State>(() => ({
   locked: [],
   snap: true,
   grid: 0.1,
+  showGuides: true,
   underlay: false,
   fit: 0,
   roof: true,

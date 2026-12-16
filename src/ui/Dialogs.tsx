@@ -1,6 +1,7 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
 import { OpeningRegister } from './OpeningRegister'
+import { GridEditor } from './GridEditor'
 import { Shading } from './Shading'
 import { Terrain } from './Terrain'
 import { Program } from './Program'
@@ -920,6 +921,7 @@ const dialogs = {
   render: ['Presentation image', Render],
   register: ['Opening register', OpeningRegister],
   shading: ['Sunshade study', Shading],
+  guides: ['Layout grid', GridEditor],
   terrain: ['Terrain study', Terrain],
   program: ['Room program', Program],
   arrange: ['Suggest furniture', ArrangeDialog],

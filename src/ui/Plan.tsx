@@ -1,4 +1,6 @@
 import { tr, isComposing } from '../locale'
+import { gridLines, onGrid } from '../model/guides'
+import { ReferenceAxes } from './ReferenceAxes'
 import { followRoofs } from '../model/roofLinks'
 import { followRooms } from '../model/roomLinks'
 import { roomName } from '../locale/names'
@@ -12,7 +14,7 @@ import { type Item } from '../model/schema'
 import { boundary } from '../model/site'
 import { DaylightMap, useExposure } from './SunPath'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Minus, Plus, Scan, Magnet } from 'lucide-react'
+import { Minus, Plus, Scan, Magnet, Grid2x2 } from 'lucide-react'
 import { get, set, useStore, select, choose, addEntities, layer, notify, update } from '../store'
 import { type P, type Level, uid, fmt, walls, round, type Kind } from '../model/schema'
 import {
@@ -50,7 +52,8 @@ const draw = ['wall', 'room', 'dimension', 'roof']
 export function Plan() {
   const s = useStore(),
     { p, i, sel, tool, grid, snap } = s,
-    l = p.levels[i]
+    l = p.levels[i],
+    guides = s.showGuides ? p.guides : undefined
   const exposure = useExposure()
   const route = useRoute()
   const svg = useRef<SVGSVGElement>(null)
@@ -104,7 +107,9 @@ export function Plan() {
   }, [])
   useEffect(() => {
     const es = l.entities.filter((e) => !sel.length || sel.includes(e.id))
-    view(es.length ? es.flatMap((e) => footprint(e, l)) : boundary(p.site))
+    const pts = es.length ? es.flatMap((e) => footprint(e, l)) : boundary(p.site)
+    if (guides && !sel.length) pts.push(...gridLines(guides).lines.flatMap((g) => [g.a, g.b]))
+    view(pts)
   }, [s.fit, i, p.id, width, height])
   useEffect(() => {
     begin(undefined)
@@ -166,10 +171,16 @@ export function Plan() {
           }
         }
       }
+      const guide = guides && onGrid(guides, q, 9 / scale)
+      if (guide?.kind === 'Grid intersection') check(guide.p, guide.kind)
       const n = nearest(q, all)
       if (!label && n && n.d < 8 / scale) {
         r = nearest(gridPoint, [n.w])!.p
         label = 'Wall'
+      }
+      if (guide && !label) {
+        r = guide.p
+        label = guide.kind
       }
       if (anchor && !label) {
         if (Math.abs(q[0] - anchor[0]) < 6 / scale) r[0] = anchor[0]
@@ -521,6 +532,7 @@ export function Plan() {
           site
           size={clamp(12 / scale, 0.135, 0.38)}
         />
+        {guides && <ReferenceAxes grid={guides} scale={scale} />}
         {s.inspectHeadroom && selected?.type === 'item' && selected.kind === 'stair' && (
           <HeadroomOverlay p={p} i={i} e={selected} />
         )}
@@ -790,6 +802,13 @@ export function Plan() {
             </option>
           ))}
         </select>
+        <button
+          title={tr('Layout grid')}
+          className={guides ? 'active' : ''}
+          onClick={() => set({ dialog: 'guides' })}
+        >
+          <Grid2x2 />
+        </button>
         <i />
         <button title={tr('Zoom out')} onClick={() => zoom(clamp(scale / 1.25, 3, 650))}>
           <Minus />

@@ -255,6 +255,7 @@ const sheet = z.object({
   tone: z.enum(tones),
   tags: z.boolean(),
   dimensions: z.enum(dimensionModes).optional(),
+  axes: z.boolean().optional(),
   ratio: z.literal(scaleOptions),
   group: z.enum(schedulesList),
   illustrated: z.boolean().optional(),
@@ -278,7 +279,16 @@ const titleBlock = z.object({
 })
 export type Sheet = z.infer<typeof sheet>
 export type TitleBlock = z.infer<typeof titleBlock>
+const gridBays = z.array(z.number().min(0.1).max(500)).min(1).max(19)
+const referenceGrid = z.object({
+  origin: point,
+  x: gridBays,
+  y: gridBays,
+  angle: z.number().min(-360).max(360),
+})
+export type ReferenceGrid = z.infer<typeof referenceGrid>
 export const schema = z.object({
+  guides: referenceGrid.optional(),
   version: z.literal(1),
   id,
   name,

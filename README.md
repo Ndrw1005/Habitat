@@ -26,6 +26,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | Workspace | What to try |
 |---|---|
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
+| [Layout grid](docs/gallery/layout-grid.png) | Set out repeated or uneven bays, snap walls on rotated axes and place a floor of columns. |
 | [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
 | [Terrain study](docs/gallery/valley.png) | Import a [local survey](docs/examples/Valley-survey.csv), move points and estimate [cut and fill](docs/gallery/earthworks.png) in the [Valley model](docs/examples/Valley.habitat). |
 | [Linked roofs](docs/gallery/mansard.png) | Fit a roof to wall axes and edit two pitches in the [mansard cabin](docs/examples/Mansard.habitat). |

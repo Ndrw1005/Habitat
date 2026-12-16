@@ -219,3 +219,9 @@ All 50 local production workflows and 126 unit tests passed, including a half-sh
 ## Exterior dimensions · 16 December 2026
 
 Published floor plans can use outside dimensions, totals, legacy wall axes or manual measurements alone. The new sheet template defaults to exterior chains. Projected lengths follow the union of visible walls, with projected rough openings and staggered labels in paper coordinates. A note beside the units reports intervals too crowded to label. Previous drawings retain their setting. Passed 130 local unit cases and 51 production workflows. Unit coverage includes shifted and screened windows, oblique projections, a recess and dense labels. RECORD=1 npx playwright test dimensions.spec.ts refreshes the Pine Cabin sheet and checks that dimensions persist in a saved set. Next add reference axes shared across levels.
+
+## Shared layout grid · 16 December 2026
+
+[Sunshade study 818b5cf](https://github.com/Ndrw1005/Habitat/actions/runs/49830091160) deployed. Verified all 15 assets and five public workflows. Added a project-wide reference grid with rotation, repeated and unequal bays, fit to wall axes, line and intersection snapping, plan visibility, sheet inclusion and two DXF layers. Add a floor of independent columns in one undoable edit. Existing column centers are skipped. The browser test snaps a wall to two exact points on a 17° grid, places 12 columns, reloads and checks a printed sheet. Mobile controls accept Traditional Chinese punctuation. RECORD=1 npx playwright test guides.spec.ts refreshes the preview.
+
+Passed 133 local unit cases and 53 production Chrome workflows. Next support precise first points, grid references and polar coordinates from the keyboard.

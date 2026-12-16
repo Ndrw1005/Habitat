@@ -421,6 +421,17 @@ function LayersPanel() {
             </button>
           </div>
         ))}
+        <button className="wide" onClick={() => set({ dialog: 'guides' })}>
+          {tr('Layout grid')}
+          <ArrowUpRight />
+        </button>
+        {p.guides && (
+          <Check
+            name="Show grid axes"
+            value={get().showGuides}
+            onChange={(showGuides) => set({ showGuides })}
+          />
+        )}
         <Check name="Room labels" value={labels} onChange={(labels) => set({ labels })} />
         {i > 0 && (
           <Check name="Trace level below" value={underlay} onChange={(underlay) => set({ underlay })} />

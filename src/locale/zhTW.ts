@@ -1262,4 +1262,25 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   '{n} tight labels omitted': '間距不足，已省略 {n} 個標籤',
   'Outside faces and exposed openings projected along plan axes. Dimensions use millimetres or decimal feet.':
     '沿平面圖座標軸標示牆體外緣與可見門窗開口的投影尺寸。單位為毫米或十進位英尺。',
+  'Layout grid': '定位軸網',
+  'Grid intersection': '軸線交點',
+  'Grid line': '定位軸線',
+  'Show grid axes': '顯示定位軸線',
+  'Grid axes': '定位軸線',
+  'Grid preview': '軸網預覽',
+  'The same axes appear on every level. Changes to axes leave existing walls and columns in place.':
+    '所有樓層共用相同的軸網。調整軸網時，原有牆柱的位置維持不變。',
+  'Fit to wall axes': '依牆中心線範圍配置',
+  'Numbered bays': '數字軸間距',
+  'Lettered bays': '字母軸間距',
+  'Separate bays with commas. Use 3 × 4, 2.5 for three equal bays and a shorter end bay.':
+    '以逗號分隔各跨。輸入 3 × 4, 2.5 代表前三跨各為 4，最後一跨為 2.5。',
+  'Use 1–19 bays per direction, each 0.1–500 m. Keep the grid within 10 km of the origin.':
+    '每方向可設 1 至 19 跨，每跨 0.1 至 500 公尺。軸網須在原點兩側各 10 公里範圍內。',
+  'Add columns on this level': '在此樓層加柱',
+  'Column width': '柱寬',
+  '{n} independent columns. Existing centers are skipped. Review all overlaps.':
+    '新增 {n} 根可單獨編輯的柱。略過已有柱心的位置，請檢查構件是否重疊。',
+  'Remove grid': '移除軸網',
+  'Apply grid': '套用軸網',
 }

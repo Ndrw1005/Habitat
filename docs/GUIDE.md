@@ -65,6 +65,15 @@ For a new T, snap a wall end onto another wall's centerline. For a Y or crossing
 
 ![Cedar Reading House with the butterfly roof](gallery/reading-house.png)
 
+### Coordinate walls across floors
+
+Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](gallery/layout-grid.png) over the active level. **Fit to wall axes** initializes an unrotated rectangle from the extreme wall endpoints. With no walls, the starting rectangle is 12 × 10 m. Set the A1 coordinates and rotation. Positive rotation turns clockwise on the plan.
+
+- Numbered axes advance across the drawing and lettered axes advance down it, before rotation. Enter widths in project units. For example, `2x4, 2.5` makes three bays measuring 4, 4 and 2.5. Each direction takes 1–19 bays.
+- To place square columns, select **Add columns on this level** and check the preview in orange. Habitat creates one independent editable column per unoccupied intersection, with the current level height. It skips column centers within 1 mm. Check for collisions with existing walls and openings. Placement makes no structural assessment.
+- Apply the grid and use Snap to draw on a line or at a crossing. Hold Alt to bypass snapping. Use **Layers → Show grid axes** to hide the grid and disable its snap targets. The grid belongs to the project. Moving or removing it leaves existing components in place.
+- **Sheets → Floor plan → Grid axes** includes the grid on individual drawings. The plan DXF includes it on GRID and GRID_ID. A crowded view can suppress neighboring bubbles. Zoom in to read them.
+
 ### Precision and shape
 
 The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.

@@ -1,5 +1,9 @@
 # Verification report
 
+## Sunshade study · 16 December 2026
+
+[GitHub published 818b5cf](https://github.com/Ndrw1005/Habitat/actions/runs/49830091160). Passed 126 local unit cases, 50 local production workflows and all CI groups. Verified 15 public assets totaling 1,874,762 bytes. Five public browser checks exercised shading, door travel, headroom, the register and offline recovery. The public studio reached the first WebGL canvas in 1,401 ms on the test machine, with a 16.7 ms mean orbit frame time over 36 frames.
+
 ## Opening register · 16 December 2026
 
 [GitHub published 1c8547b](https://github.com/Ndrw1005/Habitat/actions/runs/49827698759) after 121 unit and 49 local production workflows. Verified 14 public files totaling 1,686,686 bytes. Six live Chrome checks passed for illustrated schedules, sheet sets, missing-level recovery in Traditional Chinese, numbering, transfers and offline reload with GLB export. On the M2 Pro, the first WebGL canvas appeared in 1,242 ms and orbit averaged 16.8 ms per frame over 36 frames.

@@ -133,3 +133,7 @@ The shading worker clips geometry against the plane of the aperture and projects
 ## A3 dimension strings
 
 The floor plan projects the union of the wall footprints before cutting apertures. Each edge of the sheet measures the frontmost outline in increasing X or Y. A jamb pair is accepted on its dominant axis when the center and both ends on the outer face meet that outline. Opposite sides can differ. Rounding is per interval. Text widths, tick lengths and offsets live in paper space. The fit algorithm reserves an outside band, packs numeric labels in up to three rows and retries with a smaller scale if the rows would exceed the reserved margin. It annotates omitted labels. Manual dimensions remain model entities. Imported sheets without a dimension preference retain the axis rendering.
+
+## Project layout grid
+
+One optional grid stores A1 in world metres, two lists of positive bay widths and a clockwise plan angle. Local cumulative offsets transform to world coordinates for the overlay, DXF, snapping and column placement. Snapping transforms the pointer back to the grid frame and tests nearest stations in each direction. The grid is a drawing aid. Columns created in the same history transaction are ordinary entities. They have no dependency on subsequent grid edits. Plan visibility is temporary and sheet visibility is saved per drawing.
