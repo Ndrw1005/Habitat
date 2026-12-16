@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
+    "benchmark": "HABITAT_BENCH=1 SERVE_DIST=1 playwright test scale.spec.ts",
     "verify": "npm test && npm run build && SERVE_DIST=1 playwright test",
     "format": "prettier --write src tests"
   },

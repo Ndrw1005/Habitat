@@ -1,0 +1,58 @@
+{
+  "browser": "159.0.8154.59",
+  "samples": 30,
+  "summary": [
+    {
+      "chairs": 1000,
+      "entities": 1216,
+      "sourceBytes": 243716,
+      "diagnosticsMs": [
+        5,
+        5,
+        4
+      ],
+      "importedMs": 88,
+      "dom": 6003,
+      "draw": {
+        "meanMs": 16.7,
+        "p95ms": 17.6
+      },
+      "zoom": {
+        "meanMs": 16.6,
+        "p95ms": 18.1
+      },
+      "switchMs": 199,
+      "orbit": {
+        "meanMs": 16.8,
+        "p95ms": 18.2,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)"
+      }
+    },
+    {
+      "chairs": 4560,
+      "entities": 4877,
+      "sourceBytes": 964145,
+      "diagnosticsMs": [
+        20,
+        18,
+        19
+      ],
+      "importedMs": 281,
+      "dom": 21506,
+      "draw": {
+        "meanMs": 16.7,
+        "p95ms": 18
+      },
+      "zoom": {
+        "meanMs": 16.7,
+        "p95ms": 18
+      },
+      "switchMs": 186,
+      "orbit": {
+        "meanMs": 16.7,
+        "p95ms": 18.1,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)"
+      }
+    }
+  ]
+}

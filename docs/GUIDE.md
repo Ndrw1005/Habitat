@@ -65,6 +65,16 @@ For a new T, snap a wall end onto another wall's centerline. For a Y or crossing
 
 ![Cedar Reading House with the butterfly roof](gallery/reading-house.png)
 
+### Design an assembly hall
+
+Use **New project → Assembly hall** for a flat recital hall, or choose **1,000-seat hall** to start with 25 rows in four blocks. Adjust the blocks, seats per block, row count, row spacing, aisle width and rise per row. The plan and profile update together. Choose a wall finish and upholstery. Create the project to work on its individual components.
+
+[Generator](gallery/assembly-hall.png) · [Building](gallery/alder-hall.png) · [Editable Alder Hall](examples/Alder-Hall.habitat)
+
+Every chair has a row, block and seat identifier. For example, 06–C02 is the second seat in the third block of row 6. The generated identifiers are names. Moving or copying a chair preserves its name. Select it in plan or 3D to edit. Use **Scene** to recall the [entrance court](gallery/hall-court.png), [stage](gallery/hall-stage.png) or [stalls](gallery/hall-seats.png). Open **Sheets → Saved sheets** to print the [seating plan](gallery/hall-seating.png) or a [section through the chairs](examples/Alder-section.svg). The saved section cuts through a chair leg in each row.
+
+This is a conceptual layout. The generator creates independent decks for a raised floor. Walking and route analysis assume a flat floor there. The seat count describes the chairs in the model. Check aisles, accessible routes, tier edges, headroom, sightlines, structure and exits separately. Larger options can take time to export and approach the 5,000-entity limit on a level.
+
 ### Coordinate walls across floors
 
 Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](gallery/layout-grid.png) over the active level. **Fit to wall axes** initializes an unrotated rectangle from the extreme wall endpoints. With no walls, the starting rectangle is 12 × 10 m. Set the A1 coordinates and rotation. Positive rotation turns clockwise on the plan.

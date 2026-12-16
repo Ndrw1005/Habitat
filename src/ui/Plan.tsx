@@ -1,4 +1,5 @@
-import { tr, isComposing } from '../locale'
+import { nearWalls } from '../model/spatial'
+import { tr, isComposing, language } from '../locale'
 import { gridLines, onGrid } from '../model/guides'
 import { ReferenceAxes } from './ReferenceAxes'
 import { enteredPoint } from '../model/entry'
@@ -14,7 +15,7 @@ import { rotate, erase, duplicate, copy, paste, startWalk } from '../store'
 import { type Item } from '../model/schema'
 import { boundary } from '../model/site'
 import { DaylightMap, useExposure } from './SunPath'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Minus, Plus, Scan, Magnet, Grid2x2 } from 'lucide-react'
 import { get, set, useStore, select, choose, addEntities, layer, notify, update } from '../store'
 import { type P, type Level, uid, fmt, walls, round, type Kind } from '../model/schema'
@@ -49,6 +50,12 @@ interface Drag {
   handle?: 'a' | 'b'
   vertex?: number
 }
+const PlanDrawing = memo(function PlanDrawing({
+  locale: _,
+  ...props
+}: ComponentProps<typeof Drawing> & { locale: string }) {
+  return <Drawing {...props} />
+})
 const draw = ['wall', 'room', 'dimension', 'roof']
 export function Plan() {
   const s = useStore(),
@@ -146,9 +153,9 @@ export function Plan() {
       r = precise(add(anchor, rot([dist(anchor, r), 0], a)))
       label = '45°'
     } else if (snap && !off) {
-      const all = ws
+      const all = nearWalls(l, q, 10 / scale)
         .filter((w) => !skip.includes(w.id))
-        .concat(s.underlay && i ? walls(p.levels[i - 1]) : [])
+        .concat(s.underlay && i ? nearWalls(p.levels[i - 1], q, 10 / scale) : [])
       let best = 10 / scale
       const check = (v: P, name: string) => {
         if (dist(q, v) < best) {
@@ -536,10 +543,11 @@ export function Plan() {
         />
         {s.underlay && i > 0 && (
           <g opacity=".23" pointerEvents="none">
-            <Drawing p={p} l={p.levels[i - 1]} labels={false} />
+            <PlanDrawing locale={language()} p={p} l={p.levels[i - 1]} labels={false} />
           </g>
         )}
-        <Drawing
+        <PlanDrawing
+          locale={language()}
           p={p}
           l={current}
           sel={sel}

@@ -1,3 +1,4 @@
+import { furnitureParts } from './furniture'
 import { openingSolids } from './openings'
 import { terrain, gradeAt, terrainDepth, gradeKnots } from './site'
 import { ceiling, lining } from './ceilings'
@@ -148,6 +149,11 @@ export function projection(p: Project, direction = 0, cut?: number) {
           continue
         const piece = (x: number, y: number, w: number, d: number, h: number, up = 0, mat = e.mat) =>
           solid([box(add(e.p, rot([x, y], e.r * rad)), w, d, e.r)], z + e.z + up, h, mat)
+        if (cut !== undefined) {
+          if (e.kind !== 'mass' && Math.abs(convert(e.p)[1] - cut) > Math.hypot(e.w, e.d) * 0.5 + 0.06)
+            continue
+          if (furnitureParts(e, (x, y, z, w, d, h, m) => piece(x, y, w, d, h, z - h / 2, m))) continue
+        }
         if (e.kind === 'stair') {
           for (const step of worldStairs(e))
             solid([step.ring], z + e.z + step.z - step.thickness, step.thickness, e.mat)

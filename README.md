@@ -26,6 +26,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | Workspace | What to try |
 |---|---|
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
+| [Assembly hall](docs/gallery/assembly-hall.png) | Generate a numbered seating plan and compare the [stage](docs/gallery/hall-stage.png) and [audience](docs/gallery/hall-seats.png) views. |
 | [Layout grid](docs/gallery/layout-grid.png) | Set out repeated or uneven bays, snap walls on rotated axes and place a floor of columns. |
 | [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
 | [Terrain study](docs/gallery/valley.png) | Import a [local survey](docs/examples/Valley-survey.csv), move points and estimate [cut and fill](docs/gallery/earthworks.png) in the [Valley model](docs/examples/Valley.habitat). |
@@ -57,6 +58,7 @@ Each project opens as a new copy. Choose **Projects → Import .habitat** to ope
 | [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
 | [Cedar Reading House](docs/examples/Cedar-Reading-House.habitat) | 1 | 155.90 m² | Three-way timber junction, angled partitions and a folded roof |
 | [Lantern Studio](docs/examples/Lantern-Studio.habitat) | 1 | 63.24 m² | Operable folding doors, projecting bay and [four saved drawings](docs/gallery/lantern-board.png) |
+| [Alder Hall](docs/examples/Alder-Hall.habitat) | 1 | 1,418.48 m² | 1,000 editable seats, a glazed foyer and a [raked section](docs/examples/Alder-section.svg) |
 | [Inlet Gallery](docs/examples/Inlet-Gallery.habitat) | 1 | 142.41 m² | Gallery proportions and enclosure |
 
 Orchard Pavilion and Inlet Gallery are also adjustable generators under New project. For a focused exercise, try the [oblique workshop](docs/examples/Oblique-workshop.habitat) with [mitered walls](docs/gallery/oblique.png). The [collection measurements](docs/examples/collection.json) are calculated from exported models.
@@ -74,6 +76,7 @@ Open the [five-page critique](docs/examples/Hillside-critique.pdf) and its [edit
 | `npm run preview` | Serve the built application locally |
 | `npm run e2e` | Browser workflows against Vite development mode |
 | `npm run verify` | Unit suite, production build and browser suite mounted at /Habitat/ |
+| `npm run benchmark` | Measure 1,216 and 4,877 entities after building, in local Chrome |
 | `npm run format` | Format src and tests |
 
 Local browser tests use installed Chrome. CI uses Playwright Chromium. Use `npx playwright install chromium` and `CI=1 npm run verify` on systems without Chrome. See the [verification report](docs/VERIFICATION.md) for the other engines and release procedure. The included Pages workflow publishes only dist after successful checks in a repository configured for GitHub Actions Pages.

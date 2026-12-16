@@ -1,3 +1,4 @@
+import { spatialIndex, rectangle, nearWalls } from './spatial'
 import { unplacedRooms } from './roomLinks'
 import { tr } from '../locale'
 import { joints } from './junctions'
@@ -14,7 +15,6 @@ import {
   totalArea,
   union,
   rad,
-  box,
   dot,
   sub,
   unit,
@@ -114,13 +114,16 @@ export function issues(p: Project) {
     for (const w of ws) {
       if (
         [w.a, w.b].some(
-          (pt) => !ws.some((o) => o !== w && dist(pt, lerp(o.a, o.b, project(pt, o))) < 0.005),
+          (pt) =>
+            !nearWalls(l, pt, 0.005).some(
+              (o) => o !== w && dist(pt, lerp(o.a, o.b, project(pt, o))) < 0.005,
+            ),
         )
       )
         warn(w.id, 'Free wall end')
       for (const o of openings(l, w.id)) {
         if (
-          ws.some((b) => {
+          nearWalls(l, lerp(w.a, w.b, o.u), o.w / 2 + 2.5).some((b) => {
             const hit = b !== w && intersect(w.a, w.b, b.a, b.b)
             return hit && dist(hit, lerp(w.a, w.b, o.u)) < o.w / 2 + b.t / 2 - 0.001
           })
@@ -140,15 +143,20 @@ export function issues(p: Project) {
         e.kind,
       ),
     )
-    for (const [i, e] of furniture.entries()) {
-      const a = box(e.p, e.w, e.d, e.r)
-      for (const q of furniture.slice(i + 1))
+    const entries = furniture.map((item) => {
+      const ring = footprint(item, l)
+      return { item, ring, rect: rectangle(ring) }
+    })
+    const nearby = spatialIndex(entries, (v) => v.rect)
+    for (const [i, a] of entries.entries()) {
+      const e = a.item
+      for (const { item: q, ring } of nearby(a.rect, i)) {
         if (
           Math.min(e.z + e.h, q.z + q.h) > Math.max(e.z, q.z) &&
-          dist(e.p, q.p) < Math.max(e.w, e.d) + Math.max(q.w, q.d) &&
-          totalArea(pc.intersection([a], [footprint(q, l)])) > 0.025
+          totalArea(pc.intersection([a.ring], [ring])) > 0.025
         )
           warn(e.id, tr('{first} overlaps {second}', { first: e.name, second: q.name }))
+      }
     }
   })
   return list

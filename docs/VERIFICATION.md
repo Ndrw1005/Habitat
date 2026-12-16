@@ -1,5 +1,24 @@
 # Verification report
 
+## Assembly hall measurements · 17 December 2026
+
+The optional scale test uses the same generator parameters and actions against production builds, once before and once after the indexing and plan rendering changes. Entity IDs are newly allocated on generation. Execute `npm run build` followed by `npm run benchmark`. The test imports two projects, measures 30 pointer, zoom and orbit frames per action after five warmup frames, switches views, exports the project and verifies the reopened entity count. Three timed overlap reports run in the test runner after warmup. The timing file is test-results/scale/timing.json.
+
+| Measure | 1,216 entities before | After | 4,877 entities before | After |
+|---|---:|---:|---:|---:|
+| Median diagnostics, ms | 28 | 5 | 233 | 19 |
+| Import to named project, ms | 93 | 88 | 304 | 281 |
+| Mean wall pointer frame, ms | 16.6 | 16.7 | 18.0 | 16.7 |
+| Mean plan zoom frame, ms | 16.7 | 16.6 | 23.6 | 16.7 |
+| Mean orbit frame, ms | 16.7 | 16.8 | 16.7 | 16.7 |
+| Switch to visible canvas, ms | 189 | 199 | 173 | 186 |
+
+[Baseline data](scale-before.json) and [second run](scale-after.json) were recorded in Chrome 159 on an M2 Pro. These are two local samples. Diagnostics improved most. The time to show the WebGL canvas varied and was slightly longer in the second run. The canvas timing excludes completion of the first frame. A seat-heavy model exercises repeated furniture instances. Dense wall graphs, mobile hardware and other renderers may give different results.
+
+## Building routes · 17 December 2026
+
+[GitHub published 8a98c3f](https://github.com/Ndrw1005/Habitat/actions/runs/49893576331) after 142 unit tests and 57 local production checks. All 16 public assets matched, totaling 2,068,570 bytes. Seven live workflows passed, including floor-to-floor route playback, supported example stair landings, mobile Traditional Chinese, keyboard points, grid snapping and offline recovery.
+
 ## Layout grids and keyboard drafting · 16 December 2026
 
 Both [11c5de3](https://github.com/Ndrw1005/Habitat/actions/runs/49832558299) and [ef44fb7](https://github.com/Ndrw1005/Habitat/actions/runs/49833185636) deployed. Local production results were 133 unit tests and 53 browser workflows for grids, then 135 and 54 for keyboard points. A public asset request timed out once. The repeat check matched all 15 assets totaling 1,891,657 bytes against ef44fb7. Seven live workflows passed including keyboard points, rotated grid snapping, mobile Traditional Chinese, plan dimensions, solar gains, transfer and offline restart. Measured 16.8 ms per orbit frame over 36 frames.

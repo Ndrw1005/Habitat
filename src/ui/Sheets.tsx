@@ -687,7 +687,7 @@ export function Sheets() {
         : schedule
           ? tr(group)
           : kind === 'Section'
-            ? tr('{direction} · Cut {cut} m', { direction, cut })
+            ? tr('{direction} · Cut {cut} m', { direction, cut: Number(cut.toFixed(3)) })
             : kind === 'Elevation'
               ? direction
               : l.name

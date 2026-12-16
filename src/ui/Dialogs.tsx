@@ -2,6 +2,8 @@ import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
 import { OpeningRegister } from './OpeningRegister'
 import { BuildingRoutes } from './BuildingRoutes'
+import { hall, smallHall } from '../model/hall'
+import { HallSettings } from './HallSettings'
 import { GridEditor } from './GridEditor'
 import { Shading } from './Shading'
 import { Terrain } from './Terrain'
@@ -217,14 +219,17 @@ export function Projects() {
 }
 function NewProject() {
   const [template, select] = useState('Empty plot'),
+    [configuration, customize] = useState(smallHall),
     [opts, settings] = useState<Generator>(initial)
   const change = (key: string, v: unknown) => settings({ ...opts, [key]: v })
   const design = useMemo(
     () =>
       template === 'Empty plot'
         ? null
-        : localTemplate(generate({ ...opts, form: template as Generator['form'] })),
-    [template, opts],
+        : template === 'Assembly hall'
+          ? localTemplate(hall(configuration))
+          : localTemplate(generate({ ...opts, form: template as Generator['form'] })),
+    [template, opts, configuration],
   )
   const [name, rename] = useState(tr('Untitled project')),
     [w, width] = useState(30),
@@ -253,7 +258,7 @@ function NewProject() {
         />
       </label>
       <div className="templates">
-        {['Empty plot', 'Pavilion', 'Gallery'].map((v) => (
+        {['Empty plot', 'Pavilion', 'Gallery', 'Assembly hall'].map((v) => (
           <button
             key={v}
             type="button"
@@ -264,7 +269,9 @@ function NewProject() {
           </button>
         ))}
       </div>
-      {design ? (
+      {design && template === 'Assembly hall' ? (
+        <HallSettings p={design} o={configuration} edit={customize} />
+      ) : design ? (
         <>
           <div className="generated">
             <ProjectPreview p={design} />

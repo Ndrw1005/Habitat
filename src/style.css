@@ -3389,3 +3389,85 @@ dialog.routes {
     grid-column: 1;
   }
 }
+
+.hallOptions {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hallOptions button {
+  flex: 1;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.hallPreview,
+.hallGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 22px;
+}
+.hallPreview {
+  background: var(--bg);
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 13px;
+  align-items: center;
+}
+.hallPreview svg {
+  display: block;
+  width: 100%;
+  height: 128px;
+}
+.hallPreview > div {
+  display: grid;
+  gap: 6px;
+}
+.hallPreview span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.hallPreview strong {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.hallPreview .rakePreview {
+  height: 46px;
+}
+.hallGrid .range {
+  margin: 5px 0;
+  min-width: 0;
+}
+.hallGrid .range input {
+  min-width: 0;
+  width: 100%;
+}
+.hallGrid .range span {
+  align-items: baseline;
+  gap: 3px;
+  font-size: 12px;
+}
+.hallGrid b {
+  white-space: nowrap;
+}
+.templates button {
+  white-space: normal;
+}
+@media (max-width: 560px) {
+  .templates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hallGrid {
+    gap: 0 12px;
+  }
+  .hallGrid .range span {
+    display: grid;
+  }
+  .hallPreview {
+    gap: 10px;
+    padding: 8px;
+  }
+  .hallPreview strong {
+    font-size: 17px;
+  }
+}
