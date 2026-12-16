@@ -1,5 +1,11 @@
 # Habitat studio guide
 
+[繁體中文入門指南](GUIDE.zh-TW.md)
+
+## Language
+
+Use **EN** or **繁中** at the top right of the home page or the bottom right of the studio. The studio switches immediately between English and Traditional Chinese. A Traditional Chinese browser starts in Chinese. Your explicit choice takes precedence on this device. Saved names, notes and project descriptions retain their original text. In Chinese, you can search the library and command menu in either language.
+
 Habitat is for sketching buildings and comparing early design options. Draw in Plan, orbit or walk in 3D, then prepare a printable drawing in Sheets. The same project drives every view.
 
 ## Learn by doing
@@ -138,7 +144,7 @@ After a successful production visit, the service worker caches the code, fonts, 
 | .habitat-library | Selected saved projects with history and archive state for profile transfers |
 | GLB | Complete 3D scene, in metres. Standard mesh nodes share geometry. The receiving viewer may display materials differently. |
 | PNG | Current 3D view at 3000 px width, including the current view style, cuts and selection highlight |
-| DXF | Active level, ASCII R12 linework in metres. Wall section at 1 m, outlines, symbols and basic text. Non-ASCII text becomes question marks. |
+| DXF | Active level, ASCII R12 linework in metres. Wall section at 1 m, outlines, symbols and basic text. Non-ASCII text uses `\U+XXXX` escapes. Display depends on the CAD reader and font. |
 | SVG | Current A3 drawing sheet, including an embedded raster view in the portfolio template |
 | CSV | Room and opening schedules and combined floor and wall finish estimates |
 

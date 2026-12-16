@@ -1,3 +1,5 @@
+import { tr, language, isComposing, matchesLabel } from '../locale'
+import { localTemplate, materialName } from '../locale/names'
 import { Compare } from './Compare'
 import { Transfer } from './Transfer'
 import { Render } from './Render'
@@ -74,7 +76,7 @@ export function OpenFile() {
     <>
       <button className="wide" onClick={() => ref.current?.click()}>
         <Upload />
-        Import .habitat
+        {tr('Import .habitat')}
       </button>
       <input
         hidden
@@ -131,37 +133,37 @@ export function Projects() {
       <div className="row">
         <button className="wide primary" onClick={() => set({ dialog: 'new' })}>
           <Plus />
-          New project
+          {tr('New project')}
         </button>
         <OpenFile />
       </div>
       <div className="libraryFilter">
         <input
           type="search"
-          aria-label="Search projects"
+          aria-label={tr('Search projects')}
           value={query}
-          placeholder="Search local projects…"
+          placeholder={tr('Search local projects…')}
           onChange={(e) => filter(e.target.value)}
         />
         <button className={archived ? 'active' : ''} onClick={() => toggle(!archived)}>
           <Archive />
-          Archive
+          {tr('Archive')}
         </button>
       </div>
       <button className="wide" onClick={() => set({ dialog: 'transfer' })}>
         <Save />
-        Transfer library
+        {tr('Transfer library')}
       </button>
-      <h4>{archived ? 'Archived projects' : 'On this device'}</h4>
+      <h4>{archived ? tr('Archived projects') : tr('On this device')}</h4>
       {!visible?.length && (
         <p>
           {!items
-            ? 'Reading local library…'
+            ? tr('Reading local library…')
             : query
-              ? 'No matching project.'
+              ? tr('No matching project.')
               : archived
-                ? 'The archive is empty.'
-                : 'Your saved designs will appear here.'}
+                ? tr('The archive is empty.')
+                : tr('Your saved designs will appear here.')}
         </p>
       )}
       <div className="files">
@@ -172,17 +174,19 @@ export function Projects() {
               <button onClick={() => (archived ? move(entry) : start(project, rev))}>
                 <ProjectPreview p={project} />
                 <strong>{project.name}</strong>
-                <small>{new Date(modified).toLocaleString()}</small>
+                <small>{new Date(modified).toLocaleString(language())}</small>
               </button>
               <button
-                title="Duplicate project"
-                onClick={() => start({ ...project, id: uid(), name: project.name + ' copy' })}
+                title={tr('Duplicate project')}
+                onClick={() =>
+                  start({ ...project, id: uid(), name: tr('{name} copy', { name: project.name }) })
+                }
               >
                 <Copy />
               </button>
               <button
                 className="archiveProject"
-                title={archived ? 'Restore project' : 'Archive project'}
+                title={archived ? tr('Restore project') : tr('Archive project')}
                 onClick={() => move(entry)}
               >
                 {archived ? <ArchiveRestore /> : <Archive />}
@@ -191,13 +195,13 @@ export function Projects() {
           )
         })}
       </div>
-      <h4>Start from an example</h4>
+      <h4>{tr('Start from an example')}</h4>
       <div className="files">
         {samples.map((make, j) => (
           <div key={j}>
-            <button onClick={() => start(make())}>
+            <button onClick={() => start(localTemplate(make()))}>
               <ProjectPreview p={examples[j]} />
-              <strong>{titles[j]}</strong>
+              <strong>{tr(titles[j])}</strong>
             </button>
           </div>
         ))}
@@ -211,17 +215,20 @@ function NewProject() {
   const change = (key: string, v: unknown) => settings({ ...opts, [key]: v })
   const design = useMemo(
     () =>
-      template === 'Empty plot' ? null : generate({ ...opts, form: template as Generator['form'] }),
+      template === 'Empty plot'
+        ? null
+        : localTemplate(generate({ ...opts, form: template as Generator['form'] })),
     [template, opts],
   )
-  const [name, rename] = useState('Untitled project'),
+  const [name, rename] = useState(tr('Untitled project')),
     [w, width] = useState(30),
     [d, depth] = useState(24)
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (design) start({ ...design, name: name === 'Untitled project' ? design.name : name }, 0, '3D')
+        if (design)
+          start({ ...design, name: name === tr('Untitled project') ? design.name : name }, 0, '3D')
         else {
           const p = blank(name)
           start({ ...p, site: { ...p.site, w, d } })
@@ -229,7 +236,7 @@ function NewProject() {
       }}
     >
       <label className="stack">
-        Project name
+        {tr('Project name')}
         <input
           autoFocus
           required
@@ -247,7 +254,7 @@ function NewProject() {
             className={template === v ? 'active' : ''}
             onClick={() => select(v)}
           >
-            {v}
+            {tr(v)}
           </button>
         ))}
       </div>
@@ -256,7 +263,7 @@ function NewProject() {
           <div className="generated">
             <ProjectPreview p={design} />
             <span>
-              {fmt(metrics(design).net, 'm', 2, 1)} · {design.levels[0].entities.length} elements
+              {fmt(metrics(design).net, 'm', 2, 1)} · {design.levels[0].entities.length} {tr('elements')}
             </span>
           </div>
           <Pick
@@ -305,17 +312,17 @@ function NewProject() {
       ) : (
         <>
           <label className="stack">
-            Plot width (m)
+            {tr('Plot width (m)')}
             <input type="number" min="1" max="1000" value={w} onChange={(e) => width(+e.target.value)} />
           </label>
           <label className="stack">
-            Plot depth (m)
+            {tr('Plot depth (m)')}
             <input type="number" min="1" max="1000" value={d} onChange={(e) => depth(+e.target.value)} />
           </label>
         </>
       )}
       <button className="wide primary" type="submit">
-        Create project <ArrowUpRight />
+        {tr('Create project')} <ArrowUpRight />
       </button>
     </form>
   )
@@ -334,19 +341,21 @@ function Versions() {
     <>
       <button
         className="wide"
-        onClick={() => start({ ...p, id: uid(), name: p.name + ' copy' }, 0, 'Plan', true)}
+        onClick={() =>
+          start({ ...p, id: uid(), name: tr('{name} copy', { name: p.name }) }, 0, 'Plan', true)
+        }
       >
         <Copy />
-        Save as a copy
+        {tr('Save as a copy')}
       </button>
-      <h4>Create a snapshot</h4>
+      <h4>{tr('Create a snapshot')}</h4>
       <div className="row">
-        <input placeholder="Version name" value={label} onChange={(e) => name(e.target.value)} />
+        <input placeholder={tr('Version name')} value={label} onChange={(e) => name(e.target.value)} />
         <button
           className="primary"
           onClick={async () => {
             try {
-              await snapshot(p, label || 'Version ' + (entries.length + 1))
+              await snapshot(p, label || tr('Version {n}', { n: entries.length + 1 }))
               name('')
               refresh()
             } catch (err) {
@@ -354,10 +363,10 @@ function Versions() {
             }
           }}
         >
-          <Save /> Save
+          <Save /> {tr('Save')}
         </button>
       </div>
-      <p>Compare a snapshot or open it as a separate project.</p>
+      <p>{tr('Compare a snapshot or open it as a separate project.')}</p>
       {entries.map((x) => (
         <div className="versionRow" key={x.id}>
           <button
@@ -365,10 +374,10 @@ function Versions() {
             onClick={() => start({ ...x.project, id: uid(), name: x.label })}
           >
             {x.label}
-            <small>{new Date(x.modified).toLocaleString()}</small>
+            <small>{new Date(x.modified).toLocaleString(language())}</small>
           </button>
-          <button aria-label={'Compare ' + x.label} onClick={() => compare(x)}>
-            Compare
+          <button aria-label={tr('Compare {name}', { name: x.label })} onClick={() => compare(x)}>
+            {tr('Compare')}
           </button>
         </div>
       ))}
@@ -379,12 +388,12 @@ function Exports() {
   const { p, mode } = get()
   return (
     <>
-      <p>Save a portable backup with all levels, finishes and viewpoints.</p>
+      <p>{tr('Save a portable backup with all levels, finishes and viewpoints.')}</p>
       <button
         className="wide primary"
         onClick={() => download(serialize(p), p.name + '.habitat', 'application/json')}
       >
-        <FileJson /> Habitat project
+        <FileJson /> {tr('Habitat project')}
       </button>
       {mode === '3D' && active && (
         <button
@@ -398,13 +407,13 @@ function Exports() {
           }}
         >
           <Image />
-          PNG · 3000 px
+          {tr('PNG · 3000 px')}
         </button>
       )}
       {mode === '3D' && active && !get().walking && (
         <button className="wide" onClick={() => set({ dialog: 'render' })}>
           <Image />
-          Presentation image
+          {tr('Presentation image')}
         </button>
       )}
       <button
@@ -417,16 +426,16 @@ function Exports() {
           }
         }}
       >
-        3D model · GLB
+        {tr('3D model · GLB')}
       </button>
       <button
         className="wide"
         onClick={() => download(dxf(p, get().i), p.name + '.dxf', 'application/dxf')}
       >
-        Level DXF · metres
+        {tr('Level DXF · metres')}
       </button>
       <button className="wide" onClick={() => download(schedules(p), p.name + '.csv', 'text/csv')}>
-        Schedules CSV
+        {tr('Schedules CSV')}
       </button>
       <button
         className="wide"
@@ -436,11 +445,11 @@ function Exports() {
         }}
       >
         <SquareDashed />
-        Drawings & print
+        {tr('Drawings & print')}
       </button>
       <button className="wide" onClick={() => set({ dialog: 'versions' })}>
         <History />
-        Versions & copies
+        {tr('Versions & copies')}
       </button>
     </>
   )
@@ -465,9 +474,11 @@ function Levels() {
             </button>
             {p.levels.length > 1 && (
               <button
-                title="Delete level"
+                title={tr('Delete level')}
                 onClick={() => {
-                  if (confirm('Remove ' + l.name + ' and its contents? You can undo this.'))
+                  if (
+                    confirm(tr('Remove {name} and its contents? You can undo this.', { name: l.name }))
+                  )
                     commit(
                       {
                         ...p,
@@ -487,15 +498,15 @@ function Levels() {
         .reverse()}
       <button className="wide" onClick={() => insert('above')}>
         <Plus />
-        Add above selected level
+        {tr('Add above selected level')}
       </button>
       <button className="wide" onClick={() => insert('copy')}>
         <Copy />
-        Duplicate selected level
+        {tr('Duplicate selected level')}
       </button>
       <button className="wide" onClick={() => insert('below')}>
         <Plus />
-        Add basement
+        {tr('Add basement')}
       </button>
     </>
   )
@@ -509,10 +520,12 @@ function Material() {
   return (
     <>
       <Specimen surface={m} />
-      <p>Changes apply to every use of {m.name} in this project.</p>
-      <Input name="Name" value={m.name} onChange={(v) => setM('name', v)} />
+      <p>
+        {tr('Changes apply to every use of {name} in this project.', { name: materialName(key, m) })}
+      </p>
+      <Input name="Name" value={materialName(key, m)} onChange={(v) => setM('name', v)} />
       <label className="field">
-        <span>Color</span>
+        <span>{tr('Color')}</span>
         <input type="color" value={m.color} onChange={(e) => setM('color', e.target.value)} />
       </label>
       <Pick
@@ -556,7 +569,10 @@ function Material() {
           const id = uid()
           commit({
             ...p,
-            materials: { ...p.materials, [id]: { ...m, name: m.name + ' copy' } },
+            materials: {
+              ...p.materials,
+              [id]: { ...m, name: tr('{name} copy', { name: materialName(key, m) }) },
+            },
             levels: p.levels.map((l) => ({
               ...l,
               entities: l.entities.map((e) => (sel.includes(e.id) ? { ...e, mat: id } : e)),
@@ -564,7 +580,7 @@ function Material() {
           })
         }}
       >
-        Duplicate & assign to selection
+        {tr('Duplicate & assign to selection')}
       </button>
     </>
   )
@@ -574,7 +590,7 @@ function LayoutPreview({ items, l, b }: { items: Item[]; l: Level; b: ReturnType
   return (
     <svg
       className="layoutPreview"
-      aria-label="Proposed layout"
+      aria-label={tr('Proposed layout')}
       viewBox={[b.x - 0.55, b.y - 0.55, b.w + 1.1, b.d + 1.1].join(' ')}
     >
       <g opacity=".62">
@@ -609,17 +625,23 @@ function ArrangeDialog() {
       <LayoutPreview items={proposal} l={l} b={bounds(room.poly[0])} />
       {options.length > 1 && (
         <div className="row layoutPages">
-          <button onClick={() => change((idx + options.length - 1) % options.length)}>Previous</button>
+          <button onClick={() => change((idx + options.length - 1) % options.length)}>
+            {tr('Previous')}
+          </button>
           <b>
             {idx + 1} / {options.length}
           </b>
-          <button onClick={() => change((idx + 1) % options.length)}>Next</button>
+          <button onClick={() => change((idx + 1) % options.length)}>{tr('Next')}</button>
         </div>
       )}
       <p>
         {proposal.length
-          ? 'Fits the floor outline with a clear strip in front. Door approaches and existing objects are reserved. Check circulation and window access.'
-          : 'No clear fit found along the room edges. Try a different set or move existing furniture.'}
+          ? tr(
+              'Fits the floor outline with a clear strip in front. Door approaches and existing objects are reserved. Check circulation and window access.',
+            )
+          : tr(
+              'No clear fit found along the room edges. Try a different set or move existing furniture.',
+            )}
       </p>
       <button
         className="wide primary"
@@ -628,7 +650,7 @@ function ArrangeDialog() {
           if (addEntities(proposal)) close()
         }}
       >
-        Place furniture
+        {tr('Place furniture')}
       </button>
     </>
   )
@@ -695,8 +717,8 @@ function PatternDialog() {
       />
       <p>
         {ok
-          ? 'Orange outlines show the new objects. The original stays in place.'
-          : 'Use nonzero spacing and a positive radius. Add up to 500 objects per step.'}
+          ? tr('Orange outlines show the new objects. The original stays in place.')
+          : tr('Use nonzero spacing and a positive radius. Add up to 500 objects per step.')}
       </p>
       <button
         disabled={!ok}
@@ -705,7 +727,7 @@ function PatternDialog() {
           if (addEntities(copies)) close()
         }}
       >
-        Add {copies.length} {copies.length === 1 ? 'object' : 'objects'}
+        {tr('Add')} {copies.length} {copies.length === 1 ? tr('object') : tr('objects')}
       </button>
     </>
   )
@@ -722,7 +744,7 @@ function Facade() {
       <Range name="Windows" value={count} min={1} max={20} onChange={n} />
       <Range name="Bay glazing fraction" value={ratio} min={0.15} max={0.92} step={0.01} onChange={r} />
       <p>
-        {count} editable windows · {fmt(width, p.units)} each
+        {count} {tr('editable windows ·')} {fmt(width, p.units)} {tr('each')}
       </p>
       <button
         className="wide primary"
@@ -737,7 +759,7 @@ function Facade() {
             close()
         }}
       >
-        Insert windows
+        {tr('Insert windows')}
       </button>
     </>
   )
@@ -746,31 +768,36 @@ export function Help() {
   return (
     <div className="guide">
       <button className="wide primary" onClick={lesson}>
-        Start a guided project
+        {tr('Start a guided project')}
         <ArrowUpRight />
       </button>
-      <p>Design a garden studio in eight steps. The lesson opens a separate project.</p>
-      <p>Start with a room. Then try a wall through the middle and watch the floor areas change.</p>
-      <h4>01 · Draft a plan</h4>
+      <p>{tr('Design a garden studio in eight steps. The lesson opens a separate project.')}</p>
       <p>
-        Press B and click two corners. For exact dimensions, click once, type 6,4 and press Enter. W
-        chains walls. Hold Shift for 45° increments or Alt for free placement. Esc ends a tool.
+        {tr('Start with a room. Then try a wall through the middle and watch the floor areas change.')}
       </p>
-      <h4>02 · Shape the space</h4>
+      <h4>{tr('01 · Draft a plan')}</h4>
       <p>
-        D places a door. N places a window. Click a wall first to create repeated windows. Select any
-        object to adjust dimensions and finishes. Drag wall endpoints to resize connected rooms. Click a
-        room to try furniture layouts or select an object to repeat it in a grid or circle.
+        {tr(
+          'Press B and click two corners. For exact dimensions, click once, type 6,4 and press Enter. W chains walls. Hold Shift for 45° increments or Alt for free placement. Esc ends a tool.',
+        )}
       </p>
-      <h4>03 · Explore</h4>
+      <h4>{tr('02 · Shape the space')}</h4>
       <p>
-        Press 2 to orbit. Right-drag to pan. Select an object and drag again to move it. Toggle the roof
-        to see inside, then compare solstices under Study. In Walk, drag to look and use WASD.
+        {tr(
+          'D places a door. N places a window. Click a wall first to create repeated windows. Select any object to adjust dimensions and finishes. Drag wall endpoints to resize connected rooms. Click a room to try furniture layouts or select an object to repeat it in a grid or circle.',
+        )}
       </p>
-      <h4>04 · Keep a copy</h4>
+      <h4>{tr('03 · Explore')}</h4>
       <p>
-        Projects save in this browser. Export a .habitat file before clearing site data or switching
-        devices. Sheets produces dimensioned drawings.
+        {tr(
+          'Press 2 to orbit. Right-drag to pan. Select an object and drag again to move it. Toggle the roof to see inside, then compare solstices under Study. In Walk, drag to look and use WASD.',
+        )}
+      </p>
+      <h4>{tr('04 · Keep a copy')}</h4>
+      <p>
+        {tr(
+          'Projects save in this browser. Export a .habitat file before clearing site data or switching devices. Sheets produces dimensioned drawings.',
+        )}
       </p>
       <div className="keys">
         {[
@@ -787,8 +814,8 @@ export function Help() {
           ['\\', 'Focus mode'],
         ].map(([k, v]) => (
           <div className="field" key={k}>
-            <span>{v}</span>
-            <kbd>{k}</kbd>
+            <span>{tr(v)}</span>
+            <kbd>{tr(k)}</kbd>
           </div>
         ))}
       </div>
@@ -829,14 +856,15 @@ function Command() {
   useEffect(() => {
     document.querySelector('dialog.command .listButton.active')?.scrollIntoView({ block: 'nearest' })
   }, [idx, q])
-  const results = list.filter(([name]) => name.toLowerCase().includes(q.toLowerCase()))
+  const results = list.filter(([name]) => matchesLabel(name, q))
   return (
     <>
       <input
         className="search"
-        placeholder="Search actions…"
+        placeholder={tr('Search actions…')}
         autoFocus
         onKeyDown={(e) => {
+          if (isComposing(e.nativeEvent)) return
           if (results.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
             e.preventDefault()
             highlight((idx + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length)
@@ -852,7 +880,7 @@ function Command() {
           highlight(0)
         }}
       />
-      {!results.length && <p>No matching action. Search by tool or view name.</p>}
+      {!results.length && <p>{tr('No matching action. Search by tool or view name.')}</p>}
       {results.map(([name, fn], j) => (
         <button
           key={name}
@@ -862,7 +890,7 @@ function Command() {
             fn()
           }}
         >
-          {name}
+          {tr(name)}
           <ArrowUpRight />
         </button>
       ))}
@@ -898,7 +926,7 @@ export function Dialogs() {
     <dialog
       ref={ref}
       className={dialog}
-      aria-label={title}
+      aria-label={tr(title)}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close()
@@ -906,13 +934,13 @@ export function Dialogs() {
     >
       <div>
         <div className="dialogTitle">
-          <h2>{title}</h2>
-          <button title="Close" onClick={close}>
+          <h2>{tr(title)}</h2>
+          <button title={tr('Close')} onClick={close}>
             <X />
           </button>
         </div>
         <Component />
-        {toast && <p role="status">{toast}</p>}
+        {toast && <p role="status">{tr(toast)}</p>}
       </div>
     </dialog>
   )

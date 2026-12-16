@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { z } from 'zod'
 import { decode } from '../model/operations'
 import { geometry } from '../model/geometry'
@@ -66,7 +67,10 @@ export function parseLibrary(text: string): Library {
         }
       } catch (err) {
         throw Error(
-          'Project ' + (index + 1) + ' · ' + (err instanceof Error ? err.message : 'Invalid record.'),
+          tr('Project {n} · {error}', {
+            n: index + 1,
+            error: tr(err instanceof Error ? err.message : 'Invalid record.'),
+          }),
         )
       }
     }),

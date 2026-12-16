@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useState } from 'react'
 import { ChevronDown, X, ArrowRight } from 'lucide-react'
 import { blank } from '../model/catalog'
@@ -6,11 +7,12 @@ import { fmt, openings } from '../model/schema'
 import { choose, set, start, switchMode, useStore, type Tool } from '../store'
 
 export async function lesson() {
-  const p = blank('Garden studio')
+  const p = blank(tr('Garden studio'))
   p.site.w = 16
   p.site.d = 12
-  p.description =
-    'A small garden studio for reading and quiet work. One window frames the garden and brings daylight to the desk.'
+  p.description = tr(
+    'A small garden studio for reading and quiet work. One window frames the garden and brings daylight to the desk.',
+  )
   if (await start(p)) set({ guided: true, tool: 'room' })
 }
 
@@ -39,9 +41,7 @@ export function Lesson() {
     ],
     [
       'Make an entrance',
-      'The clear floor measures ' +
-        area +
-        ' after wall thickness. Click the middle of the left wall for a door.',
+      'The clear floor measures {area} after wall thickness. Click the middle of the left wall for a door.',
       'Use door tool',
       'door',
     ],
@@ -75,9 +75,7 @@ export function Lesson() {
     ],
     [
       'Present the design',
-      'Your editable project has ' +
-        area +
-        ' of interior space. Open the portfolio to review its plan, elevation and model together.',
+      'Your editable project has {area} of interior space. Open the portfolio to review its plan, elevation and model together.',
       'Finish in Sheets',
     ],
   ]
@@ -101,25 +99,25 @@ export function Lesson() {
     switchMode('Sheets')
   }
   return (
-    <section className="lesson" aria-label="Garden studio lesson">
+    <section className="lesson" aria-label={tr('Garden studio lesson')}>
       <div className="row">
         <button className="lessonTitle" aria-expanded={!folded} onClick={() => toggle(!folded)}>
           <small>{idx + 1} / 8</small>
-          <strong aria-live="polite">{name}</strong>
+          <strong aria-live="polite">{tr(name)}</strong>
           <ChevronDown />
         </button>
-        <button title="End lesson" onClick={() => set({ guided: false })}>
+        <button title={tr('End lesson')} onClick={() => set({ guided: false })}>
           <X />
         </button>
       </div>
       {!folded && (
         <>
-          <p>{details}</p>
+          <p>{tr(details, { area })}</p>
           {next && tool === next ? (
-            <small>Tool active · Click in plan</small>
+            <small>{tr('Tool active · Click in plan')}</small>
           ) : (
             <button onClick={proceed} className="lessonAction">
-              {action}
+              {tr(action)}
               <ArrowRight />
             </button>
           )}

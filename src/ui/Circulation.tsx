@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useMemo } from 'react'
 import { type P, fmt } from '../model/schema'
 import { circulation } from '../model/circulation'
@@ -53,21 +54,27 @@ export function RouteInfo({ r }: { r: Route }) {
         : waypoints.length === 1
           ? 'Pick a destination'
           : r.route.length
-            ? fmt(r.distance, p.units) + ' route · ' + fmt(r.clearance, p.units) + ' minimum'
+            ? tr('{distance} route · {minimum} minimum', {
+                distance: fmt(r.distance, p.units),
+                minimum: fmt(r.clearance, p.units),
+              })
             : 'No clear connection · Pick again'
   return (
     <div className="routeInfo" role="status">
-      <strong>{message}</strong>
+      <strong>{tr(message)}</strong>
       <small>
-        {fmt(passage, p.units)} wide · {fmt(r.step, p.units, 1, 3)} grid · One level
+        {tr('{width} wide · {grid} grid · One level', {
+          width: fmt(passage, p.units),
+          grid: fmt(r.step, p.units, 1, 3),
+        })}
       </small>
       <div className="row">
         {r.distance > 0.05 && (
           <button className="primary" onClick={() => startWalk(r.route)}>
-            Walk route
+            {tr('Walk route')}
           </button>
         )}
-        <button onClick={() => set({ tool: 'select', waypoints: [] })}>Done</button>
+        <button onClick={() => set({ tool: 'select', waypoints: [] })}>{tr('Done')}</button>
       </div>
     </div>
   )

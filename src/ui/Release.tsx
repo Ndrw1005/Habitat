@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { get, notify, persist } from '../store'
@@ -81,10 +82,10 @@ export function Release() {
       className="release"
       onClick={apply}
       disabled={busy}
-      title="Save and reload Habitat with the latest release"
+      title={tr('Save and reload Habitat with the latest release')}
     >
       <RefreshCw />
-      {busy ? 'Updating…' : 'Update Habitat'}
+      {busy ? tr('Updating…') : tr('Update Habitat')}
     </button>
   ) : null
 }

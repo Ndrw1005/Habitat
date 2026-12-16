@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useState } from 'react'
 import { clamp } from '../model/geometry'
 export function Divider({ side }: { side: 'left' | 'right' }) {
@@ -27,7 +28,7 @@ export function Divider({ side }: { side: 'left' | 'right' }) {
       className="divider"
       role="separator"
       tabIndex={0}
-      aria-label={left ? 'Tool panel width' : 'Property panel width'}
+      aria-label={left ? tr('Tool panel width') : tr('Property panel width')}
       ref={(el) => {
         el?.parentElement?.style.setProperty('--panel', width + 'px')
       }}
@@ -35,7 +36,7 @@ export function Divider({ side }: { side: 'left' | 'right' }) {
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={width}
-      title="Drag to resize · Double-click to reset"
+      title={tr('Drag to resize · Double-click to reset')}
       onDoubleClick={() => {
         apply(base)
         try {

@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useEffect, useRef, useState } from 'react'
 import { Film, Play, Square, Video } from 'lucide-react'
 import { active } from '../scene/viewport'
@@ -9,7 +10,7 @@ export function Tour() {
     stop = useRef<(() => void) | undefined>(undefined)
   const { views } = get().p
   useEffect(() => () => stop.current?.(), [])
-  if (views.length < 2) return <p>Save two perspectives to create a camera path.</p>
+  if (views.length < 2) return <p>{tr('Save two perspectives to create a camera path.')}</p>
   const play = (save: boolean) => {
     if (!active) return
     try {
@@ -26,14 +27,14 @@ export function Tour() {
   return (
     <div className="tour">
       <h4>
-        <Film /> Camera path
+        <Film /> {tr('Camera path')}
       </h4>
       <label className="field">
-        <span>Duration</span>
+        <span>{tr('Duration')}</span>
         <select disabled={!!state} value={duration} onChange={(e) => time(+e.target.value)}>
           {[4, 8, 15, 30, 60].map((n) => (
             <option value={n} key={n}>
-              {n} seconds
+              {n} {tr('seconds')}
             </option>
           ))}
         </select>
@@ -41,23 +42,23 @@ export function Tour() {
       {state ? (
         <button className="wide active" onClick={() => stop.current?.()}>
           <Square />
-          {state} · Cancel
+          {tr(state)} {tr('· Cancel')}
         </button>
       ) : (
         <div className="row">
           <button className="wide" onClick={() => play(false)}>
             <Play />
-            Preview
+            {tr('Preview')}
           </button>
           {videoMime() && (
             <button className="wide" onClick={() => play(true)}>
               <Video />
-              Video
+              {tr('Video')}
             </button>
           )}
         </div>
       )}
-      <p>Follows saved views in order. Keep the tab visible during export.</p>
+      <p>{tr('Follows saved views in order. Keep the tab visible during export.')}</p>
     </div>
   )
 }

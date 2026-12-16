@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { interior } from '../model/analysis'
 import { path } from './Drawing'
 import { round } from '../model/schema'
@@ -21,7 +22,7 @@ export function SunPath() {
         fontSize={9}
         fill="currentColor"
         textAnchor="middle"
-        aria-label="Sun path in plan coordinates"
+        aria-label={tr('Sun path in plan coordinates')}
       >
         {[21, 42, 62].map((r) => (
           <circle key={r} r={r} fill="none" stroke="currentColor" opacity=".17" />
@@ -63,7 +64,7 @@ export function SunPath() {
           <circle cx={sun.vector[0] * 62} cy={sun.vector[2] * 62} r={4.5} fill={accent} stroke="white" />
         )}
       </svg>
-      <p>Plan north · Dotted solstices · Pick a time on the sun path.</p>
+      <p>{tr('Plan north · Dotted solstices · Pick a time on the sun path.')}</p>
       <button
         className={'wide ' + (exposureMap && mode === 'Plan' ? 'active' : '')}
         onClick={() =>
@@ -75,14 +76,15 @@ export function SunPath() {
           })
         }
       >
-        {exposureMap && mode === 'Plan' ? 'Hide sunlight map' : 'Map direct sun on plan'}
+        {exposureMap && mode === 'Plan' ? tr('Hide sunlight map') : tr('Map direct sun on plan')}
       </button>
       <p>
-        Hourly sun through clear glazing and skylights. Includes upper floors, roofs and fins. A top
-        story without a roof gets a flat ceiling. Excludes terrain, trees, furnishings and weather.
+        {tr(
+          'Hourly sun through clear glazing and skylights. Includes upper floors, roofs and fins. A top story without a roof gets a flat ceiling. Excludes terrain, trees, furnishings and weather.',
+        )}
       </p>
       <button className="wide" onClick={() => set({ dialog: 'orientation' })}>
-        Compare orientations
+        {tr('Compare orientations')}
       </button>
     </div>
   )
@@ -163,19 +165,20 @@ export function Orientation() {
     worker.postMessage({ p, i, compare: true })
     return () => worker.terminate()
   }, [p, i])
-  if (!interior(p.levels[i]).length) return <p>Enclose a room on this level to compare its sunlight.</p>
+  if (!interior(p.levels[i]).length)
+    return <p>{tr('Enclose a room on this level to compare its sunlight.')}</p>
   const selected = rows[index]
   return (
     <>
       <p>
-        Mean daily hours of direct sun across the interior floor of {p.levels[i].name}. Each option
-        rotates true north clockwise in plan. The building stays in place.
+        {tr('Mean daily hours of direct sun across the interior floor of')} {p.levels[i].name}
+        {tr('. Each option rotates true north clockwise in plan. The building stays in place.')}
       </p>
       <div className="orient heading">
-        <span>North</span>
-        <span>Mar 22</span>
-        <span>Jun 21</span>
-        <span>Dec 21</span>
+        <span>{tr('North')}</span>
+        <span>{tr('Mar 22')}</span>
+        <span>{tr('Jun 21')}</span>
+        <span>{tr('Dec 21')}</span>
       </div>
       {rows.map(({ north, results }, j) => (
         <button
@@ -188,22 +191,28 @@ export function Orientation() {
             {round(north, 1)}°{!j ? ' •' : ''}
           </span>
           {results.map((r) => (
-            <span key={r.day} title={Math.round(r.lit * 100) + '% with at least one sunlit sample'}>
+            <span
+              key={r.day}
+              title={tr('{n}% with at least one sunlit sample', { n: Math.round(r.lit * 100) })}
+            >
               {r.mean.toFixed(2)} h<i style={{ width: Math.min(100, r.mean * 16) + '%' }} />
             </span>
           ))}
         </button>
       ))}
       {failed ? (
-        <p>Could not calculate this comparison.</p>
+        <p>{tr('Could not calculate this comparison.')}</p>
       ) : rows.length < 8 ? (
-        <p role="status">Projecting shadows · {rows.length} of 8</p>
+        <p role="status">
+          {tr('Projecting shadows ·')} {rows.length} {tr('of 8')}
+        </p>
       ) : null}
       {selected && (
         <p>
-          {selected.results.map((r) => Math.round(r.lit * 100) + '%').join(' / ')} of floor samples
-          receive direct sun at least once on these dates. Bars saturate at 6.25 h. Trees, terrain and
-          weather are excluded.
+          {selected.results.map((r) => Math.round(r.lit * 100) + '%').join(' / ')}{' '}
+          {tr(
+            'of floor samples receive direct sun at least once on these dates. Bars saturate at 6.25 h. Trees, terrain and weather are excluded.',
+          )}
         </p>
       )}
       <button
@@ -213,7 +222,8 @@ export function Orientation() {
           if (commit({ ...p, site: { ...p.site, north: selected.north } })) set({ dialog: null })
         }}
       >
-        Apply orientation{index ? ' · ' + round(selected.north, 1) + '°' : ''}
+        {tr('Apply orientation')}
+        {index ? ' · ' + round(selected.north, 1) + '°' : ''}
       </button>
     </>
   )

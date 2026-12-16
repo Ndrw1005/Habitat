@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -96,7 +97,7 @@ export function Specimen({ surface }: { surface: Surface }) {
           <FinishChip surface={surface} />
         </div>
       ) : (
-        <canvas ref={canvas} aria-label="Material sample under studio light" />
+        <canvas ref={canvas} aria-label={tr('Material sample under studio light')} />
       )}
     </div>
   )

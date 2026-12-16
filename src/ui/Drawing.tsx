@@ -1,4 +1,5 @@
 import { stairLayout, nosingGuide } from '../model/stairs'
+import { roomName } from '../locale/names'
 import { boundary, contours } from '../model/site'
 import {
   type Level,
@@ -359,7 +360,7 @@ export function Drawing({
               }
             }}
           >
-            <text y={-size * 0.08}>{r.name}</text>
+            <text y={-size * 0.08}>{roomName(r)}</text>
             <text y={size * 1.17} fontWeight="450" fontSize={size * 0.86}>
               {fmt(r.area, p.units, 2, 1)}
             </text>

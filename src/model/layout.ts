@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import pc from 'polygon-clipping'
 import { type Level, type P, type Item, type Wall, openings, walls } from './schema'
 import {
@@ -104,7 +105,7 @@ function ensemble(setting: Setting) {
       return [
         item('sofa', [0, 0.47]),
         item('rug', [0, 1.46], { w: 2.8, d: 1.9 }),
-        item('table', [0, 1.62], { name: 'Coffee table', w: 1.27, d: 0.64, h: 0.39, mat: 'walnut' }),
+        item('table', [0, 1.62], { name: tr('Coffee table'), w: 1.27, d: 0.64, h: 0.39, mat: 'walnut' }),
         item('lamp', [-1.49, 0.36]),
         item('chair', [1.15, 2.14], { r: 145, mat: 'olive' }),
       ]
@@ -113,7 +114,7 @@ function ensemble(setting: Setting) {
         item('bed', [0, 1.05]),
         ...[-1.19, 1.19].map((x) =>
           item('island', [x, 0.25], {
-            name: 'Nightstand',
+            name: tr('Nightstand'),
             w: 0.47,
             d: 0.48,
             h: 0.51,

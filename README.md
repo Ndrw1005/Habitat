@@ -4,7 +4,9 @@ Habitat is a local-first architectural design studio. Draw a building, navigate 
 
 ![Habitat with an editable Courtyard House](docs/gallery/home.png)
 
-[Open Habitat on GitHub Pages](https://ndrw1005.github.io/Habitat/) · [Studio guide](docs/GUIDE.md) · [Build and deployment status](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml)
+[Open Habitat on GitHub Pages](https://ndrw1005.github.io/Habitat/) · [Studio guide](docs/GUIDE.md) · [繁體中文入門指南](docs/GUIDE.zh-TW.md) · [Build and deployment status](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml)
+
+Choose **English** or **繁體中文** in the upper-right corner of the home page or the lower-right corner of the studio. Habitat remembers your choice in this browser.
 
 ## Local development
 

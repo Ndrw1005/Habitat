@@ -6,6 +6,7 @@ The application uses React, TypeScript, Zustand, SVG and Three.js. Vite builds r
 
 | Source | Role |
 |---|---|
+| locale/ | English source messages, Taiwan Traditional Chinese catalogue, browser preference, template names and fixed-width sheet typography |
 | model/schema.ts | Zod version 1 decoder and discriminated entities |
 | model/catalog.ts, examples.ts, generators.ts | Parametric object defaults, materials and six editable designs |
 | model/geometry.ts | Projection, cuts, polygons, enclosure discovery and area |
@@ -75,3 +76,11 @@ Actions provides the commit SHA used in the HTML build stamp. Installation hashe
 ## Presentation output
 
 The regular PNG action renders the active canvas once. The optional presentation renderer creates a separate snapshot, without selection highlights. A base-2/base-3 low-discrepancy sequence jitters the subpixel location, and a golden-angle disk sequence varies the directional light within a configured angular radius. Each sample updates the shadow map. The renderer adds each contribution in linear color to a half-float target, then tone maps and converts the composite for PNG encoding. Rendering in tiles no larger than 1,100 pixels per side bounds the GPU target sizes. The assembled canvas still needs memory for the full image. This is raster supersampling and shadow integration. It does not compute global illumination. The GPU must support floating-point render targets.
+
+## Language and project data
+
+The React root subscribes to the language preference through `useSyncExternalStore`. The browser preference `habitatLanguage` is separate from undo history and IndexedDB. With no saved choice, Traditional Chinese script tags and the Taiwan, Hong Kong and Macau locales use `zh-TW`. Other languages default to English.
+
+Use `tr` for interface strings and named placeholders for their variable parts. Add the matching entry in `src/locale/zhTW.ts`. Keep select values, commands, material IDs, schema keys and units language independent. Localize names once when creating a new example or object. Render inferred room numbers and unchanged catalogue finish names in the selected language. Never translate user-entered text.
+
+The SVG sheet layout budgets two columns for Han characters. Traditional Chinese CSV downloads include a UTF-8 byte order mark. DXF uses ASCII Unicode escapes for non-ASCII room labels and notes. Keep presentation strings out of the design decoder. Run `npx playwright test traditional` for language and input-method checks.

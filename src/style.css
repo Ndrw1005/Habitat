@@ -2049,3 +2049,93 @@ dialog.versions:has(.comparison) {
 .viewbar button {
   flex-shrink: 0;
 }
+
+.entryActions,
+.languagePicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.languagePicker {
+  position: relative;
+  color: var(--ink);
+  padding: 7px 8px;
+  gap: 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-weight: 550;
+  flex-shrink: 0;
+}
+.languagePicker:hover {
+  background: var(--hover);
+}
+.languagePicker:focus-within {
+  outline: 2px solid var(--acc);
+}
+.languagePicker select {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+.bottom .languagePicker {
+  padding: 5px;
+  color: inherit;
+}
+.bottom .languagePicker span {
+  display: inline;
+}
+html:lang(zh-TW) {
+  font-family: 'Inter Variable', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  line-break: strict;
+}
+:lang(zh-TW) .intro h1 {
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  font-weight: 600;
+}
+:lang(zh-TW) .intro em {
+  font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif;
+  font-size: 1.04em;
+  letter-spacing: 0.04em;
+  font-style: normal;
+}
+:lang(zh-TW) .intro p {
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+}
+:lang(zh-TW) .landing button:not(.brand),
+:lang(zh-TW) .landing a {
+  letter-spacing: 0.02em;
+}
+@media (max-width: 960px) {
+  .landing .navlinks {
+    display: none;
+  }
+}
+@media (max-width: 510px) {
+  .entryActions {
+    gap: 6px;
+  }
+  .landing .open svg {
+    display: none;
+  }
+  .landing .open {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 375px) {
+  .entryActions .languagePicker svg {
+    display: none;
+  }
+  .entryActions {
+    gap: 2px;
+  }
+  .landing nav .brand {
+    font-size: 19px;
+  }
+}

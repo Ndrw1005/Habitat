@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useState, useRef, useEffect } from 'react'
 import { Image } from 'lucide-react'
 import { active } from '../scene/viewport'
@@ -36,8 +37,9 @@ export function Render() {
   return (
     <>
       <p>
-        Render the current camera with subpixel sampling and soft shadows. Selection highlights are
-        omitted. Keep the tab visible during rendering.
+        {tr(
+          'Render the current camera with subpixel sampling and soft shadows. Selection highlights are omitted. Keep the tab visible during rendering.',
+        )}
       </p>
       <fieldset className="renderSettings" disabled={progress !== null}>
         <Pick name="Long edge (px)" value={size} values={['1600', '3000', '4096']} onChange={resize} />
@@ -55,13 +57,13 @@ export function Render() {
       {progress === null ? (
         <button className="wide primary" onClick={save}>
           <Image />
-          Render PNG
+          {tr('Render PNG')}
         </button>
       ) : (
         <>
-          <progress aria-label="Image progress" max="1" value={progress} />
+          <progress aria-label={tr('Image progress')} max="1" value={progress} />
           <button className="wide" onClick={() => job.current?.abort()}>
-            Cancel render · {Math.round(progress * 100)}%
+            {tr('Cancel render ·')} {Math.round(progress * 100)}%
           </button>
         </>
       )}

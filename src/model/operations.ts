@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { maxCeilingHeight } from './ceilings'
 import { validateLinks } from './links'
 import { boundary } from './site'
@@ -71,7 +72,11 @@ export function validate(p: Project) {
       if (e.type === 'room' && e.ceiling) {
         if (!Object.hasOwn(p.materials, e.ceiling.mat)) throw Error('Missing ceiling finish.')
         if (e.ceiling.height > maxCeilingHeight(p, p.levels.indexOf(l)) + eps)
-          throw Error('Lower the ceiling in ' + e.name + ' to leave 4 cm below the level or slab above.')
+          throw Error(
+            tr('Lower the ceiling in {room} to leave 4 cm below the level or slab above.', {
+              room: e.name,
+            }),
+          )
       }
     for (const w of walls(l)) if (length(w) < 0.05) throw Error('Walls must be at least 5 cm long.')
     for (const o of openings(l)) {
@@ -86,9 +91,9 @@ export function decode(raw: unknown) {
   const parsed = schema.safeParse(raw)
   if (!parsed.success)
     throw Error(
-      'Invalid project at ' +
-        parsed.error.issues[0].path.join('.') +
-        '. Check dimensions or file version.',
+      tr('Invalid project at {path}. Check dimensions or file version.', {
+        path: parsed.error.issues[0].path.join('.'),
+      }),
     )
   return validate(parsed.data)
 }
@@ -221,7 +226,7 @@ export function newLevel(p: Project, index: number, mode: 'copy' | 'above' | 'be
   const l = {
     ...from,
     id: uid(),
-    name: below ? 'Basement' : 'Level ' + (index + 2),
+    name: below ? tr('Basement') : tr('Level {n}', { n: index + 2 }),
     entities: mode === 'copy' ? cloneSet(from.entities) : [],
   }
   const levels = p.levels.slice()

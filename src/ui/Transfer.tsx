@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { useEffect, useRef, useState } from 'react'
 import { Download, Upload, ArrowLeft } from 'lucide-react'
 import { libraryBackup, restoreCopies, type Library } from '../io/storage'
@@ -44,10 +45,12 @@ export function Transfer() {
         await restoreCopies(data)
         set({ dialog: 'projects' })
         notify(
-          'Restored ' +
-            chosen.length +
-            (chosen.length === 1 ? ' project' : ' projects') +
-            ' as independent copies.',
+          tr(
+            chosen.length === 1
+              ? 'Restored {n} project as an independent copy.'
+              : 'Restored {n} projects as independent copies.',
+            { n: chosen.length },
+          ),
         )
       } else {
         const payload = new Blob([JSON.stringify(data)], { type: 'application/json' })
@@ -64,20 +67,26 @@ export function Transfer() {
     <>
       <button onClick={() => (incoming && current ? show(current, false) : set({ dialog: 'projects' }))}>
         <ArrowLeft />
-        {incoming ? 'Cancel import' : 'Projects'}
+        {incoming ? tr('Cancel import') : tr('Projects')}
       </button>
       <p>
         {incoming
-          ? 'Review this backup. Each selected project will be added as a new copy. Existing work stays unchanged.'
-          : 'Move projects between devices or from a local preview to the public studio. The file includes named snapshots, automatic recovery and archive status. It stays on your device.'}
+          ? tr(
+              'Review this backup. Each selected project will be added as a new copy. Existing work stays unchanged.',
+            )
+          : tr(
+              'Move projects between devices or from a local preview to the public studio. The file includes named snapshots, automatic recovery and archive status. It stays on your device.',
+            )}
       </p>
       {get().status === 'Save failed' && !incoming && (
-        <p role="alert">Unsaved edits are missing from this backup. Save as a copy in Versions first.</p>
+        <p role="alert">
+          {tr('Unsaved edits are missing from this backup. Save as a copy in Versions first.')}
+        </p>
       )}
       {!incoming && (
         <button className="wide" disabled={busy || !current} onClick={() => picker.current?.click()}>
           <Upload />
-          Open library backup
+          {tr('Open library backup')}
         </button>
       )}
       <input
@@ -104,11 +113,11 @@ export function Transfer() {
       {!!records?.projects.length ? (
         <>
           <div className="row transferHeading">
-            <h4>{incoming ? 'Import preview' : 'Local projects'}</h4>
+            <h4>{incoming ? tr('Import preview') : tr('Local projects')}</h4>
             <button
               onClick={() => choose(selected.length ? [] : records.projects.map((r) => r.project.id))}
             >
-              {selected.length ? 'Select none' : 'Select all'}
+              {selected.length ? tr('Select none') : tr('Select all')}
             </button>
           </div>
           <div className="transferList">
@@ -128,8 +137,9 @@ export function Transfer() {
                 <span>
                   {project.name}
                   <small>
-                    {project.levels.length} {project.levels.length === 1 ? 'level' : 'levels'} ·{' '}
-                    {versions.length} saved versions{archived ? ' · Archived' : ''}
+                    {project.levels.length} {project.levels.length === 1 ? tr('level') : tr('levels')} ·{' '}
+                    {versions.length} {tr('saved versions')}
+                    {archived ? ' · ' + tr('Archived') : ''}
                   </small>
                 </span>
               </label>
@@ -137,12 +147,12 @@ export function Transfer() {
           </div>
           <button className="wide primary" disabled={busy || !chosen.length} onClick={transfer}>
             <Download />
-            {incoming ? 'Restore' : 'Back up'} {chosen.length}{' '}
-            {chosen.length === 1 ? 'project' : 'projects'}
+            {incoming ? tr('Restore') : tr('Back up')}{' '}
+            {tr(chosen.length === 1 ? '{n} project' : '{n} projects', { n: chosen.length })}
           </button>
         </>
       ) : (
-        <p>{current ? 'Your local library is empty.' : 'Reading saved projects…'}</p>
+        <p>{current ? tr('Your local library is empty.') : tr('Reading saved projects…')}</p>
       )}
     </>
   )

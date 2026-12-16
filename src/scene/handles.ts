@@ -1,3 +1,4 @@
+import { language, tr } from '../locale'
 import * as T from 'three'
 import {
   type Entity,
@@ -123,7 +124,7 @@ export class Handles {
     this.container.hidden = clip.z > 1 || clip.z < -1
     const [a, b] = screen(anchor, this.view)
     this.container.style.transform = 'translate(' + a + 'px,' + b + 'px)'
-    const key = e.id + axes.map((q) => q.name).join()
+    const key = language() + e.id + axes.map((q) => q.name).join()
     if (this.signature !== key) {
       this.signature = key
       this.container.replaceChildren()
@@ -131,7 +132,7 @@ export class Handles {
         const button = document.createElement('button')
         button.type = 'button'
         button.className = 'axis'
-        button.title = 'Move ' + axis.name
+        button.title = axis.name === 'Slide' ? tr('Move Slide') : tr('Move {axis}', { axis: axis.name })
         button.style.color = axis.stroke
         button.setAttribute('aria-label', button.title)
         button.onpointerdown = (ev) => {

@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { joints } from './junctions'
 import { ceiling } from './ceilings'
 import { volumeOf } from './envelope'
@@ -140,7 +141,7 @@ export function issues(p: Project) {
           dist(e.p, q.p) < Math.max(e.w, e.d) + Math.max(q.w, q.d) &&
           totalArea(pc.intersection([a], [footprint(q, l)])) > 0.025
         )
-          warn(e.id, e.name + ' overlaps ' + q.name)
+          warn(e.id, tr('{first} overlaps {second}', { first: e.name, second: q.name }))
     }
   })
   return list

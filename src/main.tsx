@@ -1,7 +1,10 @@
+import { tr, language, subscribeLanguage } from './locale'
+import { localTemplate } from './locale/names'
+import { LanguagePicker } from './ui/Language'
 import { Release } from './ui/Release'
 import { Lesson } from './ui/Lesson'
 import { createRoot } from 'react-dom/client'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useSyncExternalStore, useLayoutEffect } from 'react'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -42,7 +45,7 @@ function Brand() {
   return (
     <button
       className="brand"
-      aria-label="Habitat home"
+      aria-label={tr('Habitat home')}
       onClick={() => {
         set({ home: true })
         window.scrollTo(0, 0)
@@ -69,7 +72,7 @@ async function openStudio() {
   } catch (e) {
     notify(e)
   }
-  start(samples[0]())
+  start(localTemplate(samples[0]()))
 }
 function Home() {
   const [idx, change] = useState(0),
@@ -81,32 +84,35 @@ function Home() {
       <nav>
         <Brand />
         <div className="navlinks">
-          <a href="#collection">Examples</a>
-          <button onClick={() => set({ dialog: 'projects' })}>My projects</button>
-          <button onClick={() => set({ dialog: 'help' })}>Guide</button>
+          <a href="#collection">{tr('Examples')}</a>
+          <button onClick={() => set({ dialog: 'projects' })}>{tr('My projects')}</button>
+          <button onClick={() => set({ dialog: 'help' })}>{tr('Guide')}</button>
         </div>
-        <button className="open" onClick={openStudio}>
-          Open studio <ArrowUpRight />
-        </button>
+        <div className="entryActions">
+          <LanguagePicker />
+          <button className="open" onClick={openStudio}>
+            {tr('Open studio')} <ArrowUpRight />
+          </button>
+        </div>
       </nav>
       <div className="hero">
         <div className="intro">
           <div className="eyebrow">
             <i />
-            Architectural design studio
+            {tr('Architectural design studio')}
           </div>
           <h1>
-            Architecture
+            {tr('Architecture')}
             <br />
-            <em>in your hands.</em>
+            <em>{tr('in your hands.')}</em>
           </h1>
-          <p>Draw plans, shape buildings and explore your spaces in 3D. All in your browser.</p>
+          <p>{tr('Draw plans, shape buildings and explore your spaces in 3D. All in your browser.')}</p>
           <div className="cta">
             <button className="primary" onClick={() => set({ dialog: 'new' })}>
-              <Plus /> New project
+              <Plus /> {tr('New project')}
             </button>
-            <button onClick={() => start(p, 0, '3D')}>
-              Explore model <ArrowRight />
+            <button onClick={() => start(localTemplate(samples[idx]()), 0, '3D')}>
+              {tr('Explore model')} <ArrowRight />
             </button>
           </div>
         </div>
@@ -114,24 +120,24 @@ function Home() {
           <Model hero={p} />
         </div>
         <div className="heroHint">
-          <Rotate3D /> Drag to orbit
+          <Rotate3D /> {tr('Drag to orbit')}
         </div>
         <div className="caption">
           <div className="counter">
             0{idx + 1} <span>/ 0{samples.length}</span>
           </div>
           <div>
-            <strong>{p.name}</strong>
+            <strong>{tr(p.name)}</strong>
             <small>
               {metrics(p).net.toFixed(0)} m² &nbsp; · &nbsp; {p.levels.length}{' '}
-              {p.levels.length === 1 ? 'level' : 'levels'}
+              {p.levels.length === 1 ? tr('level') : tr('levels')}
             </small>
           </div>
           <div className="arrows">
-            <button title="Previous example" onClick={() => next(-1)}>
+            <button title={tr('Previous example')} onClick={() => next(-1)}>
               <ArrowLeft />
             </button>
-            <button title="Next example" onClick={() => next(1)}>
+            <button title={tr('Next example')} onClick={() => next(1)}>
               <ArrowRight />
             </button>
           </div>
@@ -140,29 +146,29 @@ function Home() {
       <div className="collection" id="collection">
         <div className="eyebrow">
           <i />
-          Project collection
+          {tr('Project collection')}
         </div>
-        <h2>Open a working design.</h2>
+        <h2>{tr('Open a working design.')}</h2>
         <div className="gallery">
           {samples.map((make, j) => (
-            <button key={j} onClick={() => start(make())}>
+            <button key={j} onClick={() => start(localTemplate(make()))}>
               <div>
                 <ProjectPreview p={collection[j]} />
               </div>
               <strong>
-                {titles[j]}
+                {tr(titles[j])}
                 <ArrowUpRight />
               </strong>
-              <span>{collection[j].description}</span>
+              <span>{tr(collection[j].description)}</span>
             </button>
           ))}
         </div>
       </div>
       <footer>
         <Brand />
-        <span>Local-first · Your work stays on this device</span>
+        <span>{tr('Local-first · Your work stays on this device')}</span>
         <button onClick={() => set({ dialog: 'help' })}>
-          Studio guide <ArrowUpRight />
+          {tr('Studio guide')} <ArrowUpRight />
         </button>
       </footer>
     </main>
@@ -177,12 +183,16 @@ function Studio() {
       <header>
         <Brand />
         <i />
-        <button className="filename" title="Open projects" onClick={() => set({ dialog: 'projects' })}>
+        <button
+          className="filename"
+          title={tr('Open projects')}
+          onClick={() => set({ dialog: 'projects' })}
+        >
           <span>{p.name}</span>
           <ChevronDown />
         </button>
         <button
-          title={s.status + ' · Save now'}
+          title={tr(s.status) + ' ' + tr('· Save now')}
           className="status"
           onClick={() =>
             s.status === 'Save failed'
@@ -191,7 +201,7 @@ function Studio() {
           }
         >
           {s.status === 'Save failed' ? <AlertCircle /> : <Check />}
-          <span>{s.status}</span>
+          <span>{tr(s.status)}</span>
         </button>
         <div className="modes">
           {(
@@ -207,27 +217,27 @@ function Studio() {
               className={mode === name ? 'selected' : ''}
             >
               <Icon />
-              {name}
+              {tr(name)}
             </button>
           ))}
         </div>
         <div className="actions">
-          <button title="Undo" disabled={!s.past.length} onClick={() => history()}>
+          <button title={tr('Undo')} disabled={!s.past.length} onClick={() => history()}>
             <Undo2 />
           </button>
-          <button title="Redo" disabled={!s.future.length} onClick={() => history(true)}>
+          <button title={tr('Redo')} disabled={!s.future.length} onClick={() => history(true)}>
             <Redo2 />
           </button>
           <i />
-          <button title="Versions" onClick={() => set({ dialog: 'versions' })}>
+          <button title={tr('Versions')} onClick={() => set({ dialog: 'versions' })}>
             <History />
           </button>
-          <button title="Commands" onClick={() => set({ dialog: 'command' })}>
+          <button title={tr('Commands')} onClick={() => set({ dialog: 'command' })}>
             <Command />
           </button>
-          <button title="Export" className="primary" onClick={() => set({ dialog: 'export' })}>
+          <button title={tr('Export')} className="primary" onClick={() => set({ dialog: 'export' })}>
             <Download />
-            <span>Export</span>
+            <span>{tr('Export')}</span>
           </button>
         </div>
       </header>
@@ -237,7 +247,7 @@ function Studio() {
           {show || s.focus ? (
             <div className="overbar">
               <button
-                title="Toggle tools"
+                title={tr('Toggle tools')}
                 onClick={() =>
                   set({
                     showLeft: !s.showLeft,
@@ -248,16 +258,16 @@ function Studio() {
               >
                 <PanelLeft />
               </button>
-              <button title="Levels" onClick={() => set({ dialog: 'level' })}>
+              <button title={tr('Levels')} onClick={() => set({ dialog: 'level' })}>
                 {p.levels[s.i].name}
                 <ChevronDown />
               </button>
               <div className="spacer" />
-              <button title="Focus mode" onClick={() => set({ focus: !s.focus })}>
+              <button title={tr('Focus mode')} onClick={() => set({ focus: !s.focus })}>
                 {s.focus ? <Minimize /> : <Maximize />}
               </button>
               <button
-                title="Toggle properties"
+                title={tr('Toggle properties')}
                 onClick={() =>
                   set({
                     showRight: !s.showRight,
@@ -276,30 +286,36 @@ function Studio() {
         {show && s.showRight && <Right />}
       </div>
       <div className="bottom">
-        <button title="Projects" onClick={() => set({ dialog: 'projects' })}>
+        <button title={tr('Projects')} onClick={() => set({ dialog: 'projects' })}>
           <FolderOpen />
-          Projects
+          {tr('Projects')}
         </button>
         <i />
         <span>
           {mode === 'Plan'
-            ? hints[tool] || 'Click to place · R rotates · Shift repeats'
+            ? tr(hints[tool] || 'Click to place · R rotates · Shift repeats')
             : mode === '3D'
-              ? 'Drag to orbit · Right-drag to pan · Select, then drag to move'
-              : 'Drawings generated from current project'}
+              ? tr('Drag to orbit · Right-drag to pan · Select, then drag to move')
+              : tr('Drawings generated from current project')}
         </span>
         <div className="spacer" />
-        <button onClick={() => set({ dark: !s.dark })} title="Toggle theme">
+        <LanguagePicker />
+        <button onClick={() => set({ dark: !s.dark })} title={tr('Toggle theme')}>
           {s.dark ? <Sun /> : <Moon />}
         </button>
-        <button title="Guide" onClick={() => set({ dialog: 'help' })}>
-          <CircleHelp /> Guide
+        <button title={tr('Guide')} onClick={() => set({ dialog: 'help' })}>
+          <CircleHelp /> {tr('Guide')}
         </button>
       </div>
     </main>
   )
 }
 function App() {
+  const locale = useSyncExternalStore(subscribeLanguage, language)
+  useLayoutEffect(() => {
+    document.documentElement.lang = locale
+    document.title = tr('Habitat — Architectural Studio')
+  }, [locale])
   const { home, toast, dark } = useStore()
   useEffect(() => {
     const confirm = (e: BeforeUnloadEvent) => {
@@ -322,7 +338,7 @@ function App() {
       <Dialogs />
       {toast && (
         <div className="toast" role="status">
-          {toast}
+          {tr(toast)}
         </div>
       )}
     </div>

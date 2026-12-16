@@ -1,3 +1,4 @@
+import { isComposing } from './locale'
 import { savedQuality, type Quality } from './scene/quality'
 import { resolveLinks } from './model/links'
 import { turn } from './model/layout'
@@ -329,6 +330,7 @@ export function rotate() {
   if (es.length && es.every((e) => 'r' in e)) update(changed(current(), turn(es, 90)))
 }
 export function keyboard(e: KeyboardEvent) {
+  if (isComposing(e)) return
   const s = get(),
     key = e.key.toLowerCase(),
     mod = e.metaKey || e.ctrlKey

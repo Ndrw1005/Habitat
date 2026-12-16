@@ -1,3 +1,5 @@
+import { tr, isComposing, matchesLabel, isChinese } from '../locale'
+import { roomName, materialName } from '../locale/names'
 import { qualityOptions } from '../scene/quality'
 import { jointCount } from '../model/junctions'
 import { FinishChip } from './Finish'
@@ -67,7 +69,7 @@ import {
   type Tool,
   type Layer,
 } from '../store'
-import { catalog, makeItem } from '../model/catalog'
+import { catalog, makeItem, objectName } from '../model/catalog'
 import {
   fmt,
   elevation,
@@ -142,7 +144,7 @@ export function Section({
       <div className="sectionTitle">
         <button aria-expanded={!hide} onClick={() => toggle(!hide)}>
           <ChevronDown className={hide ? 'fold' : ''} />
-          {name}
+          {tr(name)}
         </button>
         {action}
       </div>
@@ -171,17 +173,18 @@ export function Input({
   const display = typeof value === 'string' ? value : round(value * factor)
   return (
     <label className="field">
-      <span>{name}</span>
+      <span>{tr(name)}</span>
       <span className="entry">
         <input
           key={display}
-          aria-label={name}
+          aria-label={tr(name)}
           type={typeof value === 'number' ? 'number' : 'text'}
           defaultValue={display}
           min={min}
           max={max}
           step={step}
           onKeyDown={(e) => {
+            if (isComposing(e.nativeEvent)) return
             if (e.key === 'Enter') e.currentTarget.blur()
             if (e.key === 'Escape') {
               e.currentTarget.value = String(display)
@@ -214,10 +217,12 @@ export function Pick({
 }) {
   return (
     <label className="field">
-      <span>{name}</span>
-      <select aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
+      <span>{tr(name)}</span>
+      <select aria-label={tr(name)} value={value} onChange={(e) => onChange(e.target.value)}>
         {values.map((v) => (
-          <option key={v}>{v}</option>
+          <option key={v} value={v}>
+            {tr(v)}
+          </option>
         ))}
       </select>
     </label>
@@ -234,7 +239,7 @@ export function Check({
 }) {
   return (
     <label className="field">
-      <span>{name}</span>
+      <span>{tr(name)}</span>
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
     </label>
   )
@@ -259,7 +264,7 @@ export function Range({
   return (
     <label className="range">
       <span>
-        {name}
+        {tr(name)}
         <b>
           {round(value, 2)}
           {unit}
@@ -282,7 +287,7 @@ function Levels() {
     <Section
       name="Levels"
       action={
-        <button title="Manage levels" onClick={() => set({ dialog: 'level' })}>
+        <button title={tr('Manage levels')} onClick={() => set({ dialog: 'level' })}>
           <Plus />
         </button>
       }
@@ -307,8 +312,8 @@ function Library() {
   return (
     <>
       <input
-        placeholder="Search objects…"
-        aria-label="Search objects"
+        placeholder={tr('Search objects…')}
+        aria-label={tr('Search objects')}
         className="search"
         value={query}
         onChange={(e) => search(e.target.value)}
@@ -321,7 +326,12 @@ function Library() {
       ].map(([label, a, b]) => {
         const list = kinds
           .slice(+a, +b)
-          .filter((k) => (catalog[k][0] + k).toLowerCase().includes(query.toLowerCase()))
+          .filter(
+            (k) =>
+              matchesLabel(catalog[k][0], query) ||
+              matchesLabel(objectName(catalog[k][0]), query) ||
+              k.includes(query.trim().toLowerCase()),
+          )
         return !list.length ? null : (
           <Section name={String(label)} key={label}>
             <div className="library">
@@ -359,11 +369,17 @@ function LayersPanel() {
       <Section name="Visibility">
         {layers.map((k) => (
           <div className="row layer" key={k}>
-            <span>{k}</span>
-            <button title={'Lock ' + k} onClick={() => set({ locked: toggle(k, locked), sel: [] })}>
+            <span>{tr(k)}</span>
+            <button
+              title={tr('Lock') + ' ' + tr(k)}
+              onClick={() => set({ locked: toggle(k, locked), sel: [] })}
+            >
               {locked.includes(k) ? <Lock /> : <LockOpen />}
             </button>
-            <button title={'Toggle ' + k} onClick={() => set({ hidden: toggle(k, hidden), sel: [] })}>
+            <button
+              title={tr('Toggle') + ' ' + tr(k)}
+              onClick={() => set({ hidden: toggle(k, hidden), sel: [] })}
+            >
               {hidden.includes(k) ? <EyeOff /> : <Eye />}
             </button>
           </div>
@@ -382,7 +398,7 @@ function LayersPanel() {
             onClick={() => select([e.id])}
           >
             {e.name}
-            <small>{e.type}</small>
+            <small>{tr(e.type)}</small>
           </button>
         ))}
       </Section>
@@ -404,7 +420,7 @@ export function Left() {
         ).map(([id, label, Icon]) => (
           <button key={id} onClick={() => set({ left: id })} className={left === id ? 'on' : ''}>
             <Icon />
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>
@@ -417,12 +433,12 @@ export function Left() {
                 {tools.map(([id, label, Icon, key]) => (
                   <button
                     key={id}
-                    title={label + (key ? ' (' + key + ')' : '')}
+                    title={tr(label) + (key ? ' (' + key + ')' : '')}
                     className={tool === id ? 'active' : ''}
                     onClick={() => choose(id)}
                   >
                     <Icon />
-                    {label}
+                    {tr(label)}
                     <kbd>{key}</kbd>
                   </button>
                 ))}
@@ -433,12 +449,12 @@ export function Left() {
                 {(['column', 'deck', 'tree', 'sofa'] as Kind[]).map((id) => (
                   <button key={id} className={tool === id ? 'active' : ''} onClick={() => choose(id)}>
                     <Plus />
-                    {catalog[id][0]}
+                    {objectName(catalog[id][0])}
                   </button>
                 ))}
               </div>
               <button className="wide" onClick={() => set({ left: 'library' })}>
-                Browse library <ArrowUpRight />
+                {tr('Browse library')} <ArrowUpRight />
               </button>
             </Section>
           </>
@@ -478,11 +494,11 @@ function Properties() {
           />
           <div className="stats">
             <span>
-              <small>Net area</small>
+              <small>{tr('Net area')}</small>
               {fmt(m.net, u, 2, 1)}
             </span>
             <span>
-              <small>Rooms</small>
+              <small>{tr('Rooms')}</small>
               {p.levels.reduce((v, q) => v + interior(q).length, 0)}
             </span>
           </div>
@@ -490,7 +506,7 @@ function Properties() {
         <Section
           name="Current level"
           action={
-            <button title="Manage levels" onClick={() => set({ dialog: 'level' })}>
+            <button title={tr('Manage levels')} onClick={() => set({ dialog: 'level' })}>
               <Layers />
             </button>
           }
@@ -505,8 +521,10 @@ function Properties() {
           />
           {l.miter && (
             <p className="jointHint">
-              {jointCount(l)} fitted wall joints. Short returns, nearby openings and changes in height
-              can keep square ends.
+              {jointCount(l)}{' '}
+              {tr(
+                'fitted wall joints. Short returns, nearby openings and changes in height can keep square ends.',
+              )}
             </p>
           )}
           <Input name="Base datum" value={p.base} unit={u} onChange={(v) => commit({ ...p, base: v })} />
@@ -536,7 +554,7 @@ function Properties() {
             onChange={(v) => commit({ ...p, site: { ...p.site, aspect: v } })}
           />
           <div className="field">
-            <span>Plot area</span>
+            <span>{tr('Plot area')}</span>
             <b>{fmt(m.site, u, 2, 1)}</b>
           </div>
           {p.site.boundary && (
@@ -546,18 +564,18 @@ function Properties() {
                 commit({ ...p, site: { ...p.site, boundary: undefined, center: undefined } })
               }
             >
-              Reset rectangular plot
+              {tr('Reset rectangular plot')}
             </button>
           )}
           <label className="field">
-            <span>Ground</span>
+            <span>{tr('Ground')}</span>
             <select
               value={p.site.mat}
               onChange={(e) => commit({ ...p, site: { ...p.site, mat: e.target.value } })}
             >
               {Object.entries(p.materials).map(([id, m]) => (
                 <option key={id} value={id}>
-                  {m.name}
+                  {materialName(id, m)}
                 </option>
               ))}
             </select>
@@ -572,11 +590,18 @@ function Properties() {
                 r.tag
                   ? select([r.tag.id])
                   : addEntities([
-                      { id: uid(), type: 'room', name: r.name, mat: r.mat, p: r.p, usage: 'Interior' },
+                      {
+                        id: uid(),
+                        type: 'room',
+                        name: roomName(r),
+                        mat: r.mat,
+                        p: r.p,
+                        usage: 'Interior',
+                      },
                     ])
               }
             >
-              {r.name}
+              {roomName(r)}
               <small>{fmt(r.area, u, 2, 1)}</small>
             </button>
           ))}
@@ -605,18 +630,18 @@ function Properties() {
   return (
     <>
       <Section
-        name={es.length > 1 ? es.length + ' selected' : e.type}
+        name={es.length > 1 ? tr('{count} selected', { count: es.length }) : e.type}
         action={
           <div className="row">
             {!attached && es.every((e) => 'r' in e) && (
-              <button title="Rotate (R)" onClick={rotate}>
+              <button title={tr('Rotate (R)')} onClick={rotate}>
                 <RotateCw />
               </button>
             )}
-            <button title="Duplicate" onClick={duplicate}>
+            <button title={tr('Duplicate')} onClick={duplicate}>
               <Copy />
             </button>
-            <button title="Delete" onClick={erase}>
+            <button title={tr('Delete')} onClick={erase}>
               <Trash2 />
             </button>
           </div>
@@ -626,7 +651,7 @@ function Properties() {
           <>
             <button className="wide" onClick={() => set({ dialog: 'pattern' })}>
               <Columns2 />
-              Repeat objects
+              {tr('Repeat objects')}
             </button>
             {es.length === 1 && e.type === 'item' && dockable.has(e.kind) && (
               <button
@@ -637,7 +662,7 @@ function Properties() {
                   else notify('No wall is long enough for this object.')
                 }}
               >
-                Align to nearest wall
+                {tr('Align to nearest wall')}
               </button>
             )}
           </>
@@ -669,15 +694,15 @@ function Properties() {
                 />
                 {num('Thickness', 't')}
                 <label className="field">
-                  <span>Right face</span>
+                  <span>{tr('Right face')}</span>
                   <select
                     value={e.back || ''}
                     onChange={(ev) => change('back', ev.target.value || undefined)}
                   >
-                    <option value="">Same finish</option>
+                    <option value="">{tr('Same finish')}</option>
                     {Object.entries(p.materials).map(([id, v]) => (
                       <option key={id} value={id}>
-                        {v.name}
+                        {materialName(id, v)}
                       </option>
                     ))}
                   </select>
@@ -686,11 +711,11 @@ function Properties() {
                 {!!e.h && num('Height', 'h')}
                 <button className="wide" onClick={() => update(split(l, e))}>
                   <Split />
-                  Split at midpoint
+                  {tr('Split at midpoint')}
                 </button>
                 <button className="wide" onClick={() => set({ dialog: 'facade' })}>
                   <Columns2 />
-                  Window array
+                  {tr('Window array')}
                 </button>
               </>
             )}
@@ -727,7 +752,8 @@ function Properties() {
             {e.type === 'item' && e.stairCut && (
               <>
                 <p>
-                  Follows the stair on {p.levels[i - 1].name}. Detach to edit its shape independently.
+                  {tr('Follows the stair on')} {p.levels[i - 1].name}
+                  {tr('. Detach to edit its shape independently.')}
                 </p>
                 <Input
                   name="Edge gap"
@@ -742,10 +768,10 @@ function Properties() {
                     select([e.stairCut!.stair])
                   }}
                 >
-                  Select stair below
+                  {tr('Select stair below')}
                 </button>
                 <button className="wide" onClick={() => change('stairCut', undefined)}>
-                  Detach opening
+                  {tr('Detach opening')}
                 </button>
               </>
             )}
@@ -762,13 +788,16 @@ function Properties() {
                 )}
                 {e.type === 'item' && e.matchLevel ? (
                   <div className="field">
-                    <span>Height</span>
+                    <span>{tr('Height')}</span>
                     <b>{fmt(e.h, u)}</b>
                   </div>
                 ) : (
                   num(e.type === 'roof' ? 'Thickness' : 'Height', 'h')
                 )}
-                {num(e.type === 'roof' ? 'Above level' : 'Elevation', 'z')}
+                {num(
+                  e.type === 'roof' ? 'Above level' : isChinese() ? 'Height above level' : 'Elevation',
+                  'z',
+                )}
                 {num('Rotation', 'r', '°')}
                 {e.type === 'roof' ? (
                   <>
@@ -829,14 +858,14 @@ function Properties() {
                           }
                         }}
                       >
-                        Convert to plot boundary
+                        {tr('Convert to plot boundary')}
                       </button>
                     )}
                     <button
                       className="wide"
                       onClick={() => change('z', round(gradeAt(p.site, e.p) - elevation(p, i)))}
                     >
-                      Set base to terrain
+                      {tr('Set base to terrain')}
                     </button>
                     {e.kind === 'stair' && (
                       <>
@@ -870,14 +899,16 @@ function Properties() {
                           onChange={(v) => change('rails', v)}
                         />
                         <p>
-                          Rise {fmt(e.h / e.count, u)} · Min. run {fmt(stairLayout(e).run, u)}
+                          {tr('Rise')} {fmt(e.h / e.count, u)} {tr('· Min. run')}{' '}
+                          {fmt(stairLayout(e).run, u)}
                         </p>
                         {p.levels[i + 1] &&
                           (cut ? (
                             <>
                               <p>
-                                The linked opening follows this stair. Deleting the stair closes its
-                                opening.
+                                {tr(
+                                  'The linked opening follows this stair. Deleting the stair closes its opening.',
+                                )}
                               </p>
                               <button
                                 className="wide"
@@ -886,12 +917,12 @@ function Properties() {
                                   select([cut.id])
                                 }}
                               >
-                                Select opening above
+                                {tr('Select opening above')}
                               </button>
                             </>
                           ) : (
                             <button className="wide" onClick={() => commit(makeCut(p, i, e))}>
-                              Cut slab above
+                              {tr('Cut slab above')}
                             </button>
                           ))}
                       </>
@@ -913,11 +944,11 @@ function Properties() {
                 {r ? (
                   <>
                     <p>
-                      Area {fmt(r.area, u, 2)}
+                      {tr('Area')} {fmt(r.area, u, 2)}
                       <br />
-                      Perimeter {fmt(r.perimeter, u)}
+                      {tr('Perimeter')} {fmt(r.perimeter, u)}
                       <br />
-                      Volume {fmt(volumeOf(p, l, r), u, 3)}
+                      {tr('Volume')} {fmt(volumeOf(p, l, r), u, 3)}
                     </p>
                     {e.usage === 'Interior' && (
                       <>
@@ -942,7 +973,7 @@ function Properties() {
                               onChange={(height) => change('ceiling', { ...e.ceiling, height })}
                             />
                             <label className="field">
-                              <span>Ceiling finish</span>
+                              <span>{tr('Ceiling finish')}</span>
                               <select
                                 value={e.ceiling.mat}
                                 onChange={(ev) =>
@@ -951,14 +982,14 @@ function Properties() {
                               >
                                 {Object.entries(p.materials).map(([id, m]) => (
                                   <option key={id} value={id}>
-                                    {m.name}
+                                    {materialName(id, m)}
                                   </option>
                                 ))}
                               </select>
                             </label>
                             <p>
-                              Ceiling area {fmt(ceiling(p, l, r)!.area, u, 2)}. Openings above are left
-                              clear. Hide roofs to see inside.
+                              {tr('Ceiling area')} {fmt(ceiling(p, l, r)!.area, u, 2)}
+                              {tr('. Openings above are left clear. Hide roofs to see inside.')}
                             </p>
                           </>
                         )}
@@ -967,12 +998,12 @@ function Properties() {
                     {e.usage === 'Interior' && (
                       <button className="wide" onClick={() => set({ dialog: 'arrange' })}>
                         <Armchair />
-                        Suggest furniture
+                        {tr('Suggest furniture')}
                       </button>
                     )}
                   </>
                 ) : (
-                  <p>Room marker outside enclosure</p>
+                  <p>{tr('Room marker outside enclosure')}</p>
                 )}
               </>
             )}
@@ -991,7 +1022,7 @@ function Properties() {
                 }}
               >
                 <Merge />
-                Merge walls
+                {tr('Merge walls')}
               </button>
             )}
             {allItems && (
@@ -1010,7 +1041,7 @@ function Properties() {
                     }}
                   >
                     <Group />
-                    Group
+                    {tr('Group')}
                   </button>
                   <button
                     className="wide"
@@ -1024,16 +1055,16 @@ function Properties() {
                     }
                   >
                     <Ungroup />
-                    Ungroup
+                    {tr('Ungroup')}
                   </button>
                 </div>
                 {[0, 1].map((a) => (
                   <div key={a} className="row">
                     <button className="wide" onClick={() => align(a)}>
-                      Align {a ? 'Y' : 'X'}
+                      {tr('Align')} {a ? 'Y' : 'X'}
                     </button>
                     <button className="wide" onClick={() => align(a, true)}>
-                      Space {a ? 'Y' : 'X'}
+                      {tr('Space')} {a ? 'Y' : 'X'}
                     </button>
                   </div>
                 ))}
@@ -1070,7 +1101,7 @@ function Properties() {
         <Section
           name={e.type === 'room' ? 'Floor finish' : 'Material'}
           action={
-            <button title="Edit material" onClick={() => set({ dialog: 'material' })}>
+            <button title={tr('Edit material')} onClick={() => set({ dialog: 'material' })}>
               <Settings2 />
             </button>
           }
@@ -1078,8 +1109,8 @@ function Properties() {
           <div className="swatches">
             {Object.entries(p.materials).map(([id, m]) => (
               <button
-                aria-label={m.name}
-                title={m.name}
+                aria-label={materialName(id, m)}
+                title={materialName(id, m)}
                 className={e.mat === id ? 'chosen' : ''}
                 key={id}
                 style={{ backgroundColor: m.color }}
@@ -1097,7 +1128,7 @@ function Properties() {
             ))}
           </div>
           <button className="listButton" onClick={() => set({ dialog: 'material' })}>
-            {p.materials[e.mat].name}
+            {materialName(e.mat, p.materials[e.mat])}
             <ArrowUpRight />
           </button>
         </Section>
@@ -1119,7 +1150,7 @@ function Light() {
         onChange={(v) => sun({ sky: v })}
       />
       <label className="field">
-        <span>Date</span>
+        <span>{tr('Date')}</span>
         <input
           type="date"
           value={day.toISOString().slice(0, 10)}
@@ -1147,15 +1178,16 @@ function Light() {
             className={day === p.sun.day ? 'active' : ''}
             onClick={() => sun({ day, sky: 'Clear' })}
           >
-            {['Mar', 'Jun', 'Sep', 'Dec'][j]}
+            {tr(['Mar', 'Jun', 'Sep', 'Dec'][j])}
           </button>
         ))}
       </div>
       <p>
-        Altitude {round(altitude, 1)}° · Azimuth {round(azimuth, 1)}°
+        {tr('Altitude')} {round(altitude, 1)}
+        {tr('° · Azimuth')} {round(azimuth, 1)}°
       </p>
       <label className="field">
-        <span>Lighting</span>
+        <span>{tr('Lighting')}</span>
         <select
           value=""
           onChange={(e) => {
@@ -1167,10 +1199,10 @@ function Light() {
               })
           }}
         >
-          <option value="">Time presets</option>
+          <option value="">{tr('Time presets')}</option>
           {['Morning', 'Noon', 'Late afternoon', 'Dusk', 'Night'].map((k, j) => (
             <option key={k} value={[8, 12, 16.5, 18.5, 21][j]}>
-              {k}
+              {tr(k)}
             </option>
           ))}
         </select>
@@ -1196,11 +1228,11 @@ function Envelope() {
   return (
     <>
       <div className="field">
-        <span>Exterior faces</span>
+        <span>{tr('Exterior faces')}</span>
         <b>{fmt(m.total, p.units, 2, 1)}</b>
       </div>
       <div className="field">
-        <span>Glass / facade</span>
+        <span>{tr('Glass / facade')}</span>
         <b>{round(m.ratio * 100, 1)}%</b>
       </div>
       {values.map((side, i) => (
@@ -1212,8 +1244,10 @@ function Envelope() {
           <b>{fmt(side.glazed, p.units, 2, 1)}</b>
         </div>
       ))}
-      <p>Glazing by orientation, including sliding and glass doors. Inferred from room boundaries.</p>
-      <h4>Heat flow scenario</h4>
+      <p>
+        {tr('Glazing by orientation, including sliding and glass doors. Inferred from room boundaries.')}
+      </p>
+      <h4>{tr('Heat flow scenario')}</h4>
       <Range name="Wall U" min={0.1} max={4} step={0.05} unit=" W/m²K" value={uWall} onChange={wall} />
       <Range
         name="Glazing U"
@@ -1226,20 +1260,21 @@ function Envelope() {
       />
       <Range name="Temperature gap" min={0} max={45} unit=" K" value={delta} onChange={temperature} />
       <div className="field">
-        <span>Opaque</span>
+        <span>{tr('Opaque')}</span>
         <b>{round(m.opaquePower, 0)} W</b>
       </div>
       <div className="field">
-        <span>Glazing</span>
+        <span>{tr('Glazing')}</span>
         <b>{round(m.glazingPower, 0)} W</b>
       </div>
       <div className="field">
-        <span>Wall total</span>
+        <span>{tr('Wall total')}</span>
         <b>{round((m.opaquePower + m.glazingPower) / 1000, 2)} kW</b>
       </div>
       <p>
-        Illustrative U values × facade area × temperature gap. Vertical walls only, including below-grade
-        faces. Excludes air leaks, sun, roofs and thermal bridges. Unsuitable for equipment sizing.
+        {tr(
+          'Illustrative U values × facade area × temperature gap. Vertical walls only, including below-grade faces. Excludes air leaks, sun, roofs and thermal bridges. Unsuitable for equipment sizing.',
+        )}
       </p>
     </>
   )
@@ -1266,11 +1301,11 @@ function Analysis() {
           'Windows / walls': round(m.wwr * 100, 1) + '%',
         }).map(([k, v]) => (
           <div className="field" key={k}>
-            <span>{k}</span>
+            <span>{tr(k)}</span>
             <b>{v}</b>
           </div>
         ))}
-        <p>All levels and walls, including partitions. Concept estimates only.</p>
+        <p>{tr('All levels and walls, including partitions. Concept estimates only.')}</p>
       </Section>
       <Section name="Circulation">
         <Range
@@ -1300,15 +1335,15 @@ function Analysis() {
             })
           }
         >
-          {s.tool === 'route' ? 'Close route study' : 'Test clear paths'}
+          {s.tool === 'route' ? tr('Close route study') : tr('Test clear paths')}
         </button>
         <p>
-          Green shows clear floor around a circular footprint. Pick A and B to test a route. Rust marks
-          disconnected areas. Open doors, 1.95 m headroom at walls, one floor. Approximate grid, no code
-          check.
+          {tr(
+            'Green shows clear floor around a circular footprint. Pick A and B to test a route. Rust marks disconnected areas. Open doors, 1.95 m headroom at walls, one floor. Approximate grid, no code check.',
+          )}
         </p>
       </Section>
-      <Section name={'Checks · ' + warnings.length}>
+      <Section name={tr('Checks ·') + ' ' + warnings.length}>
         {warnings.length ? (
           warnings.map((w, j) => (
             <button
@@ -1319,12 +1354,12 @@ function Analysis() {
                 select([w.id])
               }}
             >
-              {w.text}
+              {tr(w.text)}
               <ArrowUpRight />
             </button>
           ))
         ) : (
-          <p>No flagged overlaps, free wall ends or stair conflicts. No code review.</p>
+          <p>{tr('No flagged overlaps, free wall ends or stair conflicts. No code review.')}</p>
         )}
       </Section>
       <Light />
@@ -1335,22 +1370,24 @@ function Analysis() {
         <Envelope />
       </Section>
       <Section name="Window sunlight">
-        <p>Estimated hours at opening center, both sides. Same-level wall shading only.</p>
+        <p>{tr('Estimated hours at opening center, both sides. Same-level wall shading only.')}</p>
         {windows.map(([id, label]) => (
           <button className="listButton" key={id} onClick={() => select([id])}>
-            {label}
+            {tr(label)}
           </button>
         ))}
       </Section>
       <Section name="Surface quantities">
         {[...m.quantities].map(([key, v]) => (
           <div key={key} className="field">
-            <span>{p.materials[key].name}</span>
+            <span>{materialName(key, p.materials[key])}</span>
             <b>{a(v)}</b>
           </div>
         ))}
         <p>
-          Room floors, ceiling linings and both wall faces less openings. Excludes end caps and reveals.
+          {tr(
+            'Room floors, ceiling linings and both wall faces less openings. Excludes end caps and reveals.',
+          )}
         </p>
       </Section>
     </>
@@ -1407,7 +1444,7 @@ function Views() {
           <div className="row seasons">
             {(['Front', 'Side', 'Above', 'Angle'] as const).map((k) => (
               <button key={k} onClick={() => active?.align(k)}>
-                {k}
+                {tr(k === 'Angle' && isChinese() ? 'View angle' : k)}
               </button>
             ))}
           </div>
@@ -1439,10 +1476,13 @@ function Views() {
             className="wide"
             onClick={() =>
               active &&
-              commit({ ...p, views: [...p.views, active.view('View ' + (p.views.length + 1))] })
+              commit({
+                ...p,
+                views: [...p.views, active.view(tr('View {n}', { n: p.views.length + 1 }))],
+              })
             }
           >
-            Save perspective
+            {tr('Save perspective')}
           </button>
         )}
         {!s.walking && <Tour />}
@@ -1455,7 +1495,7 @@ function Views() {
               {v.name}
             </button>
             <button
-              title="Delete camera"
+              title={tr('Delete camera')}
               onClick={() => commit({ ...p, views: p.views.filter((_, j) => j !== i) })}
             >
               <Trash2 />
@@ -1486,7 +1526,7 @@ export function Right() {
             onClick={() => set({ right: id, ...(id === 'view' ? { mode: '3D', tool: 'select' } : {}) })}
           >
             <Icon />
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { type Project, type Level, type Entity, fmt, elevation } from './schema'
 import { metrics, interior } from './analysis'
 import { footprint, bounds } from './geometry'
@@ -69,7 +70,13 @@ export function compareProjects(before: Project, after: Project) {
         left.slab !== right.slab ||
         left.name !== right.name ||
         datum(before, left) !== datum(after, right))
-    const suffix = !left ? ' · Added' : !right ? ' · Removed' : changed ? ' · Level edited' : ''
+    const suffix = !left
+      ? ' ' + tr('· Added')
+      : !right
+        ? ' ' + tr('· Removed')
+        : changed
+          ? ' ' + tr('· Level edited')
+          : ''
     return { left, right, id, name: (right ?? left)!.name + suffix }
   })
   const fields = (['site', 'materials', 'sun', 'views', 'description'] as const).filter(

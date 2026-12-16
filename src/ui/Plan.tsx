@@ -1,3 +1,5 @@
+import { tr, isComposing } from '../locale'
+import { roomName } from '../locale/names'
 import { PathMap, RouteInfo, useRoute } from './Circulation'
 import { dock } from '../model/layout'
 import { split } from '../model/operations'
@@ -67,6 +69,7 @@ export function Plan() {
       if (!popup.current?.contains(e.target as Node)) context(undefined)
     }
     const exit = (e: KeyboardEvent) => {
+      if (isComposing(e)) return
       if (e.key === 'Escape') {
         context(undefined)
         e.stopImmediatePropagation()
@@ -213,13 +216,19 @@ export function Plan() {
         return
       }
     } else
-      addEntities([{ id: uid(), type: 'dimension', a: anchor, b: q, mat: 'ink', name: 'Dimension' }])
+      addEntities([{ id: uid(), type: 'dimension', a: anchor, b: q, mat: 'ink', name: tr('Dimension') }])
     begin(undefined)
     type('')
   }
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (s.dialog || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+      if (isComposing(e)) return
+      if (
+        s.dialog ||
+        e.target instanceof HTMLSelectElement ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
         return
       if (tool === 'mass' && vertices.length && ['Enter', 'Backspace', 'Delete'].includes(e.key)) {
         e.preventDefault()
@@ -341,7 +350,7 @@ export function Plan() {
       return
     }
     if (tool === 'note') {
-      if (addEntities([{ type: 'note', a: q, b: q, mat: 'ink', name: 'Note', id: uid() }]))
+      if (addEntities([{ type: 'note', a: q, b: q, mat: 'ink', name: tr('Note'), id: uid() }]))
         set({ tool: 'select' })
       return
     }
@@ -357,7 +366,9 @@ export function Plan() {
       const r = geometry(l).rooms[Number(room)]
       if (r.tag) select([r.tag.id])
       else
-        addEntities([{ id: uid(), name: r.name, p: r.p, mat: r.mat, type: 'room', usage: 'Interior' }])
+        addEntities([
+          { id: uid(), name: roomName(r), p: r.p, mat: r.mat, type: 'room', usage: 'Interior' },
+        ])
       return
     }
     if (id) {
@@ -629,7 +640,7 @@ export function Plan() {
               <g transform={`translate(${cursor}) scale(${1 / scale})`}>
                 <circle r="4" fill={accent} />
                 <text x="12" y="-10" fontSize="12" fill={accent}>
-                  {hint}
+                  {tr(hint)}
                 </text>
               </g>
             )}
@@ -641,7 +652,7 @@ export function Plan() {
           ref={popup}
           className="contextMenu"
           role="group"
-          aria-label="Plan actions"
+          aria-label={tr('Plan actions')}
           style={{ left: menu.x, top: menu.y }}
           onContextMenu={(e) => e.preventDefault()}
           onClick={() => context(undefined)}
@@ -649,7 +660,7 @@ export function Plan() {
           {selected?.type === 'wall' && (
             <>
               <button onClick={() => update(split(l, selected, nearest(menu.p, [selected])!.u))}>
-                Split here
+                {tr('Split here')}
               </button>
               {(['door', 'window'] as const).map((kind) => (
                 <button
@@ -658,7 +669,7 @@ export function Plan() {
                     addEntities([makeOpening(selected.id, nearest(menu.p, [selected])!.u, kind)])
                   }
                 >
-                  Insert {kind} here
+                  {tr(kind === 'door' ? 'Insert door here' : 'Insert window here')}
                 </button>
               ))}
             </>
@@ -666,57 +677,57 @@ export function Plan() {
           {selected?.type === 'room' &&
             selected.usage === 'Interior' &&
             geometry(l).rooms.some((r) => r.tag?.id === selected.id) && (
-              <button onClick={() => set({ dialog: 'arrange' })}>Suggest furniture</button>
+              <button onClick={() => set({ dialog: 'arrange' })}>{tr('Suggest furniture')}</button>
             )}
           {!!sel.length && (
             <>
               {l.entities.filter((e) => sel.includes(e.id)).every((e) => 'r' in e) && (
                 <button onClick={rotate}>
-                  Rotate 90° <kbd>R</kbd>
+                  {tr('Rotate 90°')} <kbd>R</kbd>
                 </button>
               )}
               {l.entities.filter((e) => sel.includes(e.id)).every((e) => e.type === 'item') && (
-                <button onClick={() => set({ dialog: 'pattern' })}>Repeat objects</button>
+                <button onClick={() => set({ dialog: 'pattern' })}>{tr('Repeat objects')}</button>
               )}
-              <button onClick={copy}>Copy</button>
-              <button onClick={duplicate}>Duplicate</button>
-              <button onClick={erase}>Delete</button>
+              <button onClick={copy}>{tr('Copy')}</button>
+              <button onClick={duplicate}>{tr('Duplicate')}</button>
+              <button onClick={erase}>{tr('Delete')}</button>
             </>
           )}
           {!sel.length && (
             <>
               <button onClick={() => choose('wall')}>
-                Draw wall <kbd>W</kbd>
+                {tr('Draw wall')} <kbd>W</kbd>
               </button>
               <button onClick={() => choose('room')}>
-                Draw room <kbd>B</kbd>
+                {tr('Draw room')} <kbd>B</kbd>
               </button>
               <button onClick={() => choose('dimension')}>
-                Measure <kbd>M</kbd>
+                {tr('Measure')} <kbd>M</kbd>
               </button>
             </>
           )}
           {(!selected || selected.type === 'room') && (
-            <button onClick={() => startWalk([menu.p])}>Walk from here</button>
+            <button onClick={() => startWalk([menu.p])}>{tr('Walk from here')}</button>
           )}
-          {!!s.clipboard.length && <button onClick={paste}>Paste</button>}
+          {!!s.clipboard.length && <button onClick={paste}>{tr('Paste')}</button>}
           <button onClick={() => set({ fit: s.fit + 1 })}>
-            Fit {sel.length ? 'selection' : 'project'} <kbd>F</kbd>
+            {tr(sel.length ? 'Fit selection' : 'Fit project')} <kbd>F</kbd>
           </button>
         </div>
       )}
       {!s.guided && l.entities.length === 0 && tool === 'select' && (
         <div className="starter">
-          <strong>Sketch the first room</strong>
-          <p>Choose two opposite corners, or click once and enter width,depth.</p>
+          <strong>{tr('Sketch the first room')}</strong>
+          <p>{tr('Choose two opposite corners, or click once and enter width,depth.')}</p>
           <button className="primary" onClick={() => choose('room')}>
-            Draw a room <kbd>B</kbd>
+            {tr('Draw a room')} <kbd>B</kbd>
           </button>
         </div>
       )}
       <div
         className="compass"
-        title="Project north"
+        title={tr('Project north')}
         style={{ transform: 'rotate(' + p.site.north + 'deg)' }}
       >
         N
@@ -731,15 +742,15 @@ export function Plan() {
       {s.exposureMap && (
         <button className="heatLegend" onClick={() => set({ exposureMap: false })}>
           {exposure === undefined ? (
-            'Projecting shadows…'
+            tr('Projecting shadows…')
           ) : exposure === null ? (
-            'Study unavailable'
+            tr('Study unavailable')
           ) : !exposure.cells.length ? (
-            'No enclosed floor to sample'
+            tr('No enclosed floor to sample')
           ) : (
             <>
-              0 h <span /> 6+ h　{Math.round(exposure.lit * 100)}% sunlit · {exposure.mean.toFixed(1)} h
-              mean
+              {tr('0 h')} <span /> {tr('6+ h')}　{Math.round(exposure.lit * 100)}
+              {tr('% sunlit ·')} {exposure.mean.toFixed(1)} {tr('h mean')}
             </>
           )}
           　×
@@ -747,16 +758,20 @@ export function Plan() {
       )}
       {anchor && (
         <div className="precision">
-          {typed || 'Type length or Δx,Δy'} · {p.units} ↵
+          {typed || tr('Type length or Δx,Δy')} · {p.units} ↵
         </div>
       )}
       <div className="viewbar">
-        <button title="Snap (G)" className={snap ? 'active' : ''} onClick={() => set({ snap: !snap })}>
+        <button
+          title={tr('Snap (G)')}
+          className={snap ? 'active' : ''}
+          onClick={() => set({ snap: !snap })}
+        >
           <Magnet />
         </button>
         <select
-          title="Grid interval"
-          aria-label="Grid interval"
+          title={tr('Grid interval')}
+          aria-label={tr('Grid interval')}
           value={grid}
           onChange={(e) => set({ grid: Number(e.target.value) })}
         >
@@ -767,13 +782,13 @@ export function Plan() {
           ))}
         </select>
         <i />
-        <button title="Zoom out" onClick={() => zoom(clamp(scale / 1.25, 3, 650))}>
+        <button title={tr('Zoom out')} onClick={() => zoom(clamp(scale / 1.25, 3, 650))}>
           <Minus />
         </button>
-        <button title="Fit selection or project (F)" onClick={() => set({ fit: s.fit + 1 })}>
+        <button title={tr('Fit selection or project (F)')} onClick={() => set({ fit: s.fit + 1 })}>
           <Scan />
         </button>
-        <button title="Zoom in" onClick={() => zoom(clamp(scale * 1.25, 3, 650))}>
+        <button title={tr('Zoom in')} onClick={() => zoom(clamp(scale * 1.25, 3, 650))}>
           <Plus />
         </button>
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { makeItem } from './catalog'
 import { type Project, type Item, type Level, type Entity } from './schema'
 import { dist, eps } from './geometry'
@@ -29,7 +30,7 @@ export function makeCut(p: Project, i: number, stair: Item, gap = 0.05) {
   if (stair.kind !== 'stair' || !upper || linkedCut(p, i, stair.id))
     throw Error('Select a stair with an uncut level above.')
   const cut = sync(
-    makeItem('void', stair.p, { name: 'Stair opening', stairCut: { stair: stair.id, gap } }),
+    makeItem('void', stair.p, { name: tr('Stair opening'), stairCut: { stair: stair.id, gap } }),
     stair,
   )
   return {

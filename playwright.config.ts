@@ -13,6 +13,7 @@ export default defineConfig({
   expect: { timeout: process.env.CI ? 35000 : 12000 },
   use: {
     baseURL,
+    locale: 'en-US',
     actionTimeout: process.env.CI ? 60000 : 30000,
     viewport: { width: 1440, height: 900 },
     browserName,

@@ -1,3 +1,6 @@
+import { tr, isChinese } from '../locale'
+import { roomName, materialName } from '../locale/names'
+import { fitText, wrapText } from '../locale/typography'
 import { ceiling } from '../model/ceilings'
 import { path } from './Drawing'
 import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/documentation'
@@ -33,14 +36,6 @@ const ink = '#272c29',
   mute = '#70776e',
   orange = '#d3572b',
   line = '#d3d6ce'
-function words(text: string, len: number) {
-  const result: string[] = []
-  for (const w of text.split(/\s+/)) {
-    if (!result.length || result.at(-1)!.length + w.length > len) result.push(w)
-    else result[result.length - 1] += ' ' + w
-  }
-  return result
-}
 function Frame({
   p,
   i,
@@ -156,7 +151,7 @@ function Frame({
                       {(z <= 0 ? '+' : '') + fmt(-z, p.units)}
                     </text>
                     <text x={x + 0.14} y={z + 0.34} fontSize={11 / scale} fill={mute}>
-                      {l.name.slice(0, 16)}
+                      {fitText(l.name, 16)}
                     </text>
                     <Dim
                       a={[b.x, z - l.height]}
@@ -225,11 +220,11 @@ function Frame({
                     strokeWidth={3 / scale}
                     paintOrder="stroke"
                   >
-                    <text y={-8 / scale}>{r.name}</text>
+                    <text y={-8 / scale}>{roomName(r)}</text>
                     <text y={11 / scale}>
                       {c
-                        ? fmt(c.height, p.units) + ' · ' + p.materials[c.mat].name
-                        : 'No suspended lining'}
+                        ? fmt(c.height, p.units) + ' · ' + materialName(c.mat, p.materials[c.mat])
+                        : tr('No suspended lining')}
                     </text>
                   </g>
                 </g>
@@ -273,7 +268,7 @@ function Frame({
       </svg>
       {ratio > 0 && (
         <text x={w - 12} y={h - 9} textAnchor="end" fontSize={13} fill={mute}>
-          1 : {ratio}　/　A3 at 100%
+          1 : {ratio}　{tr('/ A3 at 100%')}
         </text>
       )}
       <g transform={`translate(12 ${h - 12})`} fontSize="11">
@@ -300,12 +295,14 @@ function table(p: Project, group: string) {
     marks = openingMarks(p)
   if (group === 'Rooms')
     return [
-      ['Space', 'Level', 'Finish', 'Perimeter', 'Area', 'Volume'],
+      [isChinese() ? 'Space (room)' : 'Space', 'Level', 'Finish', 'Perimeter', 'Area', 'Volume'].map(
+        (v) => tr(v),
+      ),
       ...p.levels.flatMap((l) =>
         interior(l).map((r) => [
-          r.name,
+          roomName(r),
           l.name,
-          p.materials[r.mat].name,
+          materialName(r.mat, p.materials[r.mat]),
           fmt(r.perimeter, u),
           fmt(r.area, u, 2),
           fmt(volumeOf(p, l, r), u, 3),
@@ -314,22 +311,22 @@ function table(p: Project, group: string) {
     ]
   if (group === 'Materials')
     return [
-      ['Finish', 'Scope', 'Area'],
+      ['Finish', 'Scope', 'Area'].map((v) => tr(v)),
       ...[...metrics(p).quantities].map(([key, v]) => [
-        p.materials[key].name,
-        'Walls, floors and ceilings',
+        materialName(key, p.materials[key]),
+        tr('Walls, floors and ceilings'),
         fmt(v, u, 2),
       ]),
     ]
   return [
-    ['ID', 'Level', 'Type', 'Width', 'Height', 'Sill', 'Area'],
+    ['ID', 'Level', 'Type', 'Width', 'Height', 'Sill', 'Area'].map((v) => tr(v)),
     ...p.levels.flatMap((l) =>
       openings(l)
         .filter((o) => o.type === (group === 'Doors' ? 'door' : 'window'))
         .map((o) => [
           marks.get(o.id)!,
           l.name,
-          o.style,
+          tr(o.style),
           fmt(o.w, u),
           fmt(o.h, u),
           fmt(o.z, u),
@@ -346,7 +343,7 @@ function SectionPreview({ p, i, dir, cut }: { p: Project; i: number; dir: number
   return (
     <svg
       className="cutPreview"
-      aria-label="Section position on plan"
+      aria-label={tr('Section position on plan')}
       viewBox={[b.x, b.y, b.w, b.d].join(' ')}
     >
       <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />
@@ -437,9 +434,9 @@ export function Sheets() {
       data,
       p.name +
         ' ' +
-        kind +
+        tr(kind) +
         ' ' +
-        (schedule ? group : kind === 'Elevation' || kind === 'Section' ? direction : l.name) +
+        (schedule ? tr(group) : kind === 'Elevation' || kind === 'Section' ? tr(direction) : l.name) +
         '.svg',
       'image/svg+xml',
     )
@@ -453,17 +450,17 @@ export function Sheets() {
       l = p.levels[i]
     const rows = schedule ? table(p, group) : [],
       pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
-    const direction = directions[dir]
+    const direction = tr(directions[dir])
     const subtitle = axon
       ? exploded
-        ? 'Exploded axonometric'
-        : 'Axonometric'
+        ? tr('Exploded axonometric')
+        : tr('Axonometric')
       : portfolio
-        ? 'Design study'
+        ? tr('Design study')
         : schedule
-          ? group
+          ? tr(group)
           : kind === 'Section'
-            ? direction + ' · Cut ' + cut + ' m'
+            ? tr('{direction} · Cut {cut} m', { direction, cut })
             : kind === 'Elevation'
               ? direction
               : l.name
@@ -477,16 +474,16 @@ export function Sheets() {
         width="420mm"
         height="297mm"
         viewBox="0 0 1260 891"
-        fontFamily="Arial, sans-serif"
+        fontFamily="Arial, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
         fill={ink}
       >
         <rect width="1260" height="891" fill="#fff" />
         <path stroke={line} d="M45 102H1215M45 811H1215" />
         <text x="45" y="75" fontSize="37" letterSpacing="-1.7">
-          {(title || p.name).slice(0, 46)}
+          {fitText(title || p.name, 46)}
         </text>
         <text x="1215" y="68" textAnchor="end" fontSize="14" fontWeight="bold" letterSpacing="2">
-          {kind.toUpperCase()}　 /　 A–
+          {tr(kind).toUpperCase()}　 /　 A–
           {(packet && kind === 'Portfolio') || number > 0 ? String(number + 1).padStart(2, '0') : key}
         </text>
         {axon ? (
@@ -494,7 +491,7 @@ export function Sheets() {
             <image x="45" y="118" width="1170" height="680" href={render} />
           ) : (
             <text x="45" y="150">
-              WebGL required for axonometric views
+              {tr('WebGL required for axonometric views')}
             </text>
           )
         ) : portfolio ? (
@@ -516,9 +513,9 @@ export function Sheets() {
               />
             )}
             <text x={rx} y="652" fontSize="14" letterSpacing="1.4" fill={orange}>
-              01　/　DESIGN INTENT
+              {tr('01 / DESIGN INTENT')}
             </text>
-            {words(text, 82)
+            {wrapText(text, 82)
               .slice(0, 5)
               .map((v, j) => (
                 <text key={j} x={rx} y={683 + j * 23} fontFamily="Georgia,serif" fontSize="17">
@@ -537,12 +534,12 @@ export function Sheets() {
               cut={cut}
             />
             <text x={sx} y="513" fontSize="14" letterSpacing="1.4" fill={orange}>
-              02　/　{l.name.toUpperCase().slice(0, 26)}
+              02　/　{fitText(l.name.toUpperCase(), 26)}
             </text>
             {['Net area', 'Footprint', 'Levels'].map((v, j) => (
               <g transform={`translate(${sx + j * 145} 555)`} key={v}>
                 <text fontSize="13" fill={mute}>
-                  {v}
+                  {tr(v)}
                 </text>
                 <text fontSize="21" y="29">
                   {[fmt(m.net, p.units, 2, 1), fmt(m.footprint, p.units, 2, 1), p.levels.length][j]}
@@ -573,7 +570,7 @@ export function Sheets() {
                       fontSize="16"
                       x={group === 'Materials' && j > 0 && k === 0 ? 36 : 0}
                     >
-                      {v.slice(0, Math.floor(123 / row.length))}
+                      {fitText(v, Math.floor(123 / row.length))}
                     </text>
                   </g>
                 ))}
@@ -601,7 +598,8 @@ export function Sheets() {
           {subtitle}
         </text>
         <text x="1215" y="851" fontSize="13" textAnchor="end" fill={mute}>
-          Concept design　 /　 Use figured dimensions　 /　 {schedule ? page + 1 + ' of ' + pages : 'A3'}
+          {tr('Concept design / Use figured dimensions /')}　{' '}
+          {schedule ? tr('{n} of {total}', { n: page + 1, total: pages }) : 'A3'}
         </text>
       </svg>
     )
@@ -611,7 +609,7 @@ export function Sheets() {
       <aside className="sheettools">
         <div className="scroll">
           <section>
-            <h3>Drawing set</h3>
+            <h3>{tr('Drawing set')}</h3>
             {types.map((v, j) => (
               <button
                 key={v}
@@ -622,13 +620,13 @@ export function Sheets() {
                 }}
               >
                 <small>A · 0{j + 1}</small>
-                {v}
+                {tr(v)}
               </button>
             ))}
           </section>
           <section>
             <label className="field">
-              <span>Level</span>
+              <span>{tr('Level')}</span>
               <select value={i} onChange={(e) => level(+e.target.value)}>
                 {p.levels.map((l, i) => (
                   <option key={l.id} value={i}>
@@ -638,7 +636,7 @@ export function Sheets() {
               </select>
             </label>
             <label className="field">
-              <span>Title</span>
+              <span>{tr('Title')}</span>
               <input
                 placeholder={p.name}
                 value={title}
@@ -649,10 +647,10 @@ export function Sheets() {
             {(portfolio || axon) && (
               <>
                 <button className="wide" onClick={() => explode(!exploded)}>
-                  {exploded ? 'Stack levels' : 'Explode levels'}
+                  {exploded ? tr('Stack levels') : tr('Explode levels')}
                 </button>
                 <button className="wide" onClick={() => cover(!roof)}>
-                  {roof ? 'Remove' : 'Show'} roof
+                  {roof ? tr('Remove') : tr('Show')} {tr('roof')}
                 </button>
               </>
             )}
@@ -660,9 +658,9 @@ export function Sheets() {
               <>
                 {!!p.views.length && (
                   <label className="field">
-                    <span>Camera</span>
+                    <span>{tr('Camera')}</span>
                     <select value={camera} onChange={(e) => useCamera(+e.target.value)}>
-                      <option value={-1}>Axonometric</option>
+                      <option value={-1}>{tr('Axonometric')}</option>
                       {p.views.map((v, i) => (
                         <option key={i} value={i}>
                           {v.name}
@@ -672,22 +670,22 @@ export function Sheets() {
                   </label>
                 )}
                 <textarea
-                  aria-label="Description"
+                  aria-label={tr('Description')}
                   value={text}
-                  placeholder="Add a design statement…"
+                  placeholder={tr('Add a design statement…')}
                   rows={5}
                   maxLength={350}
                   onChange={(e) => describe(e.target.value)}
                   onBlur={() => commit({ ...p, description: text })}
                 />
                 <button className="wide" onClick={() => swap(!flip)}>
-                  Swap layout
+                  {tr('Swap layout')}
                 </button>
               </>
             )}
             {(kind === 'Floor plan' || portfolio) && (
               <label className="field">
-                <span>Opening marks</span>
+                <span>{tr('Opening marks')}</span>
                 <input type="checkbox" checked={tags} onChange={(e) => label(e.target.checked)} />
               </label>
             )}
@@ -742,33 +740,35 @@ export function Sheets() {
           <section>
             {portfolio && (
               <label className="field">
-                <span>Full drawing set</span>
+                <span>{tr('Full drawing set')}</span>
                 <input type="checkbox" checked={packet} onChange={(e) => bundle(e.target.checked)} />
               </label>
             )}
             {specs.length > 0 && (
               <p>
-                Print {specs.length + 1} A3 pages including this cover, site, plans, elevations, section
-                and schedules. SVG exports this sheet only.
+                {tr('Print')} {specs.length + 1}{' '}
+                {tr(
+                  'A3 pages including this cover, site, plans, elevations, section and schedules. SVG exports this sheet only.',
+                )}
               </p>
             )}
             <button className="wide primary" onClick={() => window.print()}>
               <Printer />
-              Print / Save PDF
+              {tr('Print / Save PDF')}
             </button>
             <button className="wide" onClick={save}>
               <Download />
-              Export sheet SVG
+              {tr('Export sheet SVG')}
             </button>
             <button className="wide" onClick={() => download(schedules(p), p.name + '.csv', 'text/csv')}>
               <FileSpreadsheet />
-              Schedule CSV
+              {tr('Schedule CSV')}
             </button>
             <button
               className="wide"
               onClick={() => download(dxf(p, i), p.name + ' ' + l.name + '.dxf', 'application/dxf')}
             >
-              Level DXF · metres
+              {tr('Level DXF · metres')}
             </button>
           </section>
         </div>

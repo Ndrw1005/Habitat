@@ -1,10 +1,16 @@
 # Verification report
 
-## Live release · 16 December 2026
+## Traditional Chinese · 16 December 2026
+
+The local production check passed 60 unit tests and 31 Chrome workflows. The six language unit tests cover locale detection, message variables, catalogue coverage, editable examples, CJK text layout and drawing interchange. The three language browser workflows cover both preference directions, composition events, Chinese and English search, a native backup, SVG and CSV downloads, narrow screens and a measured drawing exercise. The input method check dispatches composition-aware key events. It does not automate an operating system candidate picker.
+
+Run `npm run verify` for the full suite or `npx playwright test traditional` for the browser language tests. [Traditional Chinese guide and screenshots](GUIDE.zh-TW.md)
+
+## Previous live release · 16 December 2026
 
 [Open Habitat](https://ndrw1005.github.io/Habitat/) · [Release source](https://github.com/Ndrw1005/Habitat/tree/b0e929c8888c5387c2ee424224fe1f07bfc929b9) · [Successful Actions run](https://github.com/Ndrw1005/Habitat/actions/runs/49680854490)
 
-The deployed studio is revision `b0e929c`. All three GitHub Actions groups passed before publication, covering 54 unit tests and 28 production browser workflows. GitHub verified the revision at the public URL. A separate HTTP check verified the root document and all 13 offline files, totaling 1,477,862 uncompressed bytes. The worker SHA-256 matched the release archive.
+The previous release was revision `b0e929c`. All three GitHub Actions groups passed before publication, covering 54 unit tests and 28 production browser workflows. GitHub verified the revision at the public URL. A separate HTTP check verified the root document and all 13 offline files, totaling 1,477,862 uncompressed bytes. The worker SHA-256 matched the release archive.
 
 Chrome 159 on macOS then ran every public workflow against the deployed site in clean browser profiles. Six tests passed for the three-story design challenge, desktop and narrow layouts, snapshot comparison, fitted wall joints, library restoration and offline use. The other 21 passed for camera output, display quality, examples, hillside drawings, studio layouts and editing workflows. The one local-only case constructs inconsistent builds on a temporary server to test update recovery. The live Hillside GLB was 6,129,336 bytes with zero validator errors or warnings.
 
@@ -67,7 +73,7 @@ By default, browser outputs go to test-results. Use `RECORD=1 BENCHMARK=1 npm ru
 
 ## Release updates
 
-The pre-publication production run for the studio with fitted wall corners and 3D framing passed all 53 local unit tests and all 27 browser scenarios. An additional display quality workflow exercised switching resolution, reloading and saving a 3,000-pixel still. The suite now includes 54 unit tests and 28 production browser scenarios. The [GitHub run history](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml) preserves the separate hosted results, including failures and retries.
+The pre-publication production run for the studio with fitted wall corners and 3D framing passed all 53 local unit tests and all 27 browser scenarios. An additional display quality workflow exercised switching resolution, reloading and saving a 3,000-pixel still. That release included 54 unit tests and 28 production browser scenarios. The [GitHub run history](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml) preserves the separate hosted results, including failures and retries.
 
 ## Publication
 

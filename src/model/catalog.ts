@@ -1,3 +1,4 @@
+import { tr, isChinese } from '../locale'
 import {
   uid,
   type Project,
@@ -87,6 +88,9 @@ export const catalog: Record<Kind, [string, number, number, number, string, numb
   stone: ['Boulder', 0.85, 0.65, 0.6, 'ash'],
   bench: ['Bench', 1.8, 0.55, 0.44, 'teak'],
 }
+export function objectName(name: string) {
+  return name === 'Volume' && isChinese() ? tr('Volume (object)') : tr(name)
+}
 export function makeItem(kind: Kind, p: P, opts: Partial<Item> = {}): Item {
   const [name, w, d, h, mat, count = 1, z = 0] = catalog[kind]
   return {
@@ -94,7 +98,7 @@ export function makeItem(kind: Kind, p: P, opts: Partial<Item> = {}): Item {
     id: uid(),
     kind,
     p,
-    name,
+    name: objectName(name),
     w,
     d,
     h,
@@ -107,13 +111,13 @@ export function makeItem(kind: Kind, p: P, opts: Partial<Item> = {}): Item {
   }
 }
 export function makeWall(a: P, b: P, mat = 'lime', t = 0.2): Wall {
-  return { type: 'wall', id: uid(), name: 'Wall', a, b, h: 0, t, mat }
+  return { type: 'wall', id: uid(), name: tr('Wall'), a, b, h: 0, t, mat }
 }
 export function makeRoof(p: P, w: number, d: number, opts: Partial<Roof> = {}): Roof {
   return {
     type: 'roof',
     id: uid(),
-    name: 'Roof',
+    name: tr('Roof'),
     p,
     w,
     d,
@@ -137,7 +141,7 @@ export function makeOpening(
   return {
     type,
     id: uid(),
-    name: door ? 'Door' : 'Window',
+    name: tr(door ? 'Door' : 'Window'),
     host,
     u,
     style: door ? 'single' : 'fixed',
@@ -151,13 +155,13 @@ export function makeOpening(
     ...opts,
   }
 }
-export function blank(name = 'Untitled project'): Project {
+export function blank(name = tr('Untitled project')): Project {
   return {
     version: 1,
     units: 'm',
     name,
     id: uid(),
-    levels: [{ name: 'Ground floor', height: 3.2, id: uid(), slab: 0.2, entities: [] }],
+    levels: [{ name: tr('Ground floor'), height: 3.2, id: uid(), slab: 0.2, entities: [] }],
     base: 0,
     materials: structuredClone(palette),
     views: [],

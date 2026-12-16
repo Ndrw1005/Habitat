@@ -1,3 +1,4 @@
+import { tr, language } from '../locale'
 import { bounds, footprint } from '../model/geometry'
 import { pointstr } from './Drawing'
 import { boundary } from '../model/site'
@@ -13,6 +14,7 @@ export function Model({ hero }: { hero?: Project }) {
     canvas = useRef<HTMLCanvasElement>(null),
     view = useRef<Viewport>(undefined),
     [error, fail] = useState(false)
+  const locale = language()
   const options = hero ? { ...useStore.getInitialState(), quality: s.quality, p: hero } : s
   useLayoutEffect(() => {
     try {
@@ -25,54 +27,54 @@ export function Model({ hero }: { hero?: Project }) {
   }, [])
   useLayoutEffect(() => {
     view.current?.update(options)
-  }, [options])
+  }, [options, locale])
   if (error)
     return (
       <div className="fallback">
         <svg width="100%" height="90%" viewBox="-16 -13 32 26">
           <Drawing p={options.p} l={options.p.levels[options.i]} />
         </svg>
-        WebGL unavailable · Plan view
+        {tr('WebGL unavailable · Plan view')}
       </div>
     )
   return (
     <>
-      <canvas ref={canvas} className="webgl" aria-label="Interactive 3D model" />
+      <canvas ref={canvas} className="webgl" aria-label={tr('Interactive 3D model')} />
       {!hero && (
         <>
           <div className="viewbar">
             {!s.walking && (
               <>
                 <button
-                  title={s.sel.length ? 'Fit whole site' : 'Fit model (F)'}
+                  title={s.sel.length ? tr('Fit whole site') : tr('Fit model (F)')}
                   onClick={() => view.current?.home()}
                 >
                   <Scan />
                 </button>
-                <button title="Frame building" onClick={() => view.current?.frame()}>
+                <button title={tr('Frame building')} onClick={() => view.current?.frame()}>
                   <Building2 />
                 </button>
                 {s.sel.length > 0 && (
-                  <button title="Frame selection (F)" onClick={() => view.current?.frame(true)}>
+                  <button title={tr('Frame selection (F)')} onClick={() => view.current?.frame(true)}>
                     <Focus />
                   </button>
                 )}
                 <button
-                  title="Toggle orthographic"
+                  title={tr('Toggle orthographic')}
                   className={s.ortho ? 'active' : ''}
                   onClick={() => set({ ortho: !s.ortho, view: undefined })}
                 >
                   <Box />
                 </button>
                 <button
-                  title="Show roofs"
+                  title={tr('Show roofs')}
                   className={s.roof ? 'active' : ''}
                   onClick={() => set({ roof: !s.roof })}
                 >
                   <House />
                 </button>
                 <button
-                  title="Isolate level"
+                  title={tr('Isolate level')}
                   className={s.isolated ? 'active' : ''}
                   onClick={() => set({ isolated: !s.isolated })}
                 >
@@ -86,10 +88,10 @@ export function Model({ hero }: { hero?: Project }) {
               onClick={() => (s.walking ? set({ walking: false, walkPath: undefined }) : startWalk())}
             >
               <Footprints />
-              {s.walking ? 'Exit walk' : 'Walk'}
+              {s.walking ? tr('Exit walk') : tr('Walk')}
             </button>
             <button
-              title="Save image"
+              title={tr('Save image')}
               onClick={async () => {
                 try {
                   download(await view.current!.png(), s.p.name + '.png')
@@ -106,14 +108,14 @@ export function Model({ hero }: { hero?: Project }) {
               <WalkMap />
               <div className="precision">
                 {s.walkPath && s.walkPath.length > 1
-                  ? 'Following route · Drag to take control'
+                  ? tr('Following route · Drag to take control')
                   : matchMedia('(pointer:coarse)').matches
-                    ? 'Drag pad to move · Swipe to look'
-                    : 'W A S D to move · Drag to look · Esc to exit'}
+                    ? tr('Drag pad to move · Swipe to look')
+                    : tr('W A S D to move · Drag to look · Esc to exit')}
               </div>
               <div
                 className="joystick"
-                aria-label="Movement pad"
+                aria-label={tr('Movement pad')}
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId)
                 }}
@@ -151,7 +153,7 @@ function WalkMap() {
   return (
     <svg
       className="walkMap"
-      aria-label="Walking position"
+      aria-label={tr('Walking position')}
       viewBox={[b.x - 2 * f, b.y - 2 * f, b.w + 4 * f, b.d + 4 * f].join(' ')}
     >
       <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />

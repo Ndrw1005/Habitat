@@ -1,3 +1,5 @@
+import { tr, isChinese } from '../locale'
+import { roomName, materialName } from '../locale/names'
 import { openingMarks } from '../model/documentation'
 import { volumeOf } from '../model/envelope'
 import { worldStairs } from '../model/stairs'
@@ -34,7 +36,24 @@ export function dxf(p: Project, i: number) {
     )
   }
   function text(a: P, value: string, layer: string) {
-    emit(0, 'TEXT', 8, layer, 10, a[0], 20, -a[1], 30, 0, 40, 0.2, 1, value.replace(/[^ -~]/g, '?'))
+    emit(
+      0,
+      'TEXT',
+      8,
+      layer,
+      10,
+      a[0],
+      20,
+      -a[1],
+      30,
+      0,
+      40,
+      0.2,
+      1,
+      value
+        .replace(/[\0-\x1F\x7F]/g, ' ')
+        .replace(/[^ -~]/g, (c) => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')),
+    )
   }
   function ring(r: P[], layer: string) {
     r.forEach((a, j) => {
@@ -57,7 +76,7 @@ export function dxf(p: Project, i: number) {
       for (const t of worldStairs(e)) ring(t.ring, 'STAIR')
     } else ring(footprint(e, l), e.type === 'item' ? e.kind.toUpperCase() : e.type.toUpperCase())
   }
-  for (const r of geometry(l).rooms) text(r.p, r.name + ' ' + r.area.toFixed(2) + ' m2', 'ROOM')
+  for (const r of geometry(l).rooms) text(r.p, roomName(r) + ' ' + r.area.toFixed(2) + ' m2', 'ROOM')
   emit(0, 'ENDSEC', 0, 'EOF')
   return out.join('\r\n') + '\r\n'
 }
@@ -77,30 +96,30 @@ export function schedules(p: Project) {
       'Mark',
       'Ceiling',
       'Ceiling height (m)',
-    ],
+    ].map((v) => tr(v)),
   ]
   for (const l of p.levels) {
     for (const r of interior(l))
       rows.push([
         l.name,
-        'Room',
-        r.name,
-        p.materials[r.mat].name,
+        tr('Room'),
+        roomName(r),
+        materialName(r.mat, p.materials[r.mat]),
         '',
         String(l.height),
         '',
         r.area.toFixed(3),
         volumeOf(p, l, r).toFixed(3),
         '',
-        r.tag?.ceiling ? p.materials[r.tag.ceiling.mat].name : '',
+        r.tag?.ceiling ? materialName(r.tag.ceiling.mat, p.materials[r.tag.ceiling.mat]) : '',
         r.tag?.ceiling ? String(r.tag.ceiling.height) : '',
       ])
     for (const o of openings(l))
       rows.push([
         l.name,
-        o.type,
+        tr(o.type),
         o.name,
-        p.materials[o.mat].name,
+        materialName(o.mat, p.materials[o.mat]),
         String(o.w),
         String(o.h),
         String(o.z),
@@ -113,9 +132,9 @@ export function schedules(p: Project) {
   }
   for (const [mat, v] of metrics(p).quantities)
     rows.push([
-      'All',
-      'Floors, ceilings and wall surfaces',
-      p.materials[mat].name,
+      tr('All'),
+      tr('Floors, ceilings and wall surfaces'),
+      materialName(mat, p.materials[mat]),
       '',
       '',
       '',
@@ -126,13 +145,16 @@ export function schedules(p: Project) {
       '',
       '',
     ])
-  return rows
-    .map((row) =>
-      row
-        .map((v) => '"' + (/^[\s]*[=+@-]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"')
-        .join(','),
-    )
-    .join('\r\n')
+  return (
+    (isChinese() ? '\uFEFF' : '') +
+    rows
+      .map((row) =>
+        row
+          .map((v) => '"' + (/^[\s]*[=+@-]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"')
+          .join(','),
+      )
+      .join('\r\n')
+  )
 }
 export async function glb(project: Project) {
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')

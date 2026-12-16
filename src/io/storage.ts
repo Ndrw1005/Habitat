@@ -1,3 +1,4 @@
+import { tr } from '../locale'
 import { openDB, type DBSchema } from 'idb'
 import { uid, type Project } from '../model/schema'
 import { decode } from '../model/operations'
@@ -41,7 +42,7 @@ export async function save(project: Project, expected: number) {
         project: last.project,
         id,
         modified: Date.now(),
-        label: 'Automatic recovery',
+        label: tr('Automatic recovery'),
       })
   }
   await records.put(entry)
