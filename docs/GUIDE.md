@@ -141,6 +141,21 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 [Open the five-page critique PDF](examples/Hillside-critique.pdf) · [Download the editable example](examples/Hillside-critique.habitat). Import it from My projects, then choose Sheets and Saved sheets.
 
+### Compose a presentation board
+
+Choose **Sheets → Presentation board → Save to drawing set**. Saving first gives you Undo and recovery when you switch modes. The right inspector provides Studio review, Plans and sections, Finish study and Blank board. **Replace layout** rebuilds the current board. Duplicate a saved sheet before trying a second composition.
+
+![Studio review with the board inspector](gallery/board-editor.png)
+
+- Pick a figure on the sheet or choose it by number. Drag to move it, pull the orange corner to resize, or enter the left and top positions, width and height in millimetres. The origin is the top left corner of A3 paper. Blue guides indicate alignment with a page margin, centerline or another figure. Hold Alt during a drag to bypass alignment. With the board focused, use arrow keys to move 1 mm, Shift for 5 mm and Alt with the arrows to resize. Escape cancels a drag.
+- Add up to 30 figures using the plus next to the figure type. Arrows change stacking and caption order. Each plan can follow the sheet floor or an independent level. A section can have its own direction and cut. A model view can use an existing camera, hide roofs or explode levels. Use the legend beside an area plan to show quantities by room function.
+- A material sample references a finish from the project. Its swatch shows the texture and rotation, with illustrative pattern size. The text warning identifies a block with hidden lines. Adjust the frame, wording or type size. Check for overlapping figures in Preview. Overlap is allowed.
+- **Preview** hides the handles. Printing and SVG, PNG and ZIP export always omit the controls. Diagrams have independent scales. Use the graphic scale within each drawing. The editable file stores layout and material references, with model images generated again when needed.
+
+[Example PDF](examples/Reading-House-board.pdf) · [Open the editable board](examples/Reading-House-board.habitat)
+
+![Finish study with texture samples from the project](gallery/finish-board.png)
+
 ### Read the site in vertical drawings
 
 **Exterior ground line.** Open Hillside Residence and choose **Sheets → Elevation → West**. The orange locator in plan follows the nearest ground or basement slab edge. Areas below the resulting grade line fade so that you can still read the foundations. Steps show changes in façade depth. Across gaps between wings the line interpolates, then extends at constant depth to either side, clipped by the site. An elevated or empty building uses the site center. To compare a parallel slice through the original site, choose **Exterior grade → Site profile** and adjust **Profile offset**. Choose **Off** to see the entire elevation. The ground line uses the modeled slope, without surveying or retaining walls.

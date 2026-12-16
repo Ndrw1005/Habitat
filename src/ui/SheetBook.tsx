@@ -4,6 +4,7 @@ import { tr } from '../locale'
 import { fitText } from '../locale/typography'
 import { directions } from '../model/drawings'
 import { type Project, type Sheet, type TitleBlock, uid } from '../model/schema'
+import { missingFrame } from '../model/boards'
 import { reorderBook, sheetLevel } from '../model/documentation'
 import { commit, get, notify } from '../store'
 import { Viewport } from '../scene/viewport'
@@ -103,6 +104,7 @@ export function SheetBook({
   function add() {
     const entry = {
       ...settings,
+      frames: settings.kind === 'Presentation board' ? settings.frames : undefined,
       id: uid(),
       description: settings.kind === 'Portfolio' ? (settings.description ?? p.description) : undefined,
     }
@@ -136,7 +138,9 @@ export function SheetBook({
               >
                 <small>A · {String(starts[j]).padStart(2, '0')}</small>
                 <span>{sheetName(p, item)}</span>
-                {sheetLevel(p, item) < 0 && <AlertTriangle aria-label={tr('Missing level')} />}
+                {(sheetLevel(p, item) < 0 || missingFrame(p, item)) && (
+                  <AlertTriangle aria-label={tr('Missing level')} />
+                )}
               </button>
             ))}
           </div>

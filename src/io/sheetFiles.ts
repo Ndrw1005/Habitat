@@ -1,6 +1,10 @@
 import { download } from './download'
 
 function svgData(el: SVGSVGElement) {
+  if (el.querySelector('[data-paper-controls]')) {
+    el = el.cloneNode(true) as SVGSVGElement
+    el.querySelectorAll('[data-paper-controls]').forEach((element) => element.remove())
+  }
   return new XMLSerializer().serializeToString(el)
 }
 

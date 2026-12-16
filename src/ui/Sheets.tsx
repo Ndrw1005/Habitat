@@ -1,3 +1,6 @@
+import { Board } from './Board'
+import { BoardTools } from './BoardTools'
+import { layout, replaceFrame, sheetShots, missingFrame } from '../model/boards'
 import { tr, isChinese } from '../locale'
 import { roomName, materialName } from '../locale/names'
 import { fitText, wrapText } from '../locale/typography'
@@ -102,7 +105,7 @@ function Frame({
   const view = vertical ? elevationView(p, direction, kind === 'Section' ? cut : undefined) : undefined
   const faces = kind === 'Section' ? projection(p, direction, cut) : (view?.faces ?? [])
   const context = kind === 'Section' ? view!.faces : []
-  const annotated = vertical && w > 700
+  const annotated = vertical && w > 700 && h > 300
   const pts = vertical
     ? [...context, ...faces].flatMap((e) => e.points)
     : site
@@ -121,7 +124,7 @@ function Frame({
       (w - (annotated ? 196 : 0)) / (b.w + pad * 2),
       (h - (annotated ? 112 : 0)) / (b.d + pad * 2),
     ),
-    { scale, ratio } = w > 800 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 }
+    { scale, ratio } = w > 800 && h > 300 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 }
   const marks = openingMarks(p)
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
   const [cx, cy] = b.c
@@ -507,9 +510,14 @@ export function Sheets() {
   const [active, setActive] = useState<string>()
   const [printBook, setPrintBook] = useState(true)
   const [packet, bundle] = useState(false)
+  const [boardEdit, setBoardEdit] = useState(true)
+  const [figure, setFigure] = useState<string>()
   const [cursor, go] = useState(0)
   const saved = p.sheets?.find((entry) => entry.id === active)
   const settings = saved ?? { ...draft, level: p.levels[selectedLevel].id }
+  const board = settings.kind === 'Presentation board'
+  const frames = settings.frames ?? []
+  const selectedFigure = frames.find((f) => f.id === figure) ?? frames[0]
   const index = sheetLevel(p, settings)
   const i = index < 0 ? selectedLevel : index
   const { kind, dir, cut, grade, offset, tone, group, roof, exploded, tags, title, ratio } = settings
@@ -569,9 +577,10 @@ export function Sheets() {
         ]
   const renders = useSheetImages(
     p,
-    drawings.map((v) => v.sheet),
+    drawings.flatMap((v) => sheetShots(v.sheet)),
   )
-  const broken = drawings.some((v) => v.i < 0)
+  const broken = drawings.some((v) => v.i < 0 || missingFrame(p, v.sheet))
+  const invalid = index < 0 || missingFrame(p, settings)
   const filename =
     p.name +
     ' ' +
@@ -649,6 +658,34 @@ export function Sheets() {
           <text x={630} y={445} textAnchor="middle" fontSize="24" fill={orange}>
             {tr('Missing level. Select a replacement level.')}
           </text>
+        ) : kind === 'Presentation board' ? (
+          <Board
+            p={p}
+            s={settings}
+            i={i}
+            edit={boardEdit && selected}
+            active={selectedFigure?.id}
+            choose={setFigure}
+            renders={renders}
+            update={(frame) => patch({ frames: replaceFrame(frames, frame) })}
+            drawing={(f, index, height) => (
+              <Frame
+                p={p}
+                i={index}
+                kind={f.kind as Kind}
+                x={0}
+                y={0}
+                w={f.w}
+                h={height}
+                direction={f.dir ?? dir}
+                cut={f.cut ?? cut}
+                tags={f.labels}
+                tone={tone}
+                grade={grade}
+                offset={offset}
+              />
+            )}
+          />
         ) : axon ? (
           render ? (
             <image x="45" y="118" width="1170" height="680" href={render} />
@@ -818,7 +855,7 @@ export function Sheets() {
     )
   }
   return (
-    <div className="sheets">
+    <div className={'sheets' + (board ? ' boardOpen' : '')}>
       <aside className="sheettools">
         <div className="scroll">
           <SheetBook p={p} settings={settings} select={select} active={saved?.id} starts={starts} />
@@ -830,7 +867,14 @@ export function Sheets() {
                   key={v}
                   className={'listButton ' + (v === kind ? 'active' : '')}
                   onClick={() => {
-                    patch({ kind: v, title: '' })
+                    patch({
+                      kind: v,
+                      title: '',
+                      frames:
+                        v === 'Presentation board'
+                          ? (draft.frames ?? layout(p, 'Studio review'))
+                          : draft.frames,
+                    })
                     go(0)
                   }}
                 >
@@ -842,6 +886,9 @@ export function Sheets() {
           )}
           <section>
             {saved && <h3>{tr(kind)}</h3>}
+            {!saved && board && (
+              <p>{tr('Save this board to the drawing set to keep changes and enable Undo.')}</p>
+            )}
             <label className="field">
               <span>{tr('Level')}</span>
               <select
@@ -871,7 +918,7 @@ export function Sheets() {
                 onChange={(e) => patch({ title: e.target.value })}
               />
             </label>
-            {!portfolio && !axon && !schedule && (
+            {!board && !portfolio && !axon && !schedule && (
               <label className="field">
                 <span>{tr('Print scale')}</span>
                 <select
@@ -981,7 +1028,7 @@ export function Sheets() {
                 }}
               />
             )}
-            {(kind === 'Elevation' || kind === 'Section' || portfolio) && (
+            {(kind === 'Elevation' || kind === 'Section' || portfolio || board) && (
               <Pick
                 name="Drawing style"
                 values={tones}
@@ -989,7 +1036,7 @@ export function Sheets() {
                 onChange={(tone) => patch({ tone })}
               />
             )}
-            {(kind === 'Elevation' || portfolio) && (
+            {(kind === 'Elevation' || portfolio || board) && (
               <Pick
                 name="Exterior grade"
                 values={gradeModes}
@@ -997,36 +1044,39 @@ export function Sheets() {
                 onChange={(grade) => patch({ grade })}
               />
             )}
-            {(kind === 'Elevation' || (portfolio && grade === 'Site profile')) && grade !== 'Off' && (
-              <>
-                <SectionPreview p={p} i={i} dir={dir} cut={offset} grade={grade} />
-                {grade === 'Site profile' ? (
-                  <>
-                    <Range
-                      name="Profile offset"
-                      unit=" m"
-                      value={offset}
-                      onChange={(offset) => patch({ offset })}
-                      step={0.1}
-                      min={minCut}
-                      max={maxCut}
-                    />
+            {(kind === 'Elevation' || ((portfolio || board) && grade === 'Site profile')) &&
+              grade !== 'Off' && (
+                <>
+                  <SectionPreview p={p} i={i} dir={dir} cut={offset} grade={grade} />
+                  {grade === 'Site profile' ? (
+                    <>
+                      <Range
+                        name="Profile offset"
+                        unit=" m"
+                        value={offset}
+                        onChange={(offset) => patch({ offset })}
+                        step={0.1}
+                        min={minCut}
+                        max={maxCut}
+                      />
+                      <p>
+                        {tr(
+                          'Sample the original slope along the orange line. Areas below it are faded.',
+                        )}
+                      </p>
+                    </>
+                  ) : (
                     <p>
-                      {tr('Sample the original slope along the orange line. Areas below it are faded.')}
+                      {tr(
+                        'Grade follows the nearest slab at or below ground. Gaps between wings are interpolated.',
+                      )}
                     </p>
-                  </>
-                ) : (
-                  <p>
-                    {tr(
-                      'Grade follows the nearest slab at or below ground. Gaps between wings are interpolated.',
-                    )}
-                  </p>
-                )}
-                {!elevationGrade(p, dir, grade, offset).length && (
-                  <p>{tr('Profile outside the site')}</p>
-                )}
-              </>
-            )}
+                  )}
+                  {!elevationGrade(p, dir, grade, offset).length && (
+                    <p>{tr('Profile outside the site')}</p>
+                  )}
+                </>
+              )}
             {(kind === 'Section' || (portfolio && packet)) && (
               <>
                 <SectionPreview p={p} i={i} dir={dir} cut={cut} />
@@ -1077,7 +1127,7 @@ export function Sheets() {
             </button>
             <button
               className="wide"
-              disabled={index < 0}
+              disabled={invalid}
               onClick={() => exportSVG(ref.current!, filename)}
             >
               <Download />
@@ -1085,7 +1135,7 @@ export function Sheets() {
             </button>
             <button
               className="wide"
-              disabled={index < 0}
+              disabled={invalid}
               onClick={() => void exportPNG(ref.current!, filename).catch(failed)}
             >
               <ImageDown />
@@ -1127,6 +1177,22 @@ export function Sheets() {
           ),
         )}
       </div>
+      {board && (
+        <aside className="boardTools">
+          <div className="scroll">
+            <BoardTools
+              key={settings.id}
+              p={p}
+              s={settings}
+              active={selectedFigure?.id}
+              edit={boardEdit}
+              choose={setFigure}
+              setEdit={setBoardEdit}
+              apply={(frames) => patch({ frames })}
+            />
+          </div>
+        </aside>
+      )}
     </div>
   )
 }

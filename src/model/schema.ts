@@ -174,11 +174,48 @@ export const sheetTypes = [
   'Axonometric',
   'Ceiling plan',
   'Area plan',
+  'Presentation board',
 ] as const
 export const tones = ['Materials', 'Monochrome', 'Linework'] as const
 export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials', 'Room program'] as const
 export const gradeModes = ['Façade', 'Site profile', 'Off'] as const
 export const scaleOptions = [0, 10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 500, 1000] as const
+export const frameTypes = [
+  'Model view',
+  'Floor plan',
+  'Elevation',
+  'Section',
+  'Site plan',
+  'Roof plan',
+  'Area plan',
+  'Ceiling plan',
+  'Text block',
+  'Material sample',
+  'Key figures',
+  'Room legend',
+] as const
+const frame = z
+  .object({
+    id,
+    kind: z.enum(frameTypes),
+    x: z.number().int().min(45),
+    y: z.number().int().min(120),
+    w: z.number().int().min(108),
+    h: z.number().int().min(72),
+    caption: z.string().max(76).optional(),
+    level: id.optional(),
+    dir: z.number().int().min(0).max(3).optional(),
+    cut: z.number().min(-25000).max(25000).optional(),
+    text: z.string().max(1400).optional(),
+    size: z.number().int().min(10).max(48).optional(),
+    mat: id.optional(),
+    camera: camera.optional(),
+    exploded: z.boolean().optional(),
+    roof: z.boolean().optional(),
+    labels: z.boolean().optional(),
+  })
+  .refine((v) => v.x + v.w <= 1215 && v.y + v.h <= 792)
+export type BoardFrame = z.infer<typeof frame>
 const sheet = z.object({
   id,
   kind: z.enum(sheetTypes),
@@ -196,6 +233,11 @@ const sheet = z.object({
   exploded: z.boolean(),
   flip: z.boolean(),
   camera: camera.optional(),
+  frames: z
+    .array(frame)
+    .max(30)
+    .refine((v) => new Set(v.map((f) => f.id)).size === v.length)
+    .optional(),
   description: z.string().max(3000).optional(),
 })
 const titleBlock = z.object({

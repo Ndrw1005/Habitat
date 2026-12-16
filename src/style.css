@@ -2461,3 +2461,116 @@ dialog.program {
     max-height: 20vh;
   }
 }
+.boardTools {
+  border-left: 1px solid var(--line);
+  width: 247px;
+}
+.boardHeading {
+  justify-content: space-between;
+}
+.boardInspector h3 {
+  font-size: 12px;
+  font-weight: 610;
+  margin: 9px 0;
+}
+.boardAdd {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0 0;
+}
+.boardAdd select,
+.figurePicker {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+}
+.boardAdd button {
+  background: var(--acc);
+  color: white;
+}
+.boardNumbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.boardCut label,
+.boardNumbers label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px;
+  align-items: center;
+}
+.boardCut input,
+.boardNumbers input {
+  min-width: 0;
+  width: 100%;
+  font-size: 12px;
+  padding: 6px;
+}
+.boardInspector textarea {
+  width: 100%;
+  padding: 8px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.boardInspector .field input {
+  min-width: 0;
+}
+[data-paper-controls]:focus {
+  outline: none;
+}
+[data-paper-controls] rect:hover {
+  stroke: var(--acc);
+  stroke-opacity: 1;
+}
+@media print {
+  [data-paper-controls] {
+    display: none !important;
+  }
+}
+@media screen and (max-width: 970px) {
+  .sheets.boardOpen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) 46%;
+  }
+  .boardOpen .paper {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .boardOpen .sheettools,
+  .boardTools {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: hidden;
+  }
+  .boardOpen .sheettools .scroll {
+    display: block;
+  }
+  .boardOpen .sheettools section,
+  .boardOpen .boardTools section {
+    min-width: 0;
+    padding: 8px;
+  }
+  .boardOpen .sheettools .bookTabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .boardNumbers {
+    grid-template-columns: 1fr;
+  }
+  .boardOpen .sheettools .bookList {
+    max-width: 100%;
+  }
+  .boardOpen button {
+    white-space: normal;
+  }
+}
+.boardWarning {
+  color: var(--deep);
+  text-align: left;
+  line-height: 1.4;
+  margin: 4px 0 8px;
+  background: var(--light);
+}

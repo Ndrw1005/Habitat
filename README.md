@@ -32,6 +32,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |
 | [Study](docs/gallery/sunlight.png) | Check net and gross area, compare eight north angles and trace a [clear path](docs/gallery/route.png) between two points. |
 | [Elevations](docs/gallery/hillside-elevation.png) | Trace a sloping site, compare setbacks and export a [monochrome elevation](docs/examples/Hillside-elevation.svg). |
+| [Presentation board](docs/gallery/board-editor.png) | Arrange drawings, cameras, captions, room legends and project finishes. [Sample board](docs/examples/Reading-House-board.pdf) · [Editable project](docs/examples/Reading-House-board.habitat) |
 | [Sheets](docs/gallery/portfolio.png) | Compose a cover, save a [custom drawing set](docs/gallery/drawing-set.png), set the title block and export PDF, PNG, SVG or a ZIP of numbered sheets. |
 
 ## Editable examples

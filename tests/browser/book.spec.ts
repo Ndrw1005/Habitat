@@ -159,13 +159,11 @@ test('a saved schedule expands in place and retains its page number for single-s
   ]
   await page.goto('./')
   await button(page, 'My projects').click()
-  await page
-    .locator('dialog input[type=file]')
-    .setInputFiles({
-      name: 'long.habitat',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(p)),
-    })
+  await page.locator('dialog input[type=file]').setInputFiles({
+    name: 'long.habitat',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(p)),
+  })
   await button(page, 'Sheets').click()
   await page.getByRole('button', { name: /Saved sheets/ }).click()
   await expect(page.locator('.paper > svg')).toHaveCount(3)
