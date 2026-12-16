@@ -24,10 +24,7 @@ test('production asset cache, cold timing, orbit responsiveness and offline reco
     await Promise.race([
       navigator.serviceWorker.ready,
       new Promise((_, reject) =>
-        setTimeout(
-          () => reject(Error('Offline service worker failed to activate')),
-          process.env.CI ? 35000 : 15000,
-        ),
+        setTimeout(() => reject(Error('Offline service worker failed to activate')), 35000),
       ),
     ])
     const canvas = document.querySelector('canvas')!,

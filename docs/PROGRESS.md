@@ -117,3 +117,7 @@ Added optional per-level fitted corners. Oblique walls of unequal thickness shar
 ## 3D framing
 
 Frame building fits visible geometry without plot terrain and landscaping. Frame selection and the F shortcut use the matching scene object IDs, including individual transforms within instanced batches. Unit tests cover translated groups and eight bounding corners over nine viewport and lens combinations. All 53 local unit tests passed. Chrome verified a window selection, camera changes and visible editing handles, then recorded an editable workshop example and a close view of the fitted corners.
+
+## Production cache test correction
+
+The three-shard run passed 25 of 26 checks. An environment lookup introduced during timeout tuning ran inside page.evaluate, where Node globals are unavailable. The readiness check now uses a fixed 35-second ceiling in the page. It still requires a real service worker, offline reload, reopened local design and GLB download.
