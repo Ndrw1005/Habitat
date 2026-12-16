@@ -191,6 +191,14 @@ Use **Scene → Display quality** to change the interactive viewport. **Draft** 
 
 For a higher-quality still, leave Walk and choose **Export → Presentation image**. Select a long edge of 1,600, 3,000 or 4,096 pixels. More samples improve fine edges and soft shadows at the cost of render time. Sun radius controls the angular spread of the directional light. Try 4 samples first. The capture hides highlights automatically. You can cancel during rendering. If your graphics hardware cannot blend HDR frames, use the standard PNG action.
 
+### Floor plan dimensions
+
+Choose **Sheets → Floor plan → Dimensions**. The setting travels with each saved sheet. **Exterior chains** on a new sheet measures between projected corners and exposed rough opening edges, plus the total extent from outside face to outside face. Metric labels are in millimetres, imperial labels in decimal feet. Check the printed unit note and actual scale at the bottom. [Download the Pine Cabin sheet](examples/Cabin-dimensions.svg).
+
+- Each side looks straight along a plan axis. For an angled opening, the chain uses its wider projection. A partly obscured opening can be omitted. Use **Wall axes** for wall centerline lengths or the register for actual opening widths.
+- A narrow gap can shift a number into a second or third row. If a label still cannot fit, the sheet reports the count beside the units. Choose a larger print scale when space permits or place a separate measurement in plan.
+- **Overall extents** retains the four totals. **Off** hides generated dimensions. Dimensions and notes you drew remain. Older saved plans retain **Wall axes** until you choose another mode.
+
 ### Opening register and illustrated schedules
 
 Choose **Study → Opening register**, search for it in Commands, or open it from a selected door or window. Search by name, mark, style or finish. Filter by floor and category. Sort by model order, mark or width. The area beside the count is the sum of the visible opening rectangles. **Locate in plan** selects the opening on its own level. Use **Export visible rows** for CSV in the displayed order.

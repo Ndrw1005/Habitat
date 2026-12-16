@@ -202,6 +202,7 @@ export const sheetTypes = [
   'Area plan',
   'Presentation board',
 ] as const
+export const dimensionModes = ['Exterior chains', 'Overall extents', 'Wall axes', 'Off'] as const
 export const tones = ['Materials', 'Monochrome', 'Linework'] as const
 export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials', 'Room program'] as const
 export const gradeModes = ['Façade', 'Site profile', 'Off'] as const
@@ -253,6 +254,7 @@ const sheet = z.object({
   grade: z.enum(gradeModes),
   tone: z.enum(tones),
   tags: z.boolean(),
+  dimensions: z.enum(dimensionModes).optional(),
   ratio: z.literal(scaleOptions),
   group: z.enum(schedulesList),
   illustrated: z.boolean().optional(),

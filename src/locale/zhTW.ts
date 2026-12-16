@@ -1254,4 +1254,12 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Apply sunshade': '套用遮陽板',
   'Select a door or window.': '請選取門或窗。',
   Sunshade: '遮陽板',
+  Dimensions: '尺寸標註',
+  'Exterior chains': '外牆連續尺寸',
+  'Overall extents': '外廓總尺寸',
+  'Wall axes': '牆中心線',
+  'Projected wall dimensions': '牆面投影尺寸',
+  '{n} tight labels omitted': '間距不足，已省略 {n} 個標籤',
+  'Outside faces and exposed openings projected along plan axes. Dimensions use millimetres or decimal feet.':
+    '沿平面圖座標軸標示牆體外緣與可見門窗開口的投影尺寸。單位為毫米或十進位英尺。',
 }

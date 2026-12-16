@@ -58,6 +58,7 @@ export function defaultSheet(p: Project, index: number): Sheet {
     grade: 'Façade',
     tone: 'Materials',
     tags: true,
+    dimensions: 'Exterior chains',
     ratio: 0,
     group: 'Rooms',
     roof: true,

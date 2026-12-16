@@ -1,3 +1,7 @@
+import { dimensionModes } from '../model/schema'
+import { fitDimensions } from '../model/dimensions'
+import { DimensionStrings } from './DimensionStrings'
+import { openingSolids } from '../model/openings'
 import { Board } from './Board'
 import { BoardTools } from './BoardTools'
 import { layout, replaceFrame, sheetShots, missingFrame } from '../model/boards'
@@ -72,6 +76,7 @@ function Frame({
   direction,
   cut,
   tags = false,
+  dimensions = 'Wall axes',
   grade = 'Façade',
   tone = 'Materials',
   offset = 0,
@@ -87,6 +92,7 @@ function Frame({
   direction: number
   cut: number
   tags?: boolean
+  dimensions?: Sheet['dimensions']
   grade?: GradeMode
   tone?: Tone
   offset?: number
@@ -113,7 +119,15 @@ function Frame({
     ? [...context, ...faces].flatMap((e) => e.points)
     : site
       ? [...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))]
-      : l.entities.flatMap((e) => footprint(e, l))
+      : l.entities.flatMap((e) => (kind === 'Floor plan' && e.type === 'roof' ? [] : footprint(e, l)))
+  const exterior =
+    kind === 'Floor plan' &&
+    (dimensions === 'Exterior chains' || dimensions === 'Overall extents') &&
+    walls(l).length > 0
+  if (exterior)
+    for (const wall of walls(l))
+      for (const opening of openings(l, wall.id))
+        for (const solid of openingSolids(opening, wall)) pts.push(...solid.ring)
   const model = bounds(pts)
   const margin = Math.max(3, model.w * 0.18)
   const window: P | undefined = pts.length ? [model.x - margin, model.x + model.w + margin] : undefined
@@ -126,8 +140,12 @@ function Frame({
     fit = Math.min(
       (w - (annotated ? 196 : 0)) / (b.w + pad * 2),
       (h - (annotated ? 112 : 0)) / (b.d + pad * 2),
-    ),
-    { scale, ratio } = w > 800 && h > 300 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 }
+    )
+  const layout = exterior
+    ? fitDimensions(l, p.units, b, w, h, preferred, dimensions === 'Overall extents')
+    : null
+  const { scale, ratio } =
+    layout ?? (w > 800 && h > 300 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 })
   const marks = openingMarks(p)
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
   const [cx, cy] = b.c
@@ -340,7 +358,7 @@ function Frame({
           <Drawing
             p={p}
             l={l}
-            dimensions={!site && !roof}
+            dimensions={!site && !roof && dimensions === 'Wall axes'}
             labels={!roof}
             site={site}
             activeRoof={roof}
@@ -348,6 +366,7 @@ function Frame({
             size={Math.min(0.34, Math.max(0.14, 14 / scale))}
           />
         )}
+        {layout && <DimensionStrings chains={layout.chains} scale={scale} extent={b} />}
         {tags &&
           kind === 'Floor plan' &&
           walls(l).flatMap((w) =>
@@ -374,6 +393,14 @@ function Frame({
             )),
           )}
       </svg>
+      {layout && (
+        <text x={w / 2} textAnchor="middle" y={h - 10} fontSize="11.5" fill={mute} data-units={p.units}>
+          {tr('Projected wall dimensions')} · {p.units === 'm' ? 'mm' : 'ft'}
+          {layout.omitted > 0 && (
+            <tspan fill={orange}>　{tr('{n} tight labels omitted', { n: layout.omitted })}</tspan>
+          )}
+        </text>
+      )}
       {view?.fallback && annotated && (
         <text x={w - 12} y={20} fontSize={12} fill={orange} textAnchor="end">
           {tr('Approximate depth order')}
@@ -855,6 +882,7 @@ export function Sheets() {
         ) : (
           <Frame
             tags={tags}
+            dimensions={settings.dimensions}
             {...presentation}
             p={p}
             i={i}
@@ -1007,6 +1035,23 @@ export function Sheets() {
                 <button className="wide" onClick={() => patch({ flip: !settings.flip })}>
                   {tr('Swap layout')}
                 </button>
+              </>
+            )}
+            {kind === 'Floor plan' && (
+              <>
+                <Pick
+                  name="Dimensions"
+                  value={settings.dimensions ?? 'Wall axes'}
+                  values={dimensionModes}
+                  onChange={(v) => patch({ dimensions: v })}
+                />
+                {settings.dimensions === 'Exterior chains' && (
+                  <p>
+                    {tr(
+                      'Outside faces and exposed openings projected along plan axes. Dimensions use millimetres or decimal feet.',
+                    )}
+                  </p>
+                )}
               </>
             )}
             {(kind === 'Floor plan' || portfolio) && (
