@@ -2742,3 +2742,152 @@ dialog.terrain {
     min-height: 220px;
   }
 }
+
+dialog.register {
+  width: min(1030px, 95vw);
+  max-height: 93dvh;
+}
+.registerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 22px;
+}
+.registerTools,
+.registerFoot,
+.registerCaption,
+.batchEditor,
+.registerDetail .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.registerTools {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.registerTools input {
+  flex: 1;
+  min-width: 0;
+}
+.registerTools select {
+  max-width: 19%;
+}
+.registerCaption {
+  min-height: 48px;
+}
+.registerCaption button[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--deep);
+}
+.registerRows {
+  max-height: 46vh;
+  overflow: auto;
+}
+.registerRows button {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1.1fr 1.6fr;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 8px;
+}
+.registerRows span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.registerRows span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.registerRows button[aria-pressed='true'] {
+  background: var(--light);
+  box-shadow: inset 3px 0 var(--acc);
+}
+.registerRows small {
+  display: block;
+  color: var(--dim);
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.registerRows span:first-child small,
+.registerAlert {
+  color: var(--deep);
+}
+.registerRows span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.registerDetail {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.registerDetail strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.registerDetail .openingDetail {
+  max-height: 190px;
+}
+.registerDetail input {
+  max-width: 55%;
+}
+.registerFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: 12px;
+  color: var(--dim);
+}
+.batchEditor {
+  padding: 12px 0;
+  background: var(--bg);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.batchEditor input {
+  max-width: 90px;
+  margin-left: 5px;
+}
+@media (max-width: 790px) {
+  .registerGrid {
+    display: block;
+  }
+  .registerTools,
+  .registerFoot {
+    flex-wrap: wrap;
+  }
+  .registerTools input {
+    flex-basis: 100%;
+  }
+  .registerTools select {
+    flex: 1;
+    max-width: 33%;
+    min-width: 0;
+  }
+  .registerRows {
+    max-height: 26vh;
+  }
+  .registerRows button {
+    grid-template-columns: 1fr 1.25fr 1fr;
+    font-size: 12px;
+  }
+  .registerRows button span:last-child {
+    grid-column: 2/-1;
+    text-align: left;
+  }
+  .registerDetail {
+    padding: 0;
+    border: none;
+  }
+  .registerDetail .openingDetail {
+    max-height: 125px;
+  }
+  .registerFoot button {
+    width: 100%;
+  }
+}

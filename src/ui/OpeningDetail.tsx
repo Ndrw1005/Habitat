@@ -4,20 +4,42 @@ import { assembly, partRing, leaves } from '../model/openings'
 import { bounds } from '../model/geometry'
 import { pointstr } from './Drawing'
 
-export function OpeningDetail({ o, t, p }: { o: Opening; t: number; p: Project }) {
+export function OpeningDetail({
+  o,
+  t,
+  p,
+  print = false,
+}: {
+  o: Opening
+  t: number
+  p: Project
+  print?: boolean
+}) {
   const parts = assembly(o, t)
     .map((v) => ({ ...v, box: bounds(partRing(v)) }))
-    .sort((a, b) => a.box.c[1] - b.box.c[1])
+    .sort((a, b) => a.box.y + a.box.d - (b.box.y + b.box.d))
+  const elevation = print
+    ? assembly({ ...o, open: 0 }, t)
+        .map((v) => ({ ...v, box: bounds(partRing(v)) }))
+        .sort((a, b) => a.box.y + a.box.d - (b.box.y + b.box.d))
+    : parts
   const spans = leaves(o, t)
-  const b = bounds([...spans.flatMap((s) => [s.a, s.b]), [-o.w / 2, -t / 2], [o.w / 2, t / 2]])
+  const b = bounds([
+    ...parts.flatMap((v) => partRing(v)),
+    ...spans.flatMap((s) => [s.a, s.b]),
+    [-o.w / 2, -t / 2],
+    [o.w / 2, t / 2],
+  ])
   const top = o.h + 0.35 - b.y
   return (
     <svg
-      className="openingDetail"
+      className={print ? undefined : 'openingDetail'}
+      width={print ? 328 : undefined}
+      height={print ? 191 : undefined}
       aria-label={tr('Opening detail')}
       viewBox={[b.x - 0.22, -0.16, b.w + 0.44, o.h + b.d + 0.75].join(' ')}
     >
-      {parts.map((v, i) => (
+      {elevation.map((v, i) => (
         <rect
           key={i}
           x={v.box.x}

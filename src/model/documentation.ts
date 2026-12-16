@@ -1,4 +1,4 @@
-import { openings, schedulesList, uid, type Sheet, type Project } from './schema'
+import { schedulesList, uid, type Sheet, type Project } from './schema'
 import { directions } from './drawings'
 
 // A3 coordinates are 3 SVG units per millimetre. Choose the largest standard scale that fits.
@@ -13,15 +13,7 @@ export function sheetScale(maxUnitsPerMetre: number, preferred = 0) {
     ].find((n) => n >= required) ?? Math.ceil(required)
   return { ratio, scale: 3000 / ratio }
 }
-export function openingMarks(p: Project) {
-  const counts = { window: 0, door: 0 }
-  const marks = new Map<string, string>()
-  for (const l of p.levels)
-    for (const e of openings(l))
-      marks.set(e.id, (e.type === 'window' ? 'W' : 'D') + String(++counts[e.type]).padStart(2, '0'))
-  return marks
-}
-
+export { openingMarks } from './marks'
 export { schedulesList }
 export type PageSpec = {
   kind: 'Ceiling plan' | 'Floor plan' | 'Site plan' | 'Roof plan' | 'Elevation' | 'Section' | 'Schedule'
@@ -78,9 +70,18 @@ export function sheetLevel(p: Project, sheet: Sheet) {
   if (i < 0 && ['Elevation', 'Section', 'Schedule', 'Axonometric'].includes(sheet.kind)) return 0
   return i
 }
+export function illustrated(sheet: Sheet) {
+  return (
+    sheet.kind === 'Schedule' &&
+    sheet.illustrated &&
+    (sheet.group === 'Windows' || sheet.group === 'Doors')
+  )
+}
+export const schedulePages = (sheet: Sheet, count: number) =>
+  Math.max(1, Math.ceil(count / (illustrated(sheet) ? 6 : 15)))
 export function bookPages(p: Project, rows: (group: Sheet['group']) => number) {
   return (p.sheets ?? []).flatMap((sheet) => {
-    const count = sheet.kind === 'Schedule' ? Math.max(1, Math.ceil(rows(sheet.group) / 15)) : 1
+    const count = sheet.kind === 'Schedule' ? schedulePages(sheet, rows(sheet.group)) : 1
     return Array.from({ length: count }, (_, page) => ({ sheet, page, i: sheetLevel(p, sheet) }))
   })
 }

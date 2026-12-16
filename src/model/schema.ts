@@ -245,6 +245,7 @@ const sheet = z.object({
   tags: z.boolean(),
   ratio: z.literal(scaleOptions),
   group: z.enum(schedulesList),
+  illustrated: z.boolean().optional(),
   roof: z.boolean(),
   exploded: z.boolean(),
   flip: z.boolean(),
@@ -299,6 +300,19 @@ export const schema = z.object({
   views: z.array(camera).default([]),
   sheets: z.array(sheet).max(100).optional(),
   titleBlock: titleBlock.optional(),
+  register: z
+    .object({
+      door: z.number().int().min(0).max(999999999),
+      window: z.number().int().min(0).max(999999999),
+      rows: z.array(
+        z.object({
+          id,
+          serial: z.number().int().positive(),
+          mark: z.string().min(1).max(12).optional(),
+        }),
+      ),
+    })
+    .optional(),
   description: z.string().max(3000).default(''),
 })
 export type Project = z.infer<typeof schema>

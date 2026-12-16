@@ -13,6 +13,8 @@ import {
   defaultSheet,
   sheetLevel,
   openingMarks,
+  illustrated,
+  schedulePages,
   sheetScale,
   sheetsFor,
   schedulesList,
@@ -40,7 +42,8 @@ import { metrics, interior } from '../model/analysis'
 import { type Project, fmt, elevation, openings } from '../model/schema'
 import { download } from '../io/download'
 import { schedules, dxf } from '../io/exchange'
-import { Range, Pick } from './Sidebars'
+import { OpeningPlate } from './OpeningPlate'
+import { Range, Pick, Check } from './Sidebars'
 import { BlockEditor, BlockStamp, SheetBook, figureKey, sheetName, useSheetImages } from './SheetBook'
 import { exportPacket, exportPNG, exportSVG } from '../io/sheetFiles'
 type Kind = (typeof types)[number]
@@ -349,12 +352,16 @@ function Frame({
           kind === 'Floor plan' &&
           walls(l).flatMap((w) =>
             openings(l, w.id).map((o) => (
-              <g key={o.id} transform={`translate(${lerp(w.a, w.b, o.u)}) scale(${1 / scale})`}>
+              <g
+                key={o.id}
+                data-mark={marks.get(o.id)}
+                transform={`translate(${lerp(w.a, w.b, o.u)}) scale(${1 / scale})`}
+              >
                 <rect
-                  x="-14"
+                  x={-markWidth(marks.get(o.id)!) / 2}
                   y="-7.5"
                   rx="3"
-                  width="28"
+                  width={markWidth(marks.get(o.id)!)}
                   height="15"
                   fill="#fff"
                   stroke={mute}
@@ -399,6 +406,17 @@ function Frame({
         </g>
       )}
     </g>
+  )
+}
+function markWidth(mark: string) {
+  return Math.max(
+    28,
+    6 +
+      Array.from(mark).reduce(
+        (n, c) =>
+          n + (/[A-Z0-9]/.test(c) ? (c === 'W' || c === 'M' ? 10 : 7.6) : /[-_.]/.test(c) ? 5 : 11),
+        0,
+      ),
   )
 }
 function table(p: Project, group: string) {
@@ -536,9 +554,9 @@ export function Sheets() {
       if (!cache.has(group)) cache.set(group, table(p, group))
       return cache.get(group)!
     }
-  }, [p.levels, p.materials, p.units, p.base, isChinese()])
+  }, [p.levels, p.materials, p.units, p.base, p.register, isChinese()])
   const pagesFor = (group: string) => tables(group).length - 1
-  const pages = schedule ? Math.max(1, Math.ceil(pagesFor(group) / 15)) : 1
+  const pages = schedule ? schedulePages(settings, pagesFor(group)) : 1
   const page = Math.min(pages - 1, cursor)
   const book = bookPages(p, pagesFor)
   const starts = (p.sheets ?? []).map((entry) => book.findIndex((b) => b.sheet === entry) + 1)
@@ -570,6 +588,7 @@ export function Sheets() {
               ...settings,
               kind: spec.kind,
               group: spec.group,
+              illustrated: false,
               dir: spec.direction,
               level: p.levels[spec.level].id,
             },
@@ -609,7 +628,7 @@ export function Sheets() {
       schedule = kind === 'Schedule',
       l = p.levels[i]
     const rows = schedule ? tables(group) : [],
-      pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
+      pages = schedulePages(settings, rows.length - 1)
     const direction = tr(directions[dir])
     const subtitle = axon
       ? exploded
@@ -761,6 +780,8 @@ export function Sheets() {
               cut={cut}
             />
           </>
+        ) : illustrated(settings) ? (
+          <OpeningPlate p={p} group={group} page={page} />
         ) : schedule ? (
           <g>
             {[rows[0], ...rows.slice(1 + page * 15, 16 + page * 15)].map((row, j) => (
@@ -780,10 +801,16 @@ export function Sheets() {
                     )}
                     <text
                       fill={j ? ink : orange}
-                      fontSize="16"
+                      fontSize={
+                        j > 0 && k === 0 && (group === 'Windows' || group === 'Doors')
+                          ? Math.min(16, 1500 / markWidth(v))
+                          : 16
+                      }
                       x={group === 'Materials' && j > 0 && k === 0 ? 36 : 0}
                     >
-                      {fitText(v, Math.floor(123 / row.length))}
+                      {j > 0 && k === 0 && (group === 'Windows' || group === 'Doors')
+                        ? v
+                        : fitText(v, Math.floor(123 / row.length))}
                     </text>
                   </g>
                 ))}
@@ -1003,6 +1030,16 @@ export function Sheets() {
                     go(0)
                   }}
                 />
+                {(group === 'Windows' || group === 'Doors') && (
+                  <Check
+                    name="Illustrated schedule"
+                    value={!!settings.illustrated}
+                    onChange={(v) => {
+                      patch({ illustrated: v })
+                      go(0)
+                    }}
+                  />
+                )}
                 <div className="row">
                   <button title={tr('Previous page')} disabled={!page} onClick={() => go(page - 1)}>
                     <ArrowLeft />

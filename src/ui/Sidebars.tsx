@@ -504,6 +504,15 @@ export function Left() {
     </aside>
   )
 }
+function RegisterLink({ mark }: { mark?: string }) {
+  return (
+    <button className="wide" onClick={() => set({ dialog: 'register' })}>
+      {mark && <b>{mark}</b>}
+      {tr('Opening register')}
+      <ArrowUpRight />
+    </button>
+  )
+}
 function ProgramLink() {
   return (
     <button className="wide" onClick={() => set({ dialog: 'program' })}>
@@ -656,6 +665,7 @@ function Properties() {
         </Section>
         <Section name="Rooms">
           <ProgramLink />
+          <RegisterLink />
           {unplacedRooms(l).map((r) => (
             <button
               key={r.id}
@@ -824,6 +834,7 @@ function Properties() {
                     )
                   }
                 />
+                <RegisterLink mark={openingMarks(p).get(e.id)} />
                 <OpeningDetail o={e} p={p} t={walls(l).find((w) => w.id === e.host)!.t} />
                 {operable(e) && (
                   <Range
@@ -1549,6 +1560,7 @@ function Analysis() {
     <>
       <Section name="Building totals">
         <ProgramLink />
+        <RegisterLink />
         {Object.entries({
           'Gross slab': a(m.gross),
           'Net area': a(m.net),

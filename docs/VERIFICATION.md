@@ -1,5 +1,9 @@
 # Verification report
 
+## Survey terrain · 16 December 2026
+
+[GitHub published ea00898](https://github.com/Ndrw1005/Habitat/actions/runs/49825646299) after 118 local unit tests, 48 production browser tests and all three CI groups passed. All 14 public assets matched, totaling 1,670,954 bytes. Six Chrome workflows passed at the public URL, including the 17-point survey, Traditional Chinese phone layout, 20 linked trees, CSV exchange, GLB validation, reopening projects, roof links and offline recovery. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test survey pitched production transfer`.
+
 ## Roof links and slopes · 16 December 2026
 
 [GitHub published 83639b9](https://github.com/Ndrw1005/Habitat/actions/runs/49823514362) after all groups passed. Verified 14 public files totaling 1,640,471 bytes. Five live Chrome workflows passed for roofs, GLB validation, tread headroom, independent transfer and offline recovery. First WebGL took 1,438 ms and the 36-frame zoom sample averaged 16.7 ms on this computer. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test pitched headroom production transfer`. The local suite passed 112 unit tests and 46 production Chrome workflows.

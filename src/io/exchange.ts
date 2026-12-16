@@ -110,7 +110,7 @@ export function dxf(p: Project, i: number) {
   emit(0, 'ENDSEC', 0, 'EOF')
   return out.join('\r\n') + '\r\n'
 }
-export function schedules(p: Project) {
+export function schedules(p: Project, filter?: Set<string>) {
   const marks = openingMarks(p)
   const rows = [
     [
@@ -138,67 +138,76 @@ export function schedules(p: Project) {
     ].map((v) => tr(v)),
   ]
   for (const l of p.levels) {
-    for (const r of interior(l))
-      rows.push([
-        l.name,
-        tr('Room'),
-        roomName(r),
-        materialName(r.mat, p.materials[r.mat]),
-        '',
-        String(l.height),
-        '',
-        r.area.toFixed(3),
-        volumeOf(p, l, r).toFixed(3),
-        '',
-        r.tag?.ceiling ? materialName(r.tag.ceiling.mat, p.materials[r.tag.ceiling.mat]) : '',
-        r.tag?.ceiling ? String(r.tag.ceiling.height) : '',
-        tr(roomUse(r)),
-        r.tag?.target ? r.tag.target.toFixed(3) : '',
-        r.tag?.target ? (r.area - r.tag.target).toFixed(3) : '',
-        String(connections(l).depth.get(r) ?? ''),
-      ])
+    if (!filter)
+      for (const r of interior(l))
+        rows.push([
+          l.name,
+          tr('Room'),
+          roomName(r),
+          materialName(r.mat, p.materials[r.mat]),
+          '',
+          String(l.height),
+          '',
+          r.area.toFixed(3),
+          volumeOf(p, l, r).toFixed(3),
+          '',
+          r.tag?.ceiling ? materialName(r.tag.ceiling.mat, p.materials[r.tag.ceiling.mat]) : '',
+          r.tag?.ceiling ? String(r.tag.ceiling.height) : '',
+          tr(roomUse(r)),
+          r.tag?.target ? r.tag.target.toFixed(3) : '',
+          r.tag?.target ? (r.area - r.tag.target).toFixed(3) : '',
+          String(connections(l).depth.get(r) ?? ''),
+        ])
     for (const o of openings(l))
-      rows.push([
-        l.name,
-        tr(o.type),
-        o.name,
-        materialName(o.mat, p.materials[o.mat]),
-        String(o.w),
-        String(o.h),
-        String(o.z),
-        (o.w * o.h).toFixed(3),
-        '',
-        marks.get(o.id)!,
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        tr(o.style),
-        String(panelCount(o)),
-        operable(o) ? String(round((o.open ?? 0) * 100, 1)) : '',
-        glazed(o) && p.materials[o.glazing ?? 'glass']
-          ? materialName(o.glazing ?? 'glass', p.materials[o.glazing ?? 'glass'])
-          : '',
-        o.style === 'bay' ? String(o.bayDepth ?? 0.6) : '',
-      ])
+      if (!filter || filter.has(o.id))
+        rows.push([
+          l.name,
+          tr(o.type),
+          o.name,
+          materialName(o.mat, p.materials[o.mat]),
+          String(o.w),
+          String(o.h),
+          String(o.z),
+          (o.w * o.h).toFixed(3),
+          '',
+          marks.get(o.id)!,
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          tr(o.style),
+          String(panelCount(o)),
+          operable(o) ? String(round((o.open ?? 0) * 100, 1)) : '',
+          glazed(o) && p.materials[o.glazing ?? 'glass']
+            ? materialName(o.glazing ?? 'glass', p.materials[o.glazing ?? 'glass'])
+            : '',
+          o.style === 'bay' ? String(o.bayDepth ?? 0.6) : '',
+        ])
   }
-  for (const [mat, v] of metrics(p).quantities)
-    rows.push([
-      tr('All'),
-      tr('Floors, ceilings and wall surfaces'),
-      materialName(mat, p.materials[mat]),
-      '',
-      '',
-      '',
-      '',
-      v.toFixed(3),
-      '',
-      '',
-      '',
-      '',
-    ])
+  if (!filter)
+    for (const [mat, v] of metrics(p).quantities)
+      rows.push([
+        tr('All'),
+        tr('Floors, ceilings and wall surfaces'),
+        materialName(mat, p.materials[mat]),
+        '',
+        '',
+        '',
+        '',
+        v.toFixed(3),
+        '',
+        '',
+        '',
+        '',
+      ])
+  if (filter) {
+    const order = new Map(Array.from(filter).map((id, i) => [marks.get(id), i]))
+    const head = rows.shift()!
+    rows.sort((a, b) => order.get(a[9])! - order.get(b[9])!)
+    rows.unshift(head)
+  }
   return (
     (isChinese() ? '\uFEFF' : '') +
     rows

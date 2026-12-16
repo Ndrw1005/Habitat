@@ -49,6 +49,7 @@ export type Dialog =
   | 'material'
   | 'new'
   | 'facade'
+  | 'register'
   | 'terrain'
   | 'program'
   | 'arrange'

@@ -1,3 +1,4 @@
+import { retainMarks, checkMarks } from './marks'
 import { gradeAt } from './site'
 import { checkRoof, followRoofs } from './roofLinks'
 import { followRooms } from './roomLinks'
@@ -43,6 +44,7 @@ export function makeCut(p: Project, i: number, stair: Item, gap = 0.05) {
 }
 
 export function validateLinks(p: Project) {
+  checkMarks(p)
   const linked = new Set<string>()
   p.levels.forEach((l, i) => {
     for (const e of l.entities)
@@ -128,5 +130,5 @@ export function resolveLinks(before: Project, next: Project) {
     const resolved = dirty ? { ...l, entities } : l
     return followRoofs(old, old ? followRooms(old, resolved) : resolved)
   })
-  return levels.every((l, j) => l === next.levels[j]) ? next : { ...next, levels }
+  return retainMarks(before, levels.every((l, j) => l === next.levels[j]) ? next : { ...next, levels })
 }

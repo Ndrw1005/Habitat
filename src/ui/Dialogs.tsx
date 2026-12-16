@@ -1,5 +1,6 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
+import { OpeningRegister } from './OpeningRegister'
 import { Terrain } from './Terrain'
 import { Program } from './Program'
 import { Compare } from './Compare'
@@ -830,6 +831,7 @@ function Command() {
   const list: [string, () => unknown][] = [
     ...tools.map(([id, name]) => [name, () => choose(id)] as [string, () => void]),
     ['Projects', () => set({ dialog: 'projects' })],
+    ['Opening register', () => set({ dialog: 'register' })],
     ['Terrain study', () => set({ dialog: 'terrain' })],
     ['Room program', () => set({ dialog: 'program' })],
     ['Transfer library', () => set({ dialog: 'transfer' })],
@@ -915,6 +917,7 @@ const dialogs = {
   pattern: ['Repeat objects', PatternDialog],
   orientation: ['Orientation study', Orientation],
   render: ['Presentation image', Render],
+  register: ['Opening register', OpeningRegister],
   terrain: ['Terrain study', Terrain],
   program: ['Room program', Program],
   arrange: ['Suggest furniture', ArrangeDialog],

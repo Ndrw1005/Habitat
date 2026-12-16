@@ -183,6 +183,20 @@ Use **Scene → Display quality** to change the interactive viewport. **Draft** 
 
 For a higher-quality still, leave Walk and choose **Export → Presentation image**. Select a long edge of 1,600, 3,000 or 4,096 pixels. More samples improve fine edges and soft shadows at the cost of render time. Sun radius controls the angular spread of the directional light. Try 4 samples first. The capture hides highlights automatically. You can cancel during rendering. If your graphics hardware cannot blend HDR frames, use the standard PNG action.
 
+### Opening register and illustrated schedules
+
+Choose **Study → Opening register**, search for it in Commands, or open it from a selected door or window. Search by name, mark, style or finish. Filter by floor and category. Sort by model order, mark or width. The area beside the count is the sum of the visible opening rectangles. **Locate in plan** selects the opening on its own level. Use **Export visible rows** for CSV in the displayed order.
+
+![Window marks in Lantern Studio](gallery/register.png)
+
+Door and window numbers stay with the original object as the model changes. Deleting D01 leaves D02 in place. Copies get new numbers. Older files start with their previous numbering. Undo and restored versions also restore their numbering state.
+
+- Use **Save mark** for an individual change. Letters, digits, dots, hyphens and underscores are accepted, starting with a letter or number. Marks must be unique, up to 12 characters. Latin letters are converted to uppercase. Automatic marks remain reserved for their current objects even if you use a different label.
+- To issue a series, filter the list first and choose **Number visible rows**. Check the orange preview and apply. All marks change in one undoable edit. A conflict leaves the project unchanged. To recover an automatic mark, clear that field and save it.
+- In **Sheets → Schedule**, choose Doors or Windows and turn on **Illustrated schedule**. Each A3 page fits six diagrams. The front view shows the closed panels. The plan below it shows the current state. Individual diagrams fit their cells independently. Use the printed dimensions for measurements. Save the sheet to the drawing set to retain the layout and automatic page count.
+
+![Illustrated window schedule](gallery/opening-plate.png)
+
 Use **Sheets → Portfolio** for a cover with a design statement, an axonometric or saved view, a plan and an elevation. Swap layout reverses its columns. Enable **Full drawing set** and choose the section view and offset. The locator shows the cut in plan. Print / Save PDF includes the cover, a site plan on the selected level, all floor plans, levels with roofs, four elevations, one section and all nonempty schedules. Use A3 landscape, 100% scale and no print headers. Opening marks match the schedule, CSV and DXF for the same revision. Reissue the set if objects are added or deleted. Export sheet SVG always saves only the current page.
 
 ![Hillside portfolio](gallery/portfolio.png)
@@ -191,7 +205,7 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 1. In **Sheets**, open a template, choose a level or view, and edit the title. **Print scale** requests a scale for a full drawing on landscape A3. If it would crop the view, Habitat prints a smaller scale and flags the change. Read the scale printed on the page.
 2. Choose **Save to drawing set**. Under **Saved sheets**, changes to the selected sheet save to the project automatically. Use **Add another sheet** to return to the templates. The original automatic **Full drawing set** is still available under Portfolio in Templates.
-3. Use the arrows to change the order. Duplicate a sheet before trying another direction or cut. A saved schedule includes every page, with 15 rows per page. Page numbers update with the order and the row count. **Title block** sets the studio, author, project code, revision and date for the whole project. Use Undo to reverse edits and deletions.
+3. Use the arrows to change the order. Duplicate a sheet before trying another direction or cut. A saved schedule includes every page, with 15 table rows or six illustrated entries per page. Page numbers update with the order and the row count. **Title block** sets the studio, author, project code, revision and date for the whole project. Use Undo to reverse edits and deletions.
 4. Check **Print saved set** for all saved pages, or clear it for the displayed page alone. **SVG set ZIP** downloads the multi-page selection in page order. Each SVG contains its own graphics. **Export sheet PNG** produces a 4200 × 2970 image of the current A3 page. Use the SVG or the PDF at 100% for scaled printing.
 5. Saved drawings regenerate from the model. The portfolio records the camera parameters when you save it. Deleting the original camera does not affect that composition. If you delete a floor, its linked plans show **Missing level**. Select a replacement before printing the set. Keep a PDF and a named project version for a fixed record of each issue.
 

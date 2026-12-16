@@ -30,6 +30,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [Terrain study](docs/gallery/valley.png) | Import a [local survey](docs/examples/Valley-survey.csv), move points and estimate [cut and fill](docs/gallery/earthworks.png) in the [Valley model](docs/examples/Valley.habitat). |
 | [Linked roofs](docs/gallery/mansard.png) | Fit a roof to wall axes and edit two pitches in the [mansard cabin](docs/examples/Mansard.habitat). |
 | [Clearances](docs/gallery/headroom.png) | Review stair headroom, [door movement](docs/gallery/swing-study.png) and routes with doors in different positions. |
+| [Opening register](docs/gallery/register.png) | Locate and number openings and publish [illustrated A3 schedules](docs/gallery/opening-plate.png). |
 | [Moving openings](docs/gallery/folding-door.png) | Set folding panels, hinge travel, slider tracks, bay depth and glass in [Lantern Studio](docs/gallery/lantern-studio.png). |
 | [Interiors](docs/gallery/layout.png) | Select a room, preview a furniture arrangement and move, align or repeat its components. |
 | [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
