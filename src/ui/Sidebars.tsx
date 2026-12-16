@@ -13,6 +13,7 @@ import { volumeOf, conduction, envelope } from '../model/envelope'
 import { flights, stairLayout } from '../model/stairs'
 import { gradeAt } from '../model/site'
 import { Tour } from './Tour'
+import { lightPresets, solarClock } from '../model/solarTime'
 import { SunPath } from './SunPath'
 import { useState, type ReactNode } from 'react'
 import {
@@ -1426,6 +1427,8 @@ function Light() {
     { altitude, azimuth } = solar(p),
     sun = (v: Partial<Project['sun']>) => commit({ ...p, sun: { ...p.sun, ...v } })
   const day = new Date(Date.UTC(2025, 0, p.sun.day))
+  const presets = lightPresets(p)
+  const timeLabel = solarClock(p.sun.time)
   return (
     <Section name="Sun & sky">
       <Pick
@@ -1447,15 +1450,22 @@ function Light() {
           }
         />
       </label>
-      <Range
-        name="Solar time"
-        value={p.sun.time}
-        min={0}
-        max={24}
-        step={0.25}
-        unit=" h"
-        onChange={(time) => sun({ time })}
-      />
+      <label className="range">
+        <span>
+          {tr('Solar time')}
+          <b>{timeLabel}</b>
+        </span>
+        <input
+          type="range"
+          aria-label={tr('Solar time')}
+          aria-valuetext={timeLabel}
+          min={0}
+          max={1440}
+          step={1}
+          value={Math.round(p.sun.time * 60)}
+          onChange={(e) => sun({ time: Number(e.currentTarget.value) / 60 })}
+        />
+      </label>
       <div className="row seasons">
         {[81, 172, 266, 355].map((day, j) => (
           <button
@@ -1476,18 +1486,15 @@ function Light() {
         <select
           value=""
           onChange={(e) => {
-            if (e.target.value)
-              sun({
-                time: Number(e.target.value),
-                sky: 'Clear',
-                exposure: Number(e.target.value) > 18 ? 1.45 : 1,
-              })
+            const preset = presets.find(({ name }) => name === e.target.value)
+            if (preset?.time !== undefined)
+              sun({ time: preset.time, sky: 'Clear', exposure: preset.exposure })
           }}
         >
           <option value="">{tr('Time presets')}</option>
-          {['Morning', 'Noon', 'Late afternoon', 'Dusk', 'Night'].map((k, j) => (
-            <option key={k} value={[8, 12, 16.5, 18.5, 21][j]}>
-              {tr(k)}
+          {presets.map(({ name, time }) => (
+            <option key={name} disabled={time === undefined} value={name}>
+              {tr(name)} · {time === undefined ? tr('No crossing') : solarClock(time)}
             </option>
           ))}
         </select>

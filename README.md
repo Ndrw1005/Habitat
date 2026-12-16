@@ -67,6 +67,8 @@ Orchard Pavilion and Inlet Gallery are also adjustable generators under New proj
 
 Open the [five-page critique](docs/examples/Hillside-critique.pdf) and its [editable sheet set](docs/examples/Hillside-critique.habitat). Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [supersampled courtyard](docs/examples/Courtyard-presentation.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
 
+Compare [midday](docs/gallery/lantern-noon.png), [golden hour](docs/gallery/lantern-gold.png), [sunset](docs/gallery/lantern-sunset.png) and [dusk](docs/gallery/lantern-dusk.png) in Lantern Studio. The [presentation preview](docs/gallery/proof.png) compares an interactive view with a four-sample still before a larger export.
+
 ## Development and verification
 
 | Command | Result |

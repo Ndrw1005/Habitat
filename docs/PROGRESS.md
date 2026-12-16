@@ -241,3 +241,9 @@ The default comparison in the fresh three-story Hillside project traverses two s
 ## Alder Hall and large plans · 17 December 2026
 
 [Building routes 8a98c3f](https://github.com/Ndrw1005/Habitat/actions/runs/49893576331) deployed. Verified all 16 public assets and seven workflows. The new Assembly hall template generates 32 to 4,560 individually editable chairs, layouts, room finishes, an entrance colonnade, clerestories, skylights, a drawing set and three camera views. Sections and 3D use the same furniture parts. The editable 1,000-seat example has 1,216 entities. RECORD=1 npx playwright test hall.spec.ts updates its screenshots, native file and SVG. Passed 148 unit cases and 59 production browser workflows. The scale benchmark is opt-in and recorded in VERIFICATION.md. Median diagnostics for 4,877 entities decreased from 233 to 19 ms in the local samples after spatial indexing. Next improve lighting in progressive still exports.
+
+## Lighting and presentation · 17 December 2026
+
+[Alder Hall 05475fd](https://github.com/Ndrw1005/Habitat/actions/runs/49895663610) deployed. Clear and overcast lighting now uses a locally generated sky and reflections. Times for sunrise, golden hour, sunset and dusk follow the date and latitude. Progressive stills add depth-based contact shading with padded tiles and four adjustable color treatments. Compare an 800 px proof to the viewport with the divider. These effects are illustrative. See GUIDE.md for limitations and the four Lantern Studio views.
+
+Passed 152 unit cases and 61 production Chrome workflows. RECORD=1 npx playwright test lighting.spec.ts regenerates the comparisons. The browser tests measure color and brightness changes in actual frame data and check the preview slider, narrow layout, seasonal times and saved perspective. Next explore lines of sight across tiered seating.

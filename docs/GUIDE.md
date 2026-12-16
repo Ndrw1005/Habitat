@@ -235,6 +235,22 @@ Use **Scene → Display quality** to change the interactive viewport. **Draft** 
 
 For a higher-quality still, leave Walk and choose **Export → Presentation image**. Select a long edge of 1,600, 3,000 or 4,096 pixels. More samples improve fine edges and soft shadows at the cost of render time. Sun radius controls the angular spread of the directional light. Try 4 samples first. The capture hides highlights automatically. You can cancel during rendering. If your graphics hardware cannot blend HDR frames, use the standard PNG action.
 
+Choose **Preview lighting** to render an 800 px comparison. Drag the divider or use its arrow keys. **Natural** adds contact shading, **Neutral** removes it and leaves color unchanged, **Warm print** shifts the balance toward amber and **Silver print** gives a monochrome study. Adjust warmth, saturation and contrast as needed. If you change the lighting, refresh the preview. Rendering always uses your latest settings.
+
+**Contact radius** sets the reach in metres, subject to a screen size limit. Contact shadows can miss occluders behind the camera or glass. Try reducing strength around thin details. The style resets on closing the dialog. Scene lighting, project finishes and numeric studies are unaffected by these export settings.
+
+![Comparing a perspective with Silver print](gallery/proof.png)
+
+### Time of day
+
+In Lantern Studio, choose **3D → Scene → From the garden**. Under **Sun & sky**, change **Lighting** to compare these views. Each preset sets clear skies and an initial exposure. Try Overcast for diffuse light or Studio for a constant key light. Use the arrow keys on Solar time for one-minute steps. Orthographic views keep the plain drafting background.
+
+| Noon | Golden hour | Sunset | Dusk |
+|---|---|---|---|
+| ![Noon](gallery/lantern-noon.png) | ![Golden hour](gallery/lantern-gold.png) | ![Sunset](gallery/lantern-sunset.png) | ![Dusk](gallery/lantern-dusk.png) |
+
+Reapply the preset when changing the date or latitude. The app calculates the time at selection and stores that solar time in the project. Sunrise and sunset use a level horizon at zero degrees, golden hour uses the evening crossing of 6° and dusk uses −5°. A missing crossing disables that option. These times omit refraction, local topography and time zones. The generated clouds and sky colors are visual approximations.
+
 ### Floor plan dimensions
 
 Choose **Sheets → Floor plan → Dimensions**. The setting travels with each saved sheet. **Exterior chains** on a new sheet measures between projected corners and exposed rough opening edges, plus the total extent from outside face to outside face. Metric labels are in millimetres, imperial labels in decimal feet. Check the printed unit note and actual scale at the bottom. [Download the Pine Cabin sheet](examples/Cabin-dimensions.svg).

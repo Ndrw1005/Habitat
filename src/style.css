@@ -3471,3 +3471,120 @@ dialog.routes {
     font-size: 17px;
   }
 }
+
+dialog.render {
+  width: min(1080px, 96vw);
+  max-height: 94dvh;
+}
+.renderLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 24px;
+}
+.renderLayout p,
+.proofTools span {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+.renderLayout .renderSettings {
+  margin: 0 0 14px;
+}
+.renderSettings .field:first-child {
+  margin-top: 0;
+}
+.renderSettings .range {
+  margin: 12px 0;
+}
+.proofMount {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: min(40dvh, 380px);
+}
+.proof {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.proof canvas,
+.proof img,
+.proof input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.proof span {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  border-radius: 4px;
+  background: #191c1abd;
+  color: white;
+  padding: 5px 9px;
+  font-size: 11px;
+}
+.proof .proofTag {
+  right: 12px;
+  left: auto;
+}
+.splitLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: white;
+  box-shadow: 0 0 4px #0004;
+}
+.splitLine svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+.proof input {
+  cursor: ew-resize;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+}
+.proof:focus-within .splitLine svg {
+  outline: 3px solid var(--acc);
+}
+.proofTools {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.proofTools button {
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+}
+@media (max-width: 760px) {
+  .renderLayout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .proofMount {
+    min-height: 0;
+  }
+  dialog.render > div {
+    padding: 15px;
+  }
+  .proofTools {
+    gap: 6px;
+  }
+}

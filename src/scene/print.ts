@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { Viewport } from './viewport'
+import { accumulate, develop, neutral, type Treatment } from './composition'
 import { rad } from '../model/geometry'
 
-export type Quality = { size: number; passes: number; softness: number }
+export type Quality = { size: number; passes: number; softness: number; treatment?: Treatment }
 export function radicalInverse(n: number, base: number) {
   let fraction = 1,
     value = 0
@@ -23,6 +24,23 @@ export function renderTiles(width: number, height: number, edge = 1100) {
   return tiles
 }
 
+// Expand the render region without changing the pixels copied to the PNG.
+export function paddedTile(
+  tile: ReturnType<typeof renderTiles>[number],
+  width: number,
+  height: number,
+  pad: number,
+) {
+  const x = Math.max(0, tile.x - pad),
+    y = Math.max(0, tile.y - pad)
+  return {
+    x,
+    y,
+    w: Math.min(width, tile.x + tile.w + pad) - x,
+    h: Math.min(height, tile.y + tile.h + pad) - y,
+  }
+}
+
 // Render a snapshot into independent HDR targets. A low discrepancy subpixel
 // sequence reduces edge aliasing. Integrate multiple solar disk directions before
 // applying exposure, the tone curve and output color space exactly once.
@@ -32,7 +50,8 @@ export async function presentation(
   signal: AbortSignal,
   progress: (fraction: number) => void,
 ) {
-  const { size, passes, softness } = options
+  const { size, passes, softness, treatment = neutral } = options
+  const radiusPx = treatment.contact > 0 ? Math.min(54, Math.ceil(size * 0.034)) : 0
   const snapshot = { ...source.settings, sel: [], view: undefined, walking: false }
   const camera = source.camera.clone()
   const factor = size / Math.max(source.w, source.h)
@@ -49,20 +68,10 @@ export async function presentation(
   view.observer.disconnect()
   const { renderer, scene, sun } = view
   const sample = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType })
+  sample.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType)
   const total = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
-  const add = new T.MeshBasicMaterial({
-    map: sample.texture,
-    color: new T.Color().setRGB(1 / passes, 1 / passes, 1 / passes),
-    toneMapped: false,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: T.CustomBlending,
-    blendSrc: T.OneFactor,
-    blendDst: T.OneFactor,
-    blendEquation: T.AddEquation,
-  })
-  const finish = new T.MeshBasicMaterial({ map: total.texture, depthTest: false, depthWrite: false })
+  const { material: add, update } = accumulate(sample, passes, treatment, radiusPx)
+  const finish = develop(total, treatment)
   const screen = new FullScreenQuad(add)
   try {
     if (!renderer.extensions.has('EXT_color_buffer_float'))
@@ -78,7 +87,8 @@ export async function presentation(
       .normalize()
     const v = new T.Vector3().crossVectors(normal, u)
     let done = 0
-    for (const { x, y, w, h } of tiles) {
+    for (const tile of tiles) {
+      const { x, y, w, h } = paddedTile(tile, width, height, radiusPx ? radiusPx + 3 : 0)
       renderer.setSize(w, h, false)
       sample.setSize(w, h)
       total.setSize(w, h)
@@ -106,6 +116,7 @@ export async function presentation(
         renderer.render(scene, camera)
         renderer.autoClear = false
         renderer.setRenderTarget(total)
+        update(camera, x, height - y - h, j)
         screen.material = add
         screen.render(renderer)
         ++done
@@ -118,7 +129,7 @@ export async function presentation(
       renderer.setRenderTarget(null)
       screen.material = finish
       screen.render(renderer)
-      ctx.drawImage(canvas, x, y)
+      ctx.drawImage(canvas, tile.x - x, tile.y - y, tile.w, tile.h, tile.x, tile.y, tile.w, tile.h)
       if (renderer.getContext().isContextLost())
         throw Error('Graphics memory exhausted. Try a smaller size.')
     }

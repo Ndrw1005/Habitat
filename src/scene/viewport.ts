@@ -4,7 +4,7 @@ import { boundary, gradeAt, surfaceMesh } from '../model/site'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Handles } from './handles'
-import { studioSky } from './environment'
+import { skyTexture } from './environment'
 import { walkStep, guidedWalk, walkSeconds } from '../model/walk'
 import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
@@ -17,7 +17,7 @@ export class Viewport {
   canvas: HTMLCanvasElement
   renderer: T.WebGLRenderer
   scene = new T.Scene()
-  skyMap = studioSky()
+  skyMap!: T.Texture
   camera: T.PerspectiveCamera | T.OrthographicCamera = new T.PerspectiveCamera()
   controls: OrbitControls
   model = new T.Group()
@@ -74,7 +74,6 @@ export class Viewport {
     this.sun.shadow.radius = 2.4
     this.ground.rotation.x = -Math.PI / 2
     this.ground.receiveShadow = true
-    this.scene.environment = this.skyMap
     this.scene.add(this.sky, this.sun, this.ground, this.sun.target)
     this.controls = this.orbit()
     this.observer = new ResizeObserver(() => this.resize())
@@ -235,18 +234,33 @@ export class Viewport {
       clear = p.sun.sky === 'Clear',
       studio = p.sun.sky === 'Studio',
       brightness = studio ? 1 : clamp((altitude + 7) / 32, 0.08, 1)
+    if (
+      first ||
+      prev.p.sun.sky !== p.sun.sky ||
+      (!studio &&
+        (prev.p.sun.day !== p.sun.day ||
+          prev.p.sun.time !== p.sun.time ||
+          prev.p.site.north !== p.site.north ||
+          prev.p.site.latitude !== p.site.latitude))
+    ) {
+      this.skyMap?.dispose()
+      this.skyMap = skyTexture(p.sun.sky, vector, altitude)
+      this.scene.environment = this.skyMap
+    }
     const span = Math.max(20, p.site.w, p.site.d)
     this.sky.color.set(studio ? '#fafafa' : altitude < 0 ? '#9eb8ed' : '#fffcf7')
     this.sky.groundColor.set('#d8c5ad')
     this.sky.intensity = (clear ? 1.42 : 2.2) * brightness
-    this.scene.environmentIntensity = brightness * 0.62
+    this.scene.environmentIntensity = 0.62
     this.scene.background =
       walking || (!s.ortho && !this.hero && p.sun.sky !== 'Studio') ? this.skyMap : null
-    this.scene.backgroundIntensity = brightness
-    this.scene.backgroundBlurriness = 0.11
+    this.scene.backgroundIntensity = 1
+    this.scene.backgroundBlurriness = studio ? 0.11 : 0.015
     this.sun.position.fromArray(studio ? [-0.6, 1, 0.6] : vector).multiplyScalar(span * 1.8)
     this.sun.intensity = studio ? 1.95 : Math.max(0, Math.min(1, altitude / 22)) * (clear ? 2.9 : 0.55)
-    this.sun.color.set(!studio && altitude < 20 ? '#ffbc7e' : '#fff1d7')
+    this.sun.color
+      .set('#fff1d7')
+      .lerp(new T.Color('#ffa35e'), clear ? clamp((24 - altitude) / 20, 0, 1) : 0)
     this.sun.castShadow = this.sun.intensity > 0
     Object.assign(this.sun.shadow.camera, {
       left: -span * 0.82,
