@@ -50,6 +50,7 @@ export type Dialog =
   | 'new'
   | 'facade'
   | 'register'
+  | 'shading'
   | 'terrain'
   | 'program'
   | 'arrange'

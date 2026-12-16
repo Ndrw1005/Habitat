@@ -847,6 +847,13 @@ function Properties() {
                   />
                 )}
                 <TravelReadout p={p} l={l} o={e} />
+                {(glazed(e) || e.shade) && (
+                  <button className="wide" onClick={() => set({ dialog: 'shading' })}>
+                    {tr('Sunshade study')}
+                    {e.shade && <b>{fmt(e.shade.depth, u)}</b>}
+                    <ArrowUpRight />
+                  </button>
+                )}
                 {e.style === 'folding' && (
                   <Pick
                     name="Folding panels"

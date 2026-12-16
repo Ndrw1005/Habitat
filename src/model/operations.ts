@@ -53,6 +53,7 @@ export function validate(p: Project) {
       if (
         !Object.hasOwn(p.materials, e.mat) ||
         ('host' in e && e.glazing && !Object.hasOwn(p.materials, e.glazing)) ||
+        ('host' in e && e.shade && !Object.hasOwn(p.materials, e.shade.mat)) ||
         (e.type === 'wall' && e.back && !Object.hasOwn(p.materials, e.back))
       )
         throw Error('Missing material.')
@@ -237,6 +238,7 @@ export function merge(l: Level, a: Wall, b: Wall) {
             u: project(lerp(from.a, from.b, e.u), w),
             flip: reversed ? !e.flip : e.flip,
             reverse: reversed ? !e.reverse : e.reverse,
+            shade: reversed && e.shade ? { ...e.shade, reverse: !e.shade.reverse } : e.shade,
           }
         }
         return e

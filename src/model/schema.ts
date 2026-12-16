@@ -69,6 +69,15 @@ const wall = z.object({
   back: id.optional(),
   h: number.min(0).max(100),
 })
+const shade = z.object({
+  depth: number.min(0.05).max(5),
+  gap: number.min(0).max(3),
+  extra: number.min(0).max(3),
+  fins: z.boolean(),
+  reverse: z.boolean(),
+  mat: id,
+})
+export type Shade = z.infer<typeof shade>
 const opening = z.object({
   ...base,
   type: z.enum(['door', 'window']),
@@ -82,6 +91,7 @@ const opening = z.object({
   panels: z.literal([2, 4, 6, 8]).optional(),
   bayDepth: z.number().min(0.15).max(2.5).optional(),
   glazing: id.optional(),
+  shade: shade.optional(),
   flip: z.boolean(),
   reverse: z.boolean().default(false),
   frame: positive.max(0.3).default(0.055),

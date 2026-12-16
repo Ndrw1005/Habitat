@@ -1,5 +1,9 @@
 # Verification report
 
+## Opening register · 16 December 2026
+
+[GitHub published 1c8547b](https://github.com/Ndrw1005/Habitat/actions/runs/49827698759) after 121 unit and 49 local production workflows. Verified 14 public files totaling 1,686,686 bytes. Six live Chrome checks passed for illustrated schedules, sheet sets, missing-level recovery in Traditional Chinese, numbering, transfers and offline reload with GLB export. On the M2 Pro, the first WebGL canvas appeared in 1,242 ms and orbit averaged 16.8 ms per frame over 36 frames.
+
 ## Survey terrain · 16 December 2026
 
 [GitHub published ea00898](https://github.com/Ndrw1005/Habitat/actions/runs/49825646299) after 118 local unit tests, 48 production browser tests and all three CI groups passed. All 14 public assets matched, totaling 1,670,954 bytes. Six Chrome workflows passed at the public URL, including the 17-point survey, Traditional Chinese phone layout, 20 linked trees, CSV exchange, GLB validation, reopening projects, roof links and offline recovery. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test survey pitched production transfer`.

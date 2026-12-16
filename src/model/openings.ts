@@ -10,7 +10,7 @@ export type Part = {
   h: number
   r: number
   mat: string
-  role: 'frame' | 'glass' | 'panel' | 'handle' | 'cap'
+  role: 'frame' | 'glass' | 'panel' | 'handle' | 'cap' | 'shade'
   ring?: P[]
 }
 export const glazed = (o: Opening) =>
@@ -99,8 +99,22 @@ export function leafThickness(o: Opening, t: number, width: number) {
     ? Math.min(0.045, t * 0.34, width * 0.24)
     : Math.min(0.055, Math.min(0.077, t * 0.92) * 0.84, width * 0.24)
 }
+// The horizontal plate is 80 mm thick, with optional 60 mm side fins.
+// Their direction is independent of hinge and panel motion.
+export function sunshade(o: Opening, t: number): Part[] {
+  const s = o.shade
+  if (!s) return []
+  const w = o.w + 2 * s.extra,
+    y = ((s.reverse ? -1 : 1) * (t + s.depth)) / 2
+  const common = { mat: s.mat, r: 0, d: s.depth, role: 'shade' as const }
+  const parts: Part[] = [{ ...common, w, p: [0, y], base: o.h + s.gap, h: 0.08 }]
+  if (s.fins)
+    for (const k of [-1, 1])
+      parts.push({ ...common, w: 0.06, h: o.h + s.gap, p: [k * (w / 2 - 0.03), y], base: 0 })
+  return parts
+}
 export function assembly(o: Opening, t: number, walk = false) {
-  const parts: Part[] = []
+  const parts: Part[] = sunshade(o, t)
   const { w, h, frame: f } = o
   const glass = glazed(o),
     frame = glass ? o.mat : 'walnut'

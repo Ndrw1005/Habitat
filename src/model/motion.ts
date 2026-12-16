@@ -101,9 +101,10 @@ function measureTravel(l: Level, o: Opening, w: Wall) {
       if (v.id !== w.id)
         for (const piece of wallPrisms(l, v)) test(v.id, piece.ring, piece.z - piece.h / 2, piece.h)
       for (const other of openings(l, v.id)) {
-        if (other.id === o.id) continue
+        if (other.id === o.id && !other.shade) continue
         for (const part of openingSolids(other, v))
-          if (part.role !== 'handle') test(other.id, part.ring, part.base, part.h)
+          if (part.role !== 'handle' && (other.id !== o.id || part.role === 'shade'))
+            test(other.id, part.ring, part.base, part.h)
       }
     }
     for (const e of l.entities)

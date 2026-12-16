@@ -93,8 +93,12 @@ export function TravelReadout({ p, l, o }: { p: Project; l: Level; o: Opening })
                 {study.conflicts.map((v) => {
                   const item = l.entities.find((e) => e.id === v.id)!
                   return (
-                    <button className="wide" key={v.id} onClick={() => select([v.id])}>
-                      {tr('Overlap with {name}', { name: item.name })}
+                    <button
+                      className="wide"
+                      key={v.id}
+                      onClick={() => (v.id === o.id ? set({ dialog: 'shading' }) : select([v.id]))}
+                    >
+                      {tr('Overlap with {name}', { name: v.id === o.id ? tr('Sunshade') : item.name })}
                     </button>
                   )
                 })}

@@ -2,7 +2,15 @@ import { tr, isChinese } from '../locale'
 import { contours, surfaceMesh } from '../model/site'
 import { connections, roomUse } from '../model/program'
 import { roomName, materialName } from '../locale/names'
-import { panelCount, visibleLeaves, toHost, glazed, operable } from '../model/openings'
+import {
+  sunshade,
+  partRing,
+  panelCount,
+  visibleLeaves,
+  toHost,
+  glazed,
+  operable,
+} from '../model/openings'
 import { openingMarks } from '../model/documentation'
 import { volumeOf } from '../model/envelope'
 import { worldStairs } from '../model/stairs'
@@ -75,6 +83,7 @@ export function dxf(p: Project, i: number) {
       text(footprint(e, l)[0], marks.get(e.id)!, 'OPENING_ID')
       const w = walls(l).find((w) => w.id === e.host)!
       const world = toHost(w, e)
+      for (const part of sunshade(e, w.t)) ring(partRing(part).map(world), 'SUNSHADE')
       for (const span of visibleLeaves(e, w.t)) line(world(span.a), world(span.b), 'OPENING_PANEL')
     }
     if (e.type === 'roof') {

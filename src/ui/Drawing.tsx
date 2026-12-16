@@ -1,4 +1,4 @@
-import { leaves, visibleLeaves, glazed } from '../model/openings'
+import { sunshade, partRing, leaves, visibleLeaves, glazed } from '../model/openings'
 import { stairLayout, nosingGuide } from '../model/stairs'
 import { roomName } from '../locale/names'
 import { boundary, contours, surfaceMesh } from '../model/site'
@@ -239,6 +239,17 @@ function hosted(w: Wall, l: Level, sel: string[]) {
             stroke="none"
           />
         )}
+        {sunshade(o, w.t).map((q, j) => (
+          <polygon
+            key={j}
+            data-shade={o.id}
+            points={pointstr(partRing(q))}
+            fill="#b78752"
+            fillOpacity=".11"
+            strokeDasharray=".12 .085"
+            pointerEvents="none"
+          />
+        ))}
         <g data-opening-style={o.style}>
           {(!swing || o.type === 'window' || !!o.open) &&
             parts.map(({ a, b }, j) => (

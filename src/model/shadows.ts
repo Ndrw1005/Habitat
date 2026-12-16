@@ -8,7 +8,7 @@ import { interior } from './analysis'
 
 type Point = [number, number, number] // plan X, plan Y, elevation above the study floor
 type Face = Point[][]
-export function obstructions(p: Project, l: Level) {
+export function obstructions(p: Project, l: Level, study?: string) {
   const faces: Face[] = []
   function prism(poly: P[][], z: number, h: number, rise: (pt: P) => number = () => 0) {
     const low = poly.map((ring) => ring.map((pt): Point => [...pt, Math.max(0, z + rise(pt))]))
@@ -29,7 +29,7 @@ export function obstructions(p: Project, l: Level) {
     0,
     p.levels.findIndex((q) => q.id === l.id),
   )
-  for (let index = first; index < p.levels.length; index++) {
+  for (let index = study ? 0 : first; index < p.levels.length; index++) {
     const level = index === first ? l : p.levels[index]
     const base = elevation(p, index) - elevation(p, first)
     if (index > first)
@@ -45,7 +45,7 @@ export function obstructions(p: Project, l: Level) {
     for (const w of walls(level)) {
       for (const v of wallPrisms(level, w)) prism([v.ring], base + v.z - v.h / 2, v.h)
       for (const o of openings(level, w.id))
-        for (const piece of openingSolids(o, w)) {
+        for (const piece of openingSolids(o.id === study ? { ...o, open: 0, shade: undefined } : o, w)) {
           if (piece.role !== 'glass' && piece.role !== 'handle')
             prism([piece.ring], base + piece.base, piece.h)
         }

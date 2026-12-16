@@ -15,11 +15,11 @@ export function OpeningDetail({
   p: Project
   print?: boolean
 }) {
-  const parts = assembly(o, t)
+  const parts = assembly({ ...o, shade: undefined }, t)
     .map((v) => ({ ...v, box: bounds(partRing(v)) }))
     .sort((a, b) => a.box.y + a.box.d - (b.box.y + b.box.d))
   const elevation = print
-    ? assembly({ ...o, open: 0 }, t)
+    ? assembly({ ...o, open: 0, shade: undefined }, t)
         .map((v) => ({ ...v, box: bounds(partRing(v)) }))
         .sort((a, b) => a.box.y + a.box.d - (b.box.y + b.box.d))
     : parts

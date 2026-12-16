@@ -3,10 +3,11 @@ import { type P, type Item, type Project, elevation } from './schema'
 import { ceiling, lining } from './ceilings'
 import { footprint, geometry, totalArea, eps, box, bounds, lerp, rot, rad, add, sub } from './geometry'
 import { roofPanels } from './roofs'
+import { openingSolids } from './openings'
 import { worldStairs } from './stairs'
 
 type Soffit = {
-  kind: 'Slab' | 'Ceiling' | 'Beam' | 'Stair' | 'Roof'
+  kind: 'Slab' | 'Ceiling' | 'Beam' | 'Stair' | 'Roof' | 'Sunshade'
   level: number
   bottom: number
   top: number
@@ -35,6 +36,22 @@ function surfaces(p: Project, from: number, stair: Item) {
         })
     }
     for (const e of l.entities) {
+      if ((e.type === 'window' || e.type === 'door') && e.shade) {
+        const host = l.entities.find((v) => v.id === e.host)
+        if (host?.type === 'wall')
+          for (const part of openingSolids(e, host))
+            if (part.role === 'shade') {
+              const bottom = z + part.base
+              list.push({
+                kind: 'Sunshade',
+                level,
+                id: e.id,
+                shape: [[part.ring]],
+                bottom,
+                top: bottom + part.h,
+              })
+            }
+      }
       if (e.type === 'roof') {
         const world = (v: P) => add(e.p, rot(v, e.r * rad))
         for (const panel of roofPanels(e)) {

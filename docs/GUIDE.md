@@ -167,6 +167,14 @@ Movement is sampled against walls, other assemblies at their current positions a
 
 ![A route through a new doorway](gallery/route.png)
 
+### Design a sunshade
+
+Open [Shaded Studio](examples/Shaded-Studio.habitat) or choose Lantern Studio. Locate **W03** in **Study → Opening register** and open **Sunshade study** in the inspector. Check the facing angle against true north. Use **Reverse side** if the inferred exterior is wrong. An unbounded wall or a shared partition needs particular attention.
+
+Choose a date and a half hour. The [aperture map](gallery/shade-study.png) shows the opening along its wall direction. Dark green marks existing shade or no incident sun, light green shows the extra shade and gold shows direct light. Try changing the projection, top gap, side extension and fins. Compare December and June before committing. The model uses an 80 mm canopy and optional 60 mm side fins attached to the outer face of the host. **Apply sunshade** updates the plan, [3D view](gallery/canopy.png), sections, elevations, DXF and GLB. Reopen to remove or edit it. Inspect panel swing and overhead stair clearance and look for intersections with eaves and projecting bays.
+
+For each day, the two totals integrate 48 half-hour midpoint samples in solar time. The test uses the closed rough opening minus jambs, head and window sill. It treats this rectangle as transmitting uniformly, including on a bay. Existing terrain, walls, roofs and modeled obstructions stay in both cases. The selected opening’s canopy and fins appear only in the proposed case. The normal beam and effective gain factor are adjustable scenario inputs and reset on closing the dialog. Export the study CSV to keep them with the fractions and kW samples. These idealized direct gains exclude weather, trees, diffuse sky, reflections, thermal storage and cooling systems. Do not use them to predict bills or comfort.
+
 ### Daylight and envelope
 
 Set latitude, plot slope and north under Inspect with nothing selected. North is clockwise in the plan. Under Study choose a date from the reference year and apparent solar time. Click the sun path or compare June and December. In 3D select Clear to see calculated shadow direction. Studio uses a fixed light for presentation. Map direct sun on plan overlays hourly floor samples. The endpoints of the color legend are zero and six or more sunlit sample hours. The legend reports the percentage of sample points lit at least once and their mean sun hours. **Compare orientations** evaluates eight directions on three dates. Select a row to see coverage. Apply rotates north while preserving the plan. Undo restores the previous north.

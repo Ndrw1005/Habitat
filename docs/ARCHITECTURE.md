@@ -123,3 +123,9 @@ The whole-plot estimate sums each triangle's plan area times its mean signed hei
 ## Opening identity
 
 The optional project register maps model IDs to serial numbers and optional printed labels. Older files enumerate doors and windows in model order. At the first membership change, retainMarks derives the starting numbers from the previous project and allocates new numbers monotonically by type. A copied object has a fresh ID. Serial counters survive deletions. Custom entries are normalized and checked against every current automatic and custom mark before a batch is committed. Revisions and undo keep the register with the project. Floor-plan tags, printed schedules, CSV, DXF and solar reports consume the same lookup. schedulePages coordinates pagination in saved sets and exports.
+
+## Direct gain through one opening
+
+An optional shade belongs to its door or window. Local coordinates run from the start to the end of the wall. A separate normal flag chooses the outside face and survives host reversal. Assembly parts drive all solid projections and exports as well as overhead and travel checks. The shade is omitted from the register's diagram of the opening itself.
+
+The shading worker clips geometry against the plane of the aperture and projects the incident half-space onto a 32 × 24 grid. Each cell has equal physical area. The unshaded reference keeps other modeled obstacles in place. That cache is independent of the proposed overhang and finishes. Each UI revision projects the new canopy and fins against the cache. Integrated energy in kWh is the sum of half an hour times the normal beam in kW/m², incidence cosine, sunlit clear area and assumed gain factor. The regular grid and half-hour integration trade precision for responsive iteration. Tests include an equinox reference, a blocked face, side reversal, canopy clearance and fin interference.

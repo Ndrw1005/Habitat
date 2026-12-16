@@ -209,3 +209,9 @@ Passed 118 unit tests and 48 production Chrome workflows. The test pyramid integ
 [Survey terrain ea00898](https://github.com/Ndrw1005/Habitat/actions/runs/49825646299) deployed and passed six public workflows and a 14-file check. The new register retains printed identifiers through deletion, host and level changes. Locate individual doors and windows, preview a numbering series, apply a filtered set, or export just the visible rows in display order. Illustrated schedules include closed elevations, current panel positions, finishes and dimensions. Saved sets paginate diagrams in groups of six.
 
 Passed 121 unit tests and 49 production Chrome workflows. RECORD=1 npx playwright test register.spec.ts reproduces the register, deletion, SVG and PNG checks. The saved-set test checks that 17 windows expand to three pages and the following drawing gets number 04. Next explore adjustable sunshades and an explicit beam-only solar study with user assumptions.
+
+## Sunshade study · 16 December 2026
+
+[Opening register 1c8547b](https://github.com/Ndrw1005/Habitat/actions/runs/49827698759) deployed. Verified 14 assets and six public workflows. Glazed openings now accept a canopy with optional full-height fins and independent facing. The study compares a closed aperture with and without the proposal against a fixed context. It exports 48 direct-gain samples per unique comparison day. The controls use project units, the map respects aperture proportions and the plan shows each panel. Panel movement and tread clearance now include the new solids.
+
+All 50 local production workflows and 126 unit tests passed, including a half-shaded reference at the equinox, blocked openings and fitted fins. RECORD=1 npx playwright test shading.spec.ts captures an editable example and checks GLB validation, CSV, undo, redo, reload and removal. Next improve projected exterior dimensions for floor plans.

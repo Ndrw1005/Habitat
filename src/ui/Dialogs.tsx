@@ -1,6 +1,7 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
 import { OpeningRegister } from './OpeningRegister'
+import { Shading } from './Shading'
 import { Terrain } from './Terrain'
 import { Program } from './Program'
 import { Compare } from './Compare'
@@ -918,6 +919,7 @@ const dialogs = {
   orientation: ['Orientation study', Orientation],
   render: ['Presentation image', Render],
   register: ['Opening register', OpeningRegister],
+  shading: ['Sunshade study', Shading],
   terrain: ['Terrain study', Terrain],
   program: ['Room program', Program],
   arrange: ['Suggest furniture', ArrangeDialog],
