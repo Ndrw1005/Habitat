@@ -1,5 +1,24 @@
 # Verification report
 
+## Live release · 16 December 2026
+
+[Open Habitat](https://ndrw1005.github.io/Habitat/) · [Release source](https://github.com/Ndrw1005/Habitat/tree/b0e929c8888c5387c2ee424224fe1f07bfc929b9) · [Successful Actions run](https://github.com/Ndrw1005/Habitat/actions/runs/49680854490)
+
+The deployed studio is revision `b0e929c`. All three GitHub Actions groups passed before publication, covering 54 unit tests and 28 production browser workflows. GitHub verified the revision at the public URL. A separate HTTP check verified the root document and all 13 offline files, totaling 1,477,862 uncompressed bytes. The worker SHA-256 matched the release archive.
+
+Chrome 159 on macOS then ran every public workflow against the deployed site in clean browser profiles. Six tests passed for the three-story design challenge, desktop and narrow layouts, snapshot comparison, fitted wall joints, library restoration and offline use. The other 21 passed for camera output, display quality, examples, hillside drawings, studio layouts and editing workflows. The one local-only case constructs inconsistent builds on a temporary server to test update recovery. The live Hillside GLB was 6,129,336 bytes with zero validator errors or warnings.
+
+One live sample on Apple M2 Pro reached the first measured WebGL frame with service worker readiness in 2,176 ms. The plan was visible at 2,634 ms. The 36 wheel interactions at 956 × 808 averaged 91.3 ms with GPU synchronization. These timings include the conditions of a single run. They are not a sustained frame-rate benchmark. Use Draft display quality for slower hardware.
+
+To reproduce the public checks, run the following commands from the repository.
+
+```sh
+node scripts/check-pages.mjs b0e929c
+HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test --grep-invert "preserve the last offline studio"
+```
+
+## Earlier local baseline
+
 Local run on 16 December 2026, macOS on Apple M2 Pro, Node 22.16.0. The original release candidate passed the following checks. Later milestones are recorded below and in [the development log](PROGRESS.md).
 
 | Check | Result |

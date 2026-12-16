@@ -129,3 +129,9 @@ Scene offers Automatic, Full and Draft display quality. Browser preferences stay
 ## Walk startup and release tooling
 
 All 27 local production tests passed on the fitted wall release. A hosted GPU startup exposed the opposite timing edge case on a short route. The first camera frame now starts at the origin and a shader stall can advance at most half a second. The test subscribes before the click, checks the visible mode label, observes three independent pin positions and waits for completion. The focused local route test passed, as did strict TypeScript and all 54 unit tests. Updated the official checkout, Node and Pages actions to their verified release tags after GitHub warned of deprecated action runtimes.
+
+## Verified live release · 16 December 2026
+
+[Habitat is live](https://ndrw1005.github.io/Habitat/) at b0e929c. [GitHub Actions](https://github.com/Ndrw1005/Habitat/actions/runs/49680854490) passed all three groups and the publish check. The public repository links to this site. All 13 deployed asset hashes matched. All 27 applicable browser scenarios passed against the public URL. The simulated broken-update case requires an isolated server and passed there. See [the verification report](VERIFICATION.md) for measurements and reproduction. The local release directory includes integrity-checked source and studio ZIPs named for the revision. The standalone studio passed its own file audit, guided walk and offline GLB export after unpacking.
+
+Resume with npm ci and npm run verify. Current priorities are multiway wall joins, room metadata that follows changed enclosures, exterior elevation grade and large model performance. Keep an independent benchmark for performance work. The live measurements were slower than the earlier local baseline. The release record changes documentation only, leaving the deployed application identical to b0e929c.
