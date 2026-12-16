@@ -1104,4 +1104,12 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Fully open': '完全開啟',
   'Pick A and B on green floor. Rust marks disconnected areas. Clear frames ignores leaves. As drawn uses current travel. Fully open checks maximum travel. Single level, 1.95 m at walls. Approximate grid, no code check.':
     '在綠色區域選擇 A、B 兩點，紅褐色表示無法連通。「僅門框」不計入門扇，「依目前開度」採用現況，「完全開啟」檢查最大開度。以單一樓層及牆面開口淨高 1.95 公尺為條件，使用網格概算，未核對法規。',
+  'Check headroom': '檢查樓梯淨高',
+  'Headroom target': '目標淨高',
+  '{count} of {total} below target': '共 {total} 階，{count} 階低於目標',
+  'Floor slab': '樓板',
+  'Minimum {gap} at step {step}': '第 {step} 階淨高最低，為 {gap}',
+  'Orange shows shortfalls at tread edges or centres. Checks slabs, ceilings, beams and other stairs. Excludes roofs and fittings. Design estimate only.':
+    '橘色表示踏面淨高不足。檢查範圍包括樓板、天花板、梁與其他樓梯，不含屋頂及配件。估算僅供設計參考。',
+  'Review stair headroom below 2 m': '請檢查樓梯淨高不足 2 公尺之處',
 }

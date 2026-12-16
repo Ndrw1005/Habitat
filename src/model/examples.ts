@@ -209,7 +209,7 @@ function courtyard() {
   item('desk', 5.52, 1.2, 2, 0.88)
   item('chair', 5.5, 0.45)
   item('plant', 7.3, 3.22)
-  item('stair', 0.4, -4.8, 1.2, 4.5, 3.2, 'oak', 90)
+  const courtyardStair = item('stair', 0.4, -4.8, 1.2, 4.5, 3.2, 'oak', 90)
   roof(-8, -6, -2, 4, 'lime', 0.31, 0.53)
   roof(-2, 1.6, 2, 4, 'lime', 0.31, 0.52)
   roof(-2, -6, 2, -2, 'lime', 0.24, 0.13)
@@ -263,7 +263,10 @@ function courtyard() {
   open(part2, 0.38)
   const bathwall = wall(-3, -2.16, 2, -2.16, 'lime', 0.15)
   open(bathwall, 0.76)
-  item('void', 0.39, -4.8, 1.24, 4.51, 0.05, 'chalk', -90)
+  item('void', 0.4, -4.8, 1.24, 4.54, 0.05, 'chalk', 90).stairCut = {
+    stair: courtyardStair.id,
+    gap: 0.02,
+  }
   label(-1, -3, 'Landing')
   label(-1, 0, 'Bath', 'tile')
   label(5, 0, 'Principal suite')

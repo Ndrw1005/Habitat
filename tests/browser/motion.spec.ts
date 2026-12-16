@@ -22,13 +22,11 @@ test('inspect a chair in the door sweep and compare the route through a closed d
   const btn = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('./')
   await btn('My projects').click()
-  await page
-    .locator('dialog input[type=file]')
-    .setInputFiles({
-      name: 'swing.habitat',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(p)),
-    })
+  await page.locator('dialog input[type=file]').setInputFiles({
+    name: 'swing.habitat',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(p)),
+  })
   await page
     .getByTestId('plan')
     .locator('g[data-id="' + o.id + '"] rect')

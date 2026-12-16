@@ -185,3 +185,9 @@ Lantern Studio is the eighth example. Its 63.24 m² interior, six-panel folding 
 [Lantern Studio 77cfa1e](https://github.com/Ndrw1005/Habitat/actions/runs/49773078443) deployed. Verified all 14 assets and three live workflows. The inspector now distinguishes straight-through gap from the opening width and compares current and maximum travel. Turn on Check panel travel to identify obstructions in plan. The route study can include current or fully open leaves, with a frame-only default for continuity. The model and exports retain the authored poses.
 
 The local production suite passed 102 unit tests and 43 Chrome workflows. Recreate the swing study with RECORD=1 npx playwright test motion.spec.ts. Next, use actual tread polygons and overhead slab cuts to locate headroom conflicts and improve the stair connection study.
+
+## Tread headroom · 16 December 2026
+
+The inspector and plan now show a per-tread clearance profile, a variable target, a minimum and overlapping plan regions for slabs, ceiling panels, beams and other stairs. Analysis uses the same polygon intersections at a 2 m design reference. Corrected a 5 mm overlap at the top of the Courtyard House stair and linked its opening. Existing files keep their geometry. The new diagnostic can flag old overlaps.
+
+Local production passed 106 unit tests and 44 Chrome workflows. Reproduce the two-storey beam and cut study with RECORD=1 npx playwright test headroom.spec.ts. Next assess sloped roof undersides, stair approaches and connections between storeys. Keep untested overhead surfaces explicit.

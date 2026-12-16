@@ -113,6 +113,14 @@ A stair climbs toward its plan arrow. Set the count, run (depth) and height. Add
 
 Right-click the plan in Select and choose **Walk from here** to start on that floor. A position marker points in your viewing direction. On a touch device, use the movement pad and swipe to turn. In orbit view, select a window and drag the horizontal arrow along its host or the vertical arrow for sill height. Selected objects have movement arrows where supported.
 
+### Stair headroom
+
+Select a stair and turn on **Check headroom**. Read the profile from the first step to the last. Each tread occupies one column, including landings. Orange in the profile shows how much of the target height is missing. Orange in plan locates the actual overlaps. The minimum identifies a step, overhead surface and level. Adjust **Headroom target** to compare options. The general design review uses a fixed 2 m reference.
+
+Use **Cut slab above** and check again. A beam or another flight can still cross the opening. The check measures vertically across tread polygons against floor slabs, modeled ceilings, beams and other stairs. It excludes roofs, rails, fittings and the approaches beyond the first and last steps. An unmarked tread means no shortfall was found among the tested surfaces. Check sections and applicable requirements independently.
+
+![Upper slab and a beam above a flight](gallery/headroom.png)
+
 ### Clear paths
 
 Open **Study → Circulation**. Set a test width, decide whether to include furnishings, then choose **Test clear paths**. Pick a green starting point A, then a destination B. Rust indicates floor disconnected from A for that width. Pick again to begin another route. Try widening a door, moving a cabinet or switching off furniture. Walk route follows a successful path in first person. Drag or use the movement keys to take control.

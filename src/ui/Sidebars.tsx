@@ -90,6 +90,7 @@ import {
   type Item,
 } from '../model/schema'
 import { chooseStyle, glazed, operable } from '../model/openings'
+import { HeadroomProfile } from './StairStudy'
 import { TravelReadout } from './TravelStudy'
 import { doorModes } from '../model/motion'
 import { OpeningDetail } from './OpeningDetail'
@@ -157,6 +158,32 @@ export function Section({
       </div>
       {!hide && children}
     </section>
+  )
+}
+function StairCheck({ p, i, e }: { p: Project; i: number; e: Item }) {
+  const show = useStore((s) => s.inspectHeadroom)
+  const target = useStore((s) => s.headroomTarget)
+  return (
+    <>
+      <Check
+        name="Check headroom"
+        value={show}
+        onChange={(v) => set({ inspectHeadroom: v, mode: 'Plan' })}
+      />
+      {show && (
+        <>
+          <Input
+            name="Headroom target"
+            unit={p.units}
+            value={target}
+            onChange={(v) => {
+              if (v > 0 && v <= 12) set({ headroomTarget: v })
+            }}
+          />
+          <HeadroomProfile p={p} i={i} e={e} />
+        </>
+      )}
+    </>
   )
 }
 export function Input({
@@ -1013,6 +1040,7 @@ function Properties() {
                           {tr('Rise')} {fmt(e.h / e.count, u)} {tr('· Min. run')}{' '}
                           {fmt(stairLayout(e).run, u)}
                         </p>
+                        <StairCheck p={p} i={i} e={e} />
                         {p.levels[i + 1] &&
                           (cut ? (
                             <>

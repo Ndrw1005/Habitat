@@ -3,6 +3,7 @@ import { tr } from '../locale'
 import { joints } from './junctions'
 import { ceiling } from './ceilings'
 import { volumeOf } from './envelope'
+import { headroom, lowSteps } from './headroom'
 import { stairLayout } from './stairs'
 import { boundary } from './site'
 import { area } from './geometry'
@@ -132,9 +133,7 @@ export function issues(p: Project) {
       if (e.kind === 'stair') {
         if (e.h / e.count > 0.21 || stairLayout(e).run < 0.22) warn(e.id, 'Steep or shallow steps')
         if (Math.abs(e.h + e.z - l.height) > 0.02) warn(e.id, 'Stair does not meet next level')
-        const above = p.levels[index + 1]
-        if (above && totalArea(pc.intersection(geometry(above).slab, [footprint(e, l)])) > 0.2)
-          warn(e.id, 'Check slab above stair')
+        if (lowSteps(headroom(p, index, e), 2).length) warn(e.id, 'Review stair headroom below 2 m')
       }
     const furniture = items.filter((e) =>
       ['sofa', 'bed', 'chair', 'desk', 'table', 'island', 'fridge', 'shelf', 'bath', 'wc'].includes(

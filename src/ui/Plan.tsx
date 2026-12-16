@@ -1,6 +1,7 @@
 import { tr, isComposing } from '../locale'
 import { followRooms } from '../model/roomLinks'
 import { roomName } from '../locale/names'
+import { HeadroomOverlay } from './StairStudy'
 import { TravelOverlay } from './TravelStudy'
 import { PathMap, RouteInfo, useRoute } from './Circulation'
 import { dock } from '../model/layout'
@@ -519,6 +520,9 @@ export function Plan() {
           site
           size={clamp(12 / scale, 0.135, 0.38)}
         />
+        {s.inspectHeadroom && selected?.type === 'item' && selected.kind === 'stair' && (
+          <HeadroomOverlay p={p} i={i} e={selected} />
+        )}
         {s.inspectTravel && selected && 'host' in selected && <TravelOverlay l={current} o={selected} />}
         {route && <PathMap r={route} points={s.waypoints} scale={scale} />}
         {s.exposureMap && <DaylightMap data={exposure} />}

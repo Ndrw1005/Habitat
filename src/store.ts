@@ -94,6 +94,8 @@ export type State = {
   rotate: number
   doorPosition: DoorMode
   inspectTravel: boolean
+  inspectHeadroom: boolean
+  headroomTarget: number
   passage: number
   furniture: boolean
   waypoints: P[]
@@ -140,6 +142,8 @@ export const useStore = create<State>(() => ({
   rotate: 0,
   doorPosition: 'Clear frames',
   inspectTravel: false,
+  inspectHeadroom: false,
+  headroomTarget: 2,
   passage: 0.75,
   furniture: true,
   waypoints: [],
