@@ -31,6 +31,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
 | [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |
 | [Study](docs/gallery/sunlight.png) | Check net and gross area, compare eight north angles and trace a [clear path](docs/gallery/route.png) between two points. |
+| [Elevations](docs/gallery/hillside-elevation.png) | Trace a sloping site, compare setbacks and export a [monochrome elevation](docs/examples/Hillside-elevation.svg). |
 | [Sheets](docs/gallery/portfolio.png) | Compose a portfolio cover and print plans, elevations, a movable section and coordinated schedules. |
 
 ## Editable examples

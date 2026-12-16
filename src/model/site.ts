@@ -14,9 +14,11 @@ export function slopeVector(site: Site) {
 export const terrainDepth = 0.33
 export const gradeDatum = -0.055
 // A shared excavation mask keeps ground out of basement and ground-floor slabs.
+export function excavation(p: Project) {
+  return union(p.levels.flatMap((l, i) => (elevation(p, i) <= 0.01 ? geometry(l).slab : [])))
+}
 export function terrain(p: Project) {
-  const cuts = union(p.levels.flatMap((l, i) => (elevation(p, i) <= 0.01 ? geometry(l).slab : [])))
-  return pc.difference([boundary(p.site)], cuts)
+  return pc.difference([boundary(p.site)], excavation(p))
 }
 export function gradeAt(site: Site, pt: P) {
   return dot(pt, slopeVector(site)) + gradeDatum

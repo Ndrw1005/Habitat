@@ -9,13 +9,14 @@ import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/doc
 import { lerp, rot } from '../model/geometry'
 import { walls, type P } from '../model/schema'
 import { volumeOf } from '../model/envelope'
+import { elevationGrade, gradeModes, type GradeMode } from '../model/grade'
 import { boundary } from '../model/site'
 import { useEffect, useRef, useState } from 'react'
 import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucide-react'
 import { commit, useStore, level, notify } from '../store'
 import { Drawing, pointstr, Dim } from './Drawing'
 import { bounds, footprint } from '../model/geometry'
-import { directions, projection, groundSection } from '../model/drawings'
+import { directions, projection, groundSection, elevationView } from '../model/drawings'
 import { metrics, interior } from '../model/analysis'
 import { type Project, fmt, elevation, openings } from '../model/schema'
 import { download } from '../io/download'
@@ -39,6 +40,17 @@ const ink = '#272c29',
   mute = '#70776e',
   orange = '#d3572b',
   line = '#d3d6ce'
+const tones = ['Materials', 'Monochrome', 'Linework'] as const
+type Tone = (typeof tones)[number]
+function tint(color: string, tone: Tone) {
+  if (tone === 'Materials') return color
+  if (tone === 'Linework') return '#fff'
+  const rgb = Number.parseInt(color.slice(1), 16)
+  const v = Math.round(
+    60 + 0.74 * (0.2126 * (rgb >> 16) + 0.7152 * ((rgb >> 8) & 255) + 0.0722 * (rgb & 255)),
+  )
+  return 'rgb(' + v + ',' + v + ',' + v + ')'
+}
 function Frame({
   p,
   i,
@@ -50,6 +62,9 @@ function Frame({
   direction,
   cut,
   tags = false,
+  grade = 'Façade',
+  tone = 'Materials',
+  offset = 0,
 }: {
   p: Project
   i: number
@@ -61,6 +76,9 @@ function Frame({
   direction: number
   cut: number
   tags?: boolean
+  grade?: GradeMode
+  tone?: Tone
+  offset?: number
 }) {
   const source = p.levels[i],
     l =
@@ -75,8 +93,9 @@ function Frame({
     vertical = kind === 'Elevation' || kind === 'Section',
     site = kind === 'Site plan',
     roof = kind === 'Roof plan'
-  const faces = vertical ? projection(p, direction, kind === 'Section' ? cut : undefined) : []
-  const context = kind === 'Section' ? projection(p, direction).filter((f) => f.depth < cut) : []
+  const view = vertical ? elevationView(p, direction, kind === 'Section' ? cut : undefined) : undefined
+  const faces = kind === 'Section' ? projection(p, direction, cut) : (view?.faces ?? [])
+  const context = kind === 'Section' ? view!.faces : []
   const annotated = vertical && w > 700
   const pts = vertical
     ? [...context, ...faces].flatMap((e) => e.points)
@@ -85,18 +104,17 @@ function Frame({
       : l.entities.flatMap((e) => footprint(e, l))
   const model = bounds(pts)
   const margin = Math.max(3, model.w * 0.18)
-  const ground =
-    kind === 'Section'
-      ? groundSection(
-          p,
-          direction,
-          cut,
-          pts.length ? [model.x - margin, model.x + model.w + margin] : undefined,
-        )
-      : []
-  const b = ground.length ? bounds([...pts, ...ground.flatMap((g) => g.band)]) : model,
-    pad = vertical ? (annotated ? 3.5 : 1.2) : 1.95,
-    fit = Math.min(w / (b.w + pad * 2), h / (b.d + pad * 2)),
+  const window: P | undefined = pts.length ? [model.x - margin, model.x + model.w + margin] : undefined
+  const traces = kind === 'Elevation' ? elevationGrade(p, direction, grade, offset, window) : []
+  const ground = kind === 'Section' ? groundSection(p, direction, cut, window) : []
+  const b = vertical
+      ? bounds([...pts, ...ground.flatMap((g) => g.band), ...traces.flatMap((g) => g.profile)])
+      : model,
+    pad = vertical ? (annotated ? 0.9 : 1.2) : 1.95,
+    fit = Math.min(
+      (w - (annotated ? 196 : 0)) / (b.w + pad * 2),
+      (h - (annotated ? 112 : 0)) / (b.d + pad * 2),
+    ),
     { scale, ratio } = w > 800 ? sheetScale(fit) : { scale: fit, ratio: 0 }
   const marks = openingMarks(p)
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
@@ -109,14 +127,15 @@ function Frame({
         viewBox={`${cx - w / scale / 2} ${cy - h / scale / 2} ${w / scale} ${h / scale}`}
       >
         {vertical ? (
-          <g>
+          <g data-tone={tone}>
             {context.length > 0 && (
               <g opacity=".45">
                 {context.map((f, j) => (
-                  <polygon
+                  <path
                     key={j}
-                    points={pointstr(f.points)}
-                    fill={f.mat === 'glass' ? '#bdcccf' : '#f1f0eb'}
+                    fillRule="evenodd"
+                    d={path([f.points, ...(f.holes ?? [])])}
+                    fill={tint(f.mat === 'glass' ? '#bdcccf' : '#f1f0eb', tone)}
                     stroke="#7e8380"
                     strokeWidth={1 / scale}
                   />
@@ -133,35 +152,94 @@ function Frame({
               />
             ))}
             {faces.map((f, j) => (
-              <polygon
+              <path
+                data-surface={f.mat}
                 key={j}
-                points={pointstr(f.points)}
-                fill={f.cut ? (f.mat === 'glass' ? '#b5d2d6' : ink) : p.materials[f.mat]?.color || mute}
+                fillRule="evenodd"
+                d={path([f.points, ...(f.holes ?? [])])}
+                fill={
+                  f.cut
+                    ? f.mat === 'glass'
+                      ? tint('#b5d2d6', tone)
+                      : ink
+                    : tint(p.materials[f.mat]?.color || mute, tone)
+                }
                 stroke={ink}
                 strokeWidth={0.75 / scale}
                 strokeLinejoin="round"
               />
             ))}
+            {traces.map(({ profile }, j) => {
+              const a = profile[0],
+                end = profile.at(-1)!
+              const floor = b.y + b.d + 12 / scale
+              const color = tone === 'Materials' ? '#435638' : ink
+              return (
+                <g key={j} data-grade="elevation">
+                  <polygon
+                    points={pointstr([...profile, [end[0], floor], [a[0], floor]])}
+                    fill={tone === 'Materials' ? '#f2f1eb' : '#fafafa'}
+                    fillOpacity=".84"
+                  />
+                  <polygon
+                    points={pointstr([
+                      ...profile,
+                      ...profile
+                        .slice()
+                        .reverse()
+                        .map(([x, y]): P => [x, y + 6 / scale]),
+                    ])}
+                    fill={tone === 'Materials' ? '#c3c4af' : '#d4d5d1'}
+                  />
+                  <polyline
+                    points={pointstr(profile)}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={1.9 / scale}
+                    strokeLinejoin="round"
+                  />
+                  {annotated &&
+                    (end[0] - a[0]) * scale > 150 &&
+                    [a, end].map(([x, y], k) => (
+                      <g key={k} fill={color}>
+                        <circle cx={x} cy={y} r={2.5 / scale} />
+                        <path d={`M${x} ${y}v${13 / scale}`} stroke={color} strokeWidth={1 / scale} />
+                        <text
+                          x={x}
+                          y={y + 26 / scale}
+                          textAnchor={k ? 'end' : 'start'}
+                          fontSize={11 / scale}
+                          paintOrder="stroke"
+                          stroke="#fff"
+                          strokeWidth={3 / scale}
+                        >
+                          {(-y > 0 ? '+' : '') + fmt(-y, p.units)}
+                        </text>
+                      </g>
+                    ))}
+                </g>
+              )
+            })}
             {annotated &&
               p.levels.map((l, j) => {
                 const z = -elevation(p, j),
-                  x = b.x + b.w + 0.48
+                  x = b.x + b.w + 15 / scale
                 return (
                   <g key={j}>
-                    <path d={`M${x} ${z}h2.52`} stroke={mute} strokeWidth={0.9 / scale} />
-                    <path d={`M${x} ${z}l-.10 -.16h.2Z`} fill={ink} />
-                    <text x={x + 0.14} y={z - 0.12} fontSize={13 / scale} fill={ink}>
+                    <path d={`M${x} ${z}h${76 / scale}`} stroke={mute} strokeWidth={0.9 / scale} />
+                    <path d={`M${x} ${z}l${-3 / scale} ${-5 / scale}h${6 / scale}Z`} fill={ink} />
+                    <text x={x + 5 / scale} y={z - 5 / scale} fontSize={13 / scale} fill={ink}>
                       {(z <= 0 ? '+' : '') + fmt(-z, p.units)}
                     </text>
-                    <text x={x + 0.14} y={z + 0.34} fontSize={11 / scale} fill={mute}>
-                      {fitText(l.name, 16)}
+                    <text x={x + 5 / scale} y={z + 13 / scale} fontSize={11 / scale} fill={mute}>
+                      {fitText(l.name, 14)}
                     </text>
                     <Dim
                       a={[b.x, z - l.height]}
                       b={[b.x, z]}
                       text={fmt(l.height, p.units)}
                       size={14 / scale}
-                      offset={1.25}
+                      offset={40 / scale}
                     />
                   </g>
                 )
@@ -172,23 +250,32 @@ function Frame({
               const mark = annotated && (idx === 0 || right) && (b[0] - a[0]) * scale > 48
               return (
                 <g key={idx} data-grade="section">
-                  <polygon points={pointstr(band)} fill="#c3c4af" />
+                  <polygon points={pointstr(band)} fill={tone === 'Materials' ? '#c3c4af' : '#d4d5d1'} />
                   <polyline
                     points={pointstr([a, b])}
                     fill="none"
-                    stroke="#46503e"
+                    stroke={tone === 'Materials' ? '#46503e' : ink}
                     strokeWidth={1.8 / scale}
                   />
                   {mark && (
                     <>
-                      <circle cx={x} cy={y} r={2.5 / scale} fill="#46503e" />
-                      <path d={`M${x} ${y}v${13 / scale}`} stroke="#63705b" strokeWidth={1 / scale} />
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={2.5 / scale}
+                        fill={tone === 'Materials' ? '#46503e' : ink}
+                      />
+                      <path
+                        d={`M${x} ${y}v${13 / scale}`}
+                        stroke={tone === 'Materials' ? '#63705b' : mute}
+                        strokeWidth={1 / scale}
+                      />
                       <text
                         x={x}
                         y={y + 26 / scale}
                         textAnchor={right ? 'end' : 'start'}
                         fontSize={11 / scale}
-                        fill="#48533f"
+                        fill={tone === 'Materials' ? '#48533f' : ink}
                       >
                         {(-y > 0 ? '+' : '') + fmt(-y, p.units)}
                       </text>
@@ -271,6 +358,11 @@ function Frame({
             )),
           )}
       </svg>
+      {view?.fallback && annotated && (
+        <text x={w - 12} y={20} fontSize={12} fill={orange} textAnchor="end">
+          {tr('Approximate depth order')}
+        </text>
+      )}
       {ratio > 0 && (
         <text x={w - 12} y={h - 9} textAnchor="end" fontSize={13} fill={mute}>
           1 : {ratio}　{tr('/ A3 at 100%')}
@@ -357,7 +449,19 @@ function table(p: Project, group: string) {
     ),
   ]
 }
-function SectionPreview({ p, i, dir, cut }: { p: Project; i: number; dir: number; cut: number }) {
+function SectionPreview({
+  p,
+  i,
+  dir,
+  cut,
+  grade,
+}: {
+  p: Project
+  i: number
+  dir: number
+  cut: number
+  grade?: GradeMode
+}) {
   const l = p.levels[i],
     b = bounds([...l.entities.flatMap((e) => footprint(e, l)), ...boundary(p.site)])
   const size = Math.hypot(b.w, b.d) + Math.hypot(...b.c)
@@ -365,17 +469,23 @@ function SectionPreview({ p, i, dir, cut }: { p: Project; i: number; dir: number
   return (
     <svg
       className="cutPreview"
-      aria-label={tr('Section position on plan')}
+      aria-label={grade ? tr('Grade position on plan') : tr('Section position on plan')}
       viewBox={[b.x, b.y, b.w, b.d].join(' ')}
     >
       <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />
-      <polyline
-        stroke={orange}
-        fill="none"
-        strokeWidth="2.25"
-        vectorEffect="non-scaling-stroke"
-        points={pointstr([point(-size), point(size)])}
-      />
+      {(grade
+        ? elevationGrade(p, dir, grade, cut).map((t) => t.plan)
+        : [[point(-size), point(size)]]
+      ).map((pts, index) => (
+        <polyline
+          key={index}
+          stroke={orange}
+          fill="none"
+          strokeWidth="2.25"
+          vectorEffect="non-scaling-stroke"
+          points={pointstr(pts)}
+        />
+      ))}
     </svg>
   )
 }
@@ -387,6 +497,9 @@ export function Sheets() {
     [kind, change] = useState<Kind>('Portfolio'),
     [dir, look] = useState(0),
     [cut, slice] = useState(0)
+  const [grade, setGrade] = useState<GradeMode>('Façade')
+  const [offset, setOffset] = useState(0)
+  const [tone, setTone] = useState<Tone>('Materials')
   const [group, choose] = useState('Rooms'),
     [page, go] = useState(0),
     [flip, swap] = useState(false),
@@ -463,6 +576,7 @@ export function Sheets() {
       'image/svg+xml',
     )
   }
+  const presentation = { tone, grade, offset }
   const sx = flip ? 45 : 794,
     rx = flip ? 482 : 45
   function sheet(kind: Kind, i: number, dir: number, group: string, page: number, number: number) {
@@ -526,6 +640,7 @@ export function Sheets() {
                 p={p}
                 i={i}
                 kind="Elevation"
+                {...presentation}
                 x={rx}
                 y={135}
                 w={733}
@@ -568,7 +683,18 @@ export function Sheets() {
                 </text>
               </g>
             ))}
-            <Frame p={p} i={i} kind="Elevation" x={sx} y={603} w={421} h={180} direction={0} cut={cut} />
+            <Frame
+              p={p}
+              i={i}
+              kind="Elevation"
+              {...presentation}
+              x={sx}
+              y={603}
+              w={421}
+              h={180}
+              direction={dir}
+              cut={cut}
+            />
           </>
         ) : schedule ? (
           <g>
@@ -626,6 +752,7 @@ export function Sheets() {
         ) : (
           <Frame
             tags={tags}
+            {...presentation}
             p={p}
             i={i}
             kind={kind}
@@ -642,6 +769,12 @@ export function Sheets() {
         </text>
         <text x="165" y="851" fontSize="14">
           {subtitle}
+          {kind === 'Elevation' &&
+            grade !== 'Off' &&
+            '　/　' +
+              (grade === 'Site profile'
+                ? tr('Site profile at {offset} m', { offset })
+                : tr('Façade grade'))}
         </text>
         <text x="1215" y="851" fontSize="13" textAnchor="end" fill={mute}>
           {tr('Concept design / Use figured dimensions /')}　{' '}
@@ -757,7 +890,7 @@ export function Sheets() {
                 </div>
               </>
             )}
-            {(['Section', 'Elevation'].includes(kind) || (portfolio && packet)) && (
+            {(['Section', 'Elevation'].includes(kind) || portfolio) && (
               <Pick
                 name="View"
                 values={directions}
@@ -765,8 +898,45 @@ export function Sheets() {
                 onChange={(v) => {
                   look(directions.indexOf(v))
                   slice(0)
+                  setOffset(0)
                 }}
               />
+            )}
+            {(kind === 'Elevation' || kind === 'Section' || portfolio) && (
+              <Pick name="Drawing style" values={tones} value={tone} onChange={setTone} />
+            )}
+            {(kind === 'Elevation' || portfolio) && (
+              <Pick name="Exterior grade" values={gradeModes} value={grade} onChange={setGrade} />
+            )}
+            {(kind === 'Elevation' || (portfolio && grade === 'Site profile')) && grade !== 'Off' && (
+              <>
+                <SectionPreview p={p} i={i} dir={dir} cut={offset} grade={grade} />
+                {grade === 'Site profile' ? (
+                  <>
+                    <Range
+                      name="Profile offset"
+                      unit=" m"
+                      value={offset}
+                      onChange={setOffset}
+                      step={0.1}
+                      min={minCut}
+                      max={maxCut}
+                    />
+                    <p>
+                      {tr('Sample the original slope along the orange line. Areas below it are faded.')}
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    {tr(
+                      'Grade follows the nearest slab at or below ground. Gaps between wings are interpolated.',
+                    )}
+                  </p>
+                )}
+                {!elevationGrade(p, dir, grade, offset).length && (
+                  <p>{tr('Profile outside the site')}</p>
+                )}
+              </>
             )}
             {(kind === 'Section' || (portfolio && packet)) && (
               <>

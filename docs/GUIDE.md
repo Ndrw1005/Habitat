@@ -129,6 +129,14 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 ![Hillside portfolio](gallery/portfolio.png)
 
+**Exterior ground line.** Open Hillside Residence and choose **Sheets → Elevation → West**. The orange locator in plan follows the nearest ground or basement slab edge. Areas below the resulting grade line fade so that you can still read the foundations. Steps show changes in façade depth. Across gaps between wings the line interpolates, then extends at constant depth to either side, clipped by the site. An elevated or empty building uses the site center. To compare a parallel slice through the original site, choose **Exterior grade → Site profile** and adjust **Profile offset**. Choose **Off** to see the entire elevation. The ground line uses the modeled slope, without surveying or retaining walls.
+
+Choose **Drawing style** for material colors, grayscale or linework. The style applies to the elevation, the section and these views in the portfolio packet. The section shows cut elements in solid ink and the view beyond in a lighter tone. An **Approximate depth order** label indicates a simplified projection. Check angled overlaps, closely spaced levels and opening details before printing.
+
+![Hillside Residence above and below the west grade line](gallery/hillside-elevation.png)
+
+[View the exported grayscale SVG](examples/Hillside-elevation.svg)
+
 **Reading a grade section.** Choose Section, then change View and slide the cut through the plan locator. The olive band shows the modeled ground at this exact cut. Its elevation marks use the project datum and current units. Terrain stops at the excavations for ground and basement slabs. To keep a building legible on large plots, sections show a margin of terrain beyond the building. The site plan shows the entire plot. This is a single slope with a schematic ground thickness. Cut through a room to see inside it. A cut running along a solid wall fills its full profile.
 
 [Open the west section as an SVG](examples/Hillside-section.svg)

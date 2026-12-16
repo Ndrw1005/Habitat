@@ -1,5 +1,9 @@
 # Verification report
 
+## Room program and fitted branches · 16 December 2026
+
+[Room program d71a75b](https://github.com/Ndrw1005/Habitat/actions/runs/49741261995) passed 69 unit tests and 34 production browser workflows. [Cedar Reading House 16f48d6](https://github.com/Ndrw1005/Habitat/actions/runs/49742458149) passed 75 and 35 respectively. The public check matched 13 files totaling 1,553,582 bytes at 16f48d6. The service worker SHA-256 was `015c91093d320094ca7413f15b8c7e09b47e940b93a6f634bb3887722078666c`. Six live Chrome checks passed across room recovery, program editing and export, mobile Traditional Chinese, Cedar Reading House, offline reopening and project library transfer. To repeat the browser checks use `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test program reading production transfer`.
+
 ## Traditional Chinese · 16 December 2026
 
 [Open Habitat](https://ndrw1005.github.io/Habitat/) · [Release source](https://github.com/Ndrw1005/Habitat/tree/20e4816c19baf42302af8f095fcf510254181a13) · [Successful deployment](https://github.com/Ndrw1005/Habitat/actions/runs/49721382130)

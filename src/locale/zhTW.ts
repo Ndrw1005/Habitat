@@ -979,4 +979,21 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Quiet reading': '靜讀區',
   'Book club': '共讀區',
   'Welcome hall': '迎賓廳',
+  Façade: '建築外牆',
+  'Site profile': '基地剖線',
+  Off: '關閉',
+  'Façade grade': '外牆地面線',
+  'Profile offset': '剖線偏移',
+  'Site profile at {offset} m': '基地剖線偏移 {offset} 公尺',
+  'Grade position on plan': '地面線在平面圖的位置',
+  'Drawing style': '圖面風格',
+  'Exterior grade': '室外地面線',
+  'Sample the original slope along the orange line. Areas below it are faded.':
+    '沿橘線讀取原始地勢，淡化地面下的構造。',
+  'Grade follows the nearest slab at or below ground. Gaps between wings are interpolated.':
+    '沿地面層及地下層最靠近觀察者的樓板邊緣取樣，棟距間以直線連接。',
+  'Profile outside the site': '剖線位於基地外',
+  Linework: '線稿',
+  Monochrome: '灰階',
+  'Approximate depth order': '前後遮擋關係為近似值',
 }
