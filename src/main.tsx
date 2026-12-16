@@ -281,7 +281,7 @@ function Studio() {
             </div>
           ) : null}
           {s.guided && mode !== 'Sheets' && <Lesson />}
-          {mode === 'Plan' ? <Plan /> : mode === '3D' ? <Model /> : <Sheets />}
+          {mode === 'Plan' ? <Plan /> : mode === '3D' ? <Model /> : <Sheets key={p.id} />}
         </div>
         {show && s.showRight && <Right />}
       </div>

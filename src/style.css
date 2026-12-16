@@ -2378,3 +2378,86 @@ dialog.program {
     font-size: 11px;
   }
 }
+.sheettools .bookTabs {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 3px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.bookTabs button {
+  padding: 7px 2px;
+  font-size: 11px;
+  gap: 4px;
+}
+.bookTabs svg,
+.bookItem svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.bookItem svg {
+  color: var(--acc);
+}
+.bookItem {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px 8px;
+  text-align: left;
+}
+.bookItem span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bookItem small {
+  font-size: 10px;
+  color: var(--dim);
+  min-width: 39px;
+  font-variant-numeric: tabular-nums;
+}
+.bookItem.active small {
+  color: var(--deep);
+}
+.bookActions {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.bookActions button {
+  flex: 1;
+}
+.bookList {
+  max-height: 29vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sheettools .saveToBook {
+  width: calc(100% - 28px);
+  border: 1px solid var(--line);
+  margin: 12px 14px 0;
+}
+.blockEditor summary {
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 540;
+}
+.sheettools [role='alert'] {
+  color: var(--deep);
+}
+@media (max-width: 760px) {
+  .sheettools .bookTabs {
+    display: flex;
+    flex-direction: column;
+    min-width: 108px;
+    justify-content: center;
+  }
+  .sheettools .saveToBook {
+    min-width: 118px;
+    align-self: center;
+    max-height: 90px;
+  }
+  .bookList {
+    max-width: 194px;
+    max-height: 20vh;
+  }
+}

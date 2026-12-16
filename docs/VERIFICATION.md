@@ -1,5 +1,9 @@
 # Verification report
 
+## Exterior projections · 16 December 2026
+
+[Deployment of 06c0214](https://github.com/Ndrw1005/Habitat/actions/runs/49767121973) passed all three groups. The local production run passed 84 unit tests and 36 Chrome workflows. Visibility cases checked 28 elevations and 112 clipped contexts, plus analytic crossings, piercings and roof lights. The public verification matched all 13 assets, 1,561,681 bytes. Four Chrome workflows passed against the live URL for sloping elevations and sections, project transfer, offline reload and offline GLB. Run `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test elevations terrain production transfer` to repeat the public checks.
+
 ## Room program and fitted branches · 16 December 2026
 
 [Room program d71a75b](https://github.com/Ndrw1005/Habitat/actions/runs/49741261995) passed 69 unit tests and 34 production browser workflows. [Cedar Reading House 16f48d6](https://github.com/Ndrw1005/Habitat/actions/runs/49742458149) passed 75 and 35 respectively. The public check matched 13 files totaling 1,553,582 bytes at 16f48d6. The service worker SHA-256 was `015c91093d320094ca7413f15b8c7e09b47e940b93a6f634bb3887722078666c`. Six live Chrome checks passed across room recovery, program editing and export, mobile Traditional Chinese, Cedar Reading House, offline reopening and project library transfer. To repeat the browser checks use `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test program reading production transfer`.

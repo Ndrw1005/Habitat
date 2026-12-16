@@ -5,15 +5,31 @@ import { roomUse, connections, areaSummary, paletteByUse } from '../model/progra
 import { RoomMap } from './RoomMap'
 import { ceiling } from '../model/ceilings'
 import { path } from './Drawing'
-import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/documentation'
+import {
+  bookPages,
+  defaultSheet,
+  sheetLevel,
+  openingMarks,
+  sheetScale,
+  sheetsFor,
+  schedulesList,
+} from '../model/documentation'
 import { lerp, rot } from '../model/geometry'
-import { walls, type P } from '../model/schema'
+import { sheetTypes as types, scaleOptions, tones, walls, type Sheet, type P } from '../model/schema'
 import { volumeOf } from '../model/envelope'
 import { elevationGrade, gradeModes, type GradeMode } from '../model/grade'
 import { boundary } from '../model/site'
-import { useEffect, useRef, useState } from 'react'
-import { Printer, Download, FileSpreadsheet, ArrowLeft, ArrowRight } from 'lucide-react'
-import { commit, useStore, level, notify } from '../store'
+import { useMemo, useRef, useState } from 'react'
+import {
+  ImageDown,
+  FileArchive,
+  Printer,
+  Download,
+  FileSpreadsheet,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react'
+import { commit, get, useStore, level, notify } from '../store'
 import { Drawing, pointstr, Dim } from './Drawing'
 import { bounds, footprint } from '../model/geometry'
 import { directions, projection, groundSection, elevationView } from '../model/drawings'
@@ -22,25 +38,13 @@ import { type Project, fmt, elevation, openings } from '../model/schema'
 import { download } from '../io/download'
 import { schedules, dxf } from '../io/exchange'
 import { Range, Pick } from './Sidebars'
-import { Viewport } from '../scene/viewport'
-const types = [
-  'Portfolio',
-  'Floor plan',
-  'Site plan',
-  'Roof plan',
-  'Elevation',
-  'Section',
-  'Schedule',
-  'Axonometric',
-  'Ceiling plan',
-  'Area plan',
-] as const
+import { BlockEditor, BlockStamp, SheetBook, figureKey, sheetName, useSheetImages } from './SheetBook'
+import { exportPacket, exportPNG, exportSVG } from '../io/sheetFiles'
 type Kind = (typeof types)[number]
 const ink = '#272c29',
   mute = '#70776e',
   orange = '#d3572b',
   line = '#d3d6ce'
-const tones = ['Materials', 'Monochrome', 'Linework'] as const
 type Tone = (typeof tones)[number]
 function tint(color: string, tone: Tone) {
   if (tone === 'Materials') return color
@@ -65,6 +69,7 @@ function Frame({
   grade = 'Façade',
   tone = 'Materials',
   offset = 0,
+  preferred = 0,
 }: {
   p: Project
   i: number
@@ -79,6 +84,7 @@ function Frame({
   grade?: GradeMode
   tone?: Tone
   offset?: number
+  preferred?: number
 }) {
   const source = p.levels[i],
     l =
@@ -115,7 +121,7 @@ function Frame({
       (w - (annotated ? 196 : 0)) / (b.w + pad * 2),
       (h - (annotated ? 112 : 0)) / (b.d + pad * 2),
     ),
-    { scale, ratio } = w > 800 ? sheetScale(fit) : { scale: fit, ratio: 0 }
+    { scale, ratio } = w > 800 ? sheetScale(fit, preferred) : { scale: fit, ratio: 0 }
   const marks = openingMarks(p)
   const bar = [0.5, 1, 2, 5, 10, 20, 50, 100].find((n) => n * scale > w * 0.115) || 100
   const [cx, cy] = b.c
@@ -363,6 +369,11 @@ function Frame({
           {tr('Approximate depth order')}
         </text>
       )}
+      {preferred > 0 && ratio > 0 && ratio !== preferred && (
+        <text x={w - 12} y={h - 28} fontSize={11} fill={orange} textAnchor="end">
+          {tr('Scale reduced to fit')}
+        </text>
+      )}
       {ratio > 0 && (
         <text x={w - 12} y={h - 9} textAnchor="end" fontSize={13} fill={mute}>
           1 : {ratio}　{tr('/ A3 at 100%')}
@@ -490,101 +501,105 @@ function SectionPreview({
   )
 }
 export function Sheets() {
-  const s = useStore(),
-    { p, i } = s,
-    l = p.levels[i],
-    m = metrics(p),
-    [kind, change] = useState<Kind>('Portfolio'),
-    [dir, look] = useState(0),
-    [cut, slice] = useState(0)
-  const [grade, setGrade] = useState<GradeMode>('Façade')
-  const [offset, setOffset] = useState(0)
-  const [tone, setTone] = useState<Tone>('Materials')
-  const [group, choose] = useState('Rooms'),
-    [page, go] = useState(0),
-    [flip, swap] = useState(false),
-    [render, src] = useState(''),
-    [roof, cover] = useState(true)
-  const [exploded, explode] = useState(false)
-  const [camera, useCamera] = useState(-1)
-  const [title, rename] = useState(''),
-    [text, describe] = useState(p.description)
-  const ref = useRef<SVGSVGElement>(null)
+  const p = useStore((s) => s.p)
+  const selectedLevel = useStore((s) => s.i)
+  const [draft, editDraft] = useState(() => defaultSheet(p, selectedLevel))
+  const [active, setActive] = useState<string>()
+  const [printBook, setPrintBook] = useState(true)
+  const [packet, bundle] = useState(false)
+  const [cursor, go] = useState(0)
+  const saved = p.sheets?.find((entry) => entry.id === active)
+  const settings = saved ?? { ...draft, level: p.levels[selectedLevel].id }
+  const index = sheetLevel(p, settings)
+  const i = index < 0 ? selectedLevel : index
+  const { kind, dir, cut, grade, offset, tone, group, roof, exploded, tags, title, ratio } = settings
+  const l = p.levels[i],
+    m = metrics(p)
+  const text = settings.description ?? p.description
+  const camera = settings.camera
+    ? p.views.findIndex((v) => JSON.stringify(v) === JSON.stringify(settings.camera))
+    : -1
   const portfolio = kind === 'Portfolio',
     axon = kind === 'Axonometric',
-    schedule = kind === 'Schedule',
-    rows = table(p, group),
-    pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
-  const direction = directions[dir]
-  const [packet, bundle] = useState(false),
-    [tags, label] = useState(true)
-  const specs = portfolio && packet ? sheetsFor(p, i, dir, (group) => table(p, group).length - 1) : []
+    schedule = kind === 'Schedule'
+  const tables = useMemo(() => {
+    const cache = new Map<string, ReturnType<typeof table>>()
+    return (group: string) => {
+      if (!cache.has(group)) cache.set(group, table(p, group))
+      return cache.get(group)!
+    }
+  }, [p.levels, p.materials, p.units, p.base, isChinese()])
+  const pagesFor = (group: string) => tables(group).length - 1
+  const pages = schedule ? Math.max(1, Math.ceil(pagesFor(group) / 15)) : 1
+  const page = Math.min(pages - 1, cursor)
+  const book = bookPages(p, pagesFor)
+  const starts = (p.sheets ?? []).map((entry) => book.findIndex((b) => b.sheet === entry) + 1)
+  const specs = !saved && portfolio && packet ? sheetsFor(p, i, dir, pagesFor) : []
+  const paper = useRef<HTMLDivElement>(null),
+    ref = useRef<SVGSVGElement>(null)
+  function select(id?: string) {
+    setActive(id)
+    go(0)
+  }
+  function patch(change: Partial<Sheet>) {
+    if (!saved) return editDraft((s) => ({ ...s, ...change }))
+    const project = get().p
+    commit({
+      ...project,
+      sheets: project.sheets?.map((v) => (v.id === saved.id ? { ...v, ...change } : v)),
+    })
+  }
+  const number = book.findIndex((v) => v.sheet === saved && v.page === page)
+  const drawings =
+    saved && printBook
+      ? book
+      : [
+          { sheet: settings, i: index, page },
+          ...specs.map((spec) => ({
+            i: spec.level,
+            page: spec.page,
+            sheet: {
+              ...settings,
+              kind: spec.kind,
+              group: spec.group,
+              dir: spec.direction,
+              level: p.levels[spec.level].id,
+            },
+          })),
+        ]
+  const renders = useSheetImages(
+    p,
+    drawings.map((v) => v.sheet),
+  )
+  const broken = drawings.some((v) => v.i < 0)
+  const filename =
+    p.name +
+    ' ' +
+    tr(kind) +
+    ' ' +
+    (schedule ? tr(group) : kind === 'Elevation' || kind === 'Section' ? tr(directions[dir]) : l.name)
+  function failed() {
+    notify('Sheet export failed. Try a smaller set or export SVG.')
+  }
   const offsets = boundary(p.site)
     .concat(p.levels.flatMap((l) => l.entities.flatMap((e) => footprint(e, l))))
     .map((v) => rot(v, (-dir * Math.PI) / 2)[1])
   const minCut = Math.floor(Math.min(0, ...offsets)),
     maxCut = Math.ceil(Math.max(0, ...offsets))
-  useEffect(() => {
-    if (!portfolio && !axon) return
-    const saved = portfolio ? p.views[camera] : undefined
-    const canvas = document.createElement('canvas')
-    canvas.width = 1320
-    canvas.height = 800
-    let view: Viewport | undefined
-    try {
-      view = new Viewport(
-        canvas,
-        {
-          ...s,
-          view: saved,
-          fov: saved?.fov ?? s.fov,
-          walking: false,
-          sel: [],
-          ortho: !saved,
-          isolated: false,
-          explode: exploded,
-          cut: null,
-          hidden: [],
-          roof,
-        },
-        true,
-      )
-      view.w = 1320
-      view.h = 800
-      view.renderer.setPixelRatio(1)
-      view.renderer.setSize(1320, 800, false)
-      if (!saved) view.home()
-      else view.projection()
-      view.draw(performance.now())
-      src(canvas.toDataURL('image/png'))
-    } catch (e) {
-      src('')
-      notify('3D image unavailable. Plan retained.')
-    }
-    return () => view?.destroy()
-  }, [portfolio, axon, p, roof, exploded, camera])
-  function save() {
-    const data = new XMLSerializer().serializeToString(ref.current!)
-    download(
-      data,
-      p.name +
-        ' ' +
-        tr(kind) +
-        ' ' +
-        (schedule ? tr(group) : kind === 'Elevation' || kind === 'Section' ? tr(direction) : l.name) +
-        '.svg',
-      'image/svg+xml',
-    )
-  }
-  const presentation = { tone, grade, offset }
-  const sx = flip ? 45 : 794,
-    rx = flip ? 482 : 45
-  function sheet(kind: Kind, i: number, dir: number, group: string, page: number, number: number) {
+  function sheet(settings: Sheet, i: number, page: number, number: number, selected: boolean) {
+    const { kind, dir, group, grade, offset, tone, flip, title, exploded, cut, tags, ratio } = settings
+    const presentation = { grade, offset, tone, preferred: ratio }
+    const text = settings.description ?? p.description
+    const render = renders.get(figureKey(settings))
+    const sx = flip ? 45 : 794,
+      rx = flip ? 482 : 45
+    const missing = i < 0
+    if (missing) i = 0
     const axon = kind === 'Axonometric',
       portfolio = kind === 'Portfolio',
       schedule = kind === 'Schedule',
       l = p.levels[i]
-    const rows = schedule ? table(p, group) : [],
+    const rows = schedule ? tables(group) : [],
       pages = Math.max(1, Math.ceil((rows.length - 1) / 15))
     const direction = tr(directions[dir])
     const subtitle = axon
@@ -600,12 +615,20 @@ export function Sheets() {
             : kind === 'Elevation'
               ? direction
               : l.name
-    const key = String(types.indexOf(kind) + 1).padStart(2, '0')
+    const key = String(saved || specs.length ? number + 1 : types.indexOf(kind) + 1).padStart(2, '0')
+    const caption =
+      subtitle +
+      (kind === 'Elevation' && grade !== 'Off'
+        ? '　/　' +
+          (grade === 'Site profile' ? tr('Site profile at {offset} m', { offset }) : tr('Façade grade'))
+        : '')
     return (
       <svg
-        data-testid={number === 0 ? 'sheet' : 'sheet-page'}
+        data-testid={selected ? 'sheet' : 'sheet-page'}
+        data-number={key}
+        data-filename={sheetName(p, settings)}
         key={number}
-        ref={number === 0 ? ref : undefined}
+        ref={selected ? ref : undefined}
         xmlns="http://www.w3.org/2000/svg"
         width="420mm"
         height="297mm"
@@ -620,9 +643,13 @@ export function Sheets() {
         </text>
         <text x="1215" y="68" textAnchor="end" fontSize="14" fontWeight="bold" letterSpacing="2">
           {tr(kind).toUpperCase()}　 /　 A–
-          {(packet && kind === 'Portfolio') || number > 0 ? String(number + 1).padStart(2, '0') : key}
+          {key}
         </text>
-        {axon ? (
+        {missing ? (
+          <text x={630} y={445} textAnchor="middle" fontSize="24" fill={orange}>
+            {tr('Missing level. Select a replacement level.')}
+          </text>
+        ) : axon ? (
           render ? (
             <image x="45" y="118" width="1170" height="680" href={render} />
           ) : (
@@ -662,6 +689,7 @@ export function Sheets() {
             <Frame
               p={p}
               i={i}
+              tags={tags}
               kind="Floor plan"
               x={sx}
               y={132}
@@ -727,7 +755,18 @@ export function Sheets() {
           </g>
         ) : kind === 'Area plan' ? (
           <g>
-            <Frame p={p} i={i} kind={kind} x={45} y={125} w={910} h={653} direction={dir} cut={cut} />
+            <Frame
+              p={p}
+              i={i}
+              kind={kind}
+              x={45}
+              y={125}
+              w={910}
+              preferred={ratio}
+              h={653}
+              direction={dir}
+              cut={cut}
+            />
             <g transform="translate(985 160)" fontSize="15">
               <text fontSize="17" fontWeight="600">
                 {tr('Room program')}
@@ -768,14 +807,9 @@ export function Sheets() {
           Habitat
         </text>
         <text x="165" y="851" fontSize="14">
-          {subtitle}
-          {kind === 'Elevation' &&
-            grade !== 'Off' &&
-            '　/　' +
-              (grade === 'Site profile'
-                ? tr('Site profile at {offset} m', { offset })
-                : tr('Façade grade'))}
+          {fitText(caption, p.titleBlock ? 44 : 78)}
         </text>
+        <BlockStamp p={p} />
         <text x="1215" y="851" fontSize="13" textAnchor="end" fill={mute}>
           {tr('Concept design / Use figured dimensions /')}　{' '}
           {schedule ? tr('{n} of {total}', { n: page + 1, total: pages }) : 'A3'}
@@ -787,26 +821,40 @@ export function Sheets() {
     <div className="sheets">
       <aside className="sheettools">
         <div className="scroll">
+          <SheetBook p={p} settings={settings} select={select} active={saved?.id} starts={starts} />
+          {!saved && (
+            <section>
+              <h3>{tr('Drawing set')}</h3>
+              {types.map((v, j) => (
+                <button
+                  key={v}
+                  className={'listButton ' + (v === kind ? 'active' : '')}
+                  onClick={() => {
+                    patch({ kind: v, title: '' })
+                    go(0)
+                  }}
+                >
+                  <small>A · {String(j + 1).padStart(2, '0')}</small>
+                  {tr(v)}
+                </button>
+              ))}
+            </section>
+          )}
           <section>
-            <h3>{tr('Drawing set')}</h3>
-            {types.map((v, j) => (
-              <button
-                key={v}
-                className={'listButton ' + (v === kind ? 'active' : '')}
-                onClick={() => {
-                  change(v)
-                  rename('')
-                }}
-              >
-                <small>A · {String(j + 1).padStart(2, '0')}</small>
-                {tr(v)}
-              </button>
-            ))}
-          </section>
-          <section>
+            {saved && <h3>{tr(kind)}</h3>}
             <label className="field">
               <span>{tr('Level')}</span>
-              <select value={i} onChange={(e) => level(+e.target.value)}>
+              <select
+                value={index}
+                onChange={(e) =>
+                  saved ? patch({ level: p.levels[+e.target.value].id }) : level(+e.target.value)
+                }
+              >
+                {index < 0 && (
+                  <option disabled value={-1}>
+                    {tr('Missing level')}
+                  </option>
+                )}
                 {p.levels.map((l, i) => (
                   <option key={l.id} value={i}>
                     {l.name}
@@ -820,25 +868,48 @@ export function Sheets() {
                 placeholder={p.name}
                 value={title}
                 maxLength={44}
-                onChange={(e) => rename(e.target.value)}
+                onChange={(e) => patch({ title: e.target.value })}
               />
             </label>
+            {!portfolio && !axon && !schedule && (
+              <label className="field">
+                <span>{tr('Print scale')}</span>
+                <select
+                  value={ratio}
+                  onChange={(e) => patch({ ratio: +e.target.value as Sheet['ratio'] })}
+                >
+                  {scaleOptions.map((n) => (
+                    <option key={n} value={n}>
+                      {n ? '1 : ' + n : tr('Fit to sheet')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {(portfolio || axon) && (
               <>
-                <button className="wide" onClick={() => explode(!exploded)}>
+                <button className="wide" onClick={() => patch({ exploded: !exploded })}>
                   {exploded ? tr('Stack levels') : tr('Explode levels')}
                 </button>
-                <button className="wide" onClick={() => cover(!roof)}>
+                <button className="wide" onClick={() => patch({ roof: !roof })}>
                   {roof ? tr('Remove') : tr('Show')} {tr('roof')}
                 </button>
               </>
             )}
             {portfolio && (
               <>
-                {!!p.views.length && (
+                {(!!p.views.length || !!settings.camera) && (
                   <label className="field">
                     <span>{tr('Camera')}</span>
-                    <select value={camera} onChange={(e) => useCamera(+e.target.value)}>
+                    <select
+                      value={settings.camera && camera === -1 ? -2 : camera}
+                      onChange={(e) => patch({ camera: p.views[+e.target.value] })}
+                    >
+                      {settings.camera && camera === -1 && (
+                        <option value={-2} disabled>
+                          {settings.camera.name}
+                        </option>
+                      )}
                       <option value={-1}>{tr('Axonometric')}</option>
                       {p.views.map((v, i) => (
                         <option key={i} value={i}>
@@ -854,10 +925,12 @@ export function Sheets() {
                   placeholder={tr('Add a design statement…')}
                   rows={5}
                   maxLength={350}
-                  onChange={(e) => describe(e.target.value)}
-                  onBlur={() => commit({ ...p, description: text })}
+                  onChange={(e) => patch({ description: e.target.value })}
+                  onBlur={() => {
+                    if (!saved && p.description !== text) commit({ ...p, description: text })
+                  }}
                 />
-                <button className="wide" onClick={() => swap(!flip)}>
+                <button className="wide" onClick={() => patch({ flip: !settings.flip })}>
                   {tr('Swap layout')}
                 </button>
               </>
@@ -865,7 +938,11 @@ export function Sheets() {
             {(kind === 'Floor plan' || portfolio) && (
               <label className="field">
                 <span>{tr('Opening marks')}</span>
-                <input type="checkbox" checked={tags} onChange={(e) => label(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={tags}
+                  onChange={(e) => patch({ tags: e.target.checked })}
+                />
               </label>
             )}
             {schedule && (
@@ -875,16 +952,20 @@ export function Sheets() {
                   values={schedulesList}
                   value={group}
                   onChange={(v) => {
-                    choose(v)
+                    patch({ group: v })
                     go(0)
                   }}
                 />
                 <div className="row">
-                  <button disabled={!page} onClick={() => go(page - 1)}>
+                  <button title={tr('Previous page')} disabled={!page} onClick={() => go(page - 1)}>
                     <ArrowLeft />
                   </button>
                   {page + 1} / {pages}
-                  <button disabled={page + 1 >= pages} onClick={() => go(page + 1)}>
+                  <button
+                    title={tr('Next page')}
+                    disabled={page + 1 >= pages}
+                    onClick={() => go(page + 1)}
+                  >
                     <ArrowRight />
                   </button>
                 </div>
@@ -894,19 +975,27 @@ export function Sheets() {
               <Pick
                 name="View"
                 values={directions}
-                value={direction}
+                value={directions[dir]}
                 onChange={(v) => {
-                  look(directions.indexOf(v))
-                  slice(0)
-                  setOffset(0)
+                  patch({ dir: directions.indexOf(v), cut: 0, offset: 0 })
                 }}
               />
             )}
             {(kind === 'Elevation' || kind === 'Section' || portfolio) && (
-              <Pick name="Drawing style" values={tones} value={tone} onChange={setTone} />
+              <Pick
+                name="Drawing style"
+                values={tones}
+                value={tone}
+                onChange={(tone) => patch({ tone })}
+              />
             )}
             {(kind === 'Elevation' || portfolio) && (
-              <Pick name="Exterior grade" values={gradeModes} value={grade} onChange={setGrade} />
+              <Pick
+                name="Exterior grade"
+                values={gradeModes}
+                value={grade}
+                onChange={(grade) => patch({ grade })}
+              />
             )}
             {(kind === 'Elevation' || (portfolio && grade === 'Site profile')) && grade !== 'Off' && (
               <>
@@ -917,7 +1006,7 @@ export function Sheets() {
                       name="Profile offset"
                       unit=" m"
                       value={offset}
-                      onChange={setOffset}
+                      onChange={(offset) => patch({ offset })}
                       step={0.1}
                       min={minCut}
                       max={maxCut}
@@ -945,7 +1034,7 @@ export function Sheets() {
                   name="Cut offset"
                   unit=" m"
                   value={cut}
-                  onChange={slice}
+                  onChange={(cut) => patch({ cut })}
                   step={0.1}
                   min={minCut}
                   max={maxCut}
@@ -953,8 +1042,22 @@ export function Sheets() {
               </>
             )}
           </section>
+          <BlockEditor p={p} />
           <section>
-            {portfolio && (
+            {saved && (
+              <label className="field">
+                <span>
+                  {tr('Print saved set')} · {book.length}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={printBook}
+                  onChange={(e) => setPrintBook(e.target.checked)}
+                />
+              </label>
+            )}
+            {broken && <p role="alert">{tr('Missing level. Select a replacement level.')}</p>}
+            {!saved && portfolio && (
               <label className="field">
                 <span>{tr('Full drawing set')}</span>
                 <input type="checkbox" checked={packet} onChange={(e) => bundle(e.target.checked)} />
@@ -964,18 +1067,42 @@ export function Sheets() {
               <p>
                 {tr('Print')} {specs.length + 1}{' '}
                 {tr(
-                  'A3 pages including this cover, site, plans, elevations, section and schedules. SVG exports this sheet only.',
+                  'A3 pages including the cover, site, plans, elevations, section and schedules. Download individual sheets or the complete ZIP.',
                 )}
               </p>
             )}
-            <button className="wide primary" onClick={() => window.print()}>
+            <button className="wide primary" disabled={broken} onClick={() => window.print()}>
               <Printer />
               {tr('Print / Save PDF')}
             </button>
-            <button className="wide" onClick={save}>
+            <button
+              className="wide"
+              disabled={index < 0}
+              onClick={() => exportSVG(ref.current!, filename)}
+            >
               <Download />
               {tr('Export sheet SVG')}
             </button>
+            <button
+              className="wide"
+              disabled={index < 0}
+              onClick={() => void exportPNG(ref.current!, filename).catch(failed)}
+            >
+              <ImageDown />
+              {tr('Export sheet PNG')}
+            </button>
+            {drawings.length > 1 && (
+              <button
+                className="wide"
+                disabled={broken}
+                onClick={() =>
+                  void exportPacket(paper.current!, p.name + ' ' + tr('Drawing set')).catch(failed)
+                }
+              >
+                <FileArchive />
+                {tr('SVG set ZIP')}
+              </button>
+            )}
             <button className="wide" onClick={() => download(schedules(p), p.name + '.csv', 'text/csv')}>
               <FileSpreadsheet />
               {tr('Schedule CSV')}
@@ -989,10 +1116,15 @@ export function Sheets() {
           </section>
         </div>
       </aside>
-      <div className="paper">
-        {sheet(kind, i, dir, group, page, 0)}
-        {specs.map((spec, j) =>
-          sheet(spec.kind, spec.level, spec.direction, spec.group, spec.page, j + 1),
+      <div className="paper" ref={paper}>
+        {drawings.map((entry, j) =>
+          sheet(
+            entry.sheet,
+            entry.i,
+            entry.page,
+            saved && !printBook ? number : j,
+            saved && printBook ? number === j : j === 0,
+          ),
         )}
       </div>
     </div>

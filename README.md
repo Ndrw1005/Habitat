@@ -32,7 +32,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |
 | [Study](docs/gallery/sunlight.png) | Check net and gross area, compare eight north angles and trace a [clear path](docs/gallery/route.png) between two points. |
 | [Elevations](docs/gallery/hillside-elevation.png) | Trace a sloping site, compare setbacks and export a [monochrome elevation](docs/examples/Hillside-elevation.svg). |
-| [Sheets](docs/gallery/portfolio.png) | Compose a portfolio cover and print plans, elevations, a movable section and coordinated schedules. |
+| [Sheets](docs/gallery/portfolio.png) | Compose a cover, save a [custom drawing set](docs/gallery/drawing-set.png), set the title block and export PDF, PNG, SVG or a ZIP of numbered sheets. |
 
 ## Editable examples
 
@@ -52,7 +52,7 @@ Orchard Pavilion and Inlet Gallery are also adjustable generators under New proj
 
 ![Hillside Residence in June](docs/examples/Hillside-June.png)
 
-Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [supersampled courtyard](docs/examples/Courtyard-presentation.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
+Open the [five-page critique](docs/examples/Hillside-critique.pdf) and its [editable sheet set](docs/examples/Hillside-critique.habitat). Review the [15-page drawing set](docs/examples/Hillside-drawings.pdf), [portfolio SVG](docs/examples/Hillside.svg), [cut section](docs/examples/Section.svg), [December render](docs/examples/Hillside-December.png), [supersampled courtyard](docs/examples/Courtyard-presentation.png), [schedules](docs/examples/Hillside-schedules.csv), [DXF](docs/examples/Hillside-lower.dxf), [exploded axonometric](docs/examples/Axonometric.pdf) and [recorded camera path](docs/examples/Courtyard%20House.webm).
 
 ## Development and verification
 

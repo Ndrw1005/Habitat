@@ -129,6 +129,20 @@ Use **Sheets → Portfolio** for a cover with a design statement, an axonometric
 
 ![Hillside portfolio](gallery/portfolio.png)
 
+### Save a custom drawing set
+
+1. In **Sheets**, open a template, choose a level or view, and edit the title. **Print scale** requests a scale for a full drawing on landscape A3. If it would crop the view, Habitat prints a smaller scale and flags the change. Read the scale printed on the page.
+2. Choose **Save to drawing set**. Under **Saved sheets**, changes to the selected sheet save to the project automatically. Use **Add another sheet** to return to the templates. The original automatic **Full drawing set** is still available under Portfolio in Templates.
+3. Use the arrows to change the order. Duplicate a sheet before trying another direction or cut. A saved schedule includes every page, with 15 rows per page. Page numbers update with the order and the row count. **Title block** sets the studio, author, project code, revision and date for the whole project. Use Undo to reverse edits and deletions.
+4. Check **Print saved set** for all saved pages, or clear it for the displayed page alone. **SVG set ZIP** downloads the multi-page selection in page order. Each SVG contains its own graphics. **Export sheet PNG** produces a 4200 × 2970 image of the current A3 page. Use the SVG or the PDF at 100% for scaled printing.
+5. Saved drawings regenerate from the model. The portfolio records the camera parameters when you save it. Deleting the original camera does not affect that composition. If you delete a floor, its linked plans show **Missing level**. Select a replacement before printing the set. Keep a PDF and a named project version for a fixed record of each issue.
+
+![A custom drawing set for Hillside Residence](gallery/drawing-set.png)
+
+[Open the five-page critique PDF](examples/Hillside-critique.pdf) · [Download the editable example](examples/Hillside-critique.habitat). Import it from My projects, then choose Sheets and Saved sheets.
+
+### Read the site in vertical drawings
+
 **Exterior ground line.** Open Hillside Residence and choose **Sheets → Elevation → West**. The orange locator in plan follows the nearest ground or basement slab edge. Areas below the resulting grade line fade so that you can still read the foundations. Steps show changes in façade depth. Across gaps between wings the line interpolates, then extends at constant depth to either side, clipped by the site. An elevated or empty building uses the site center. To compare a parallel slice through the original site, choose **Exterior grade → Site profile** and adjust **Profile offset**. Choose **Off** to see the entire elevation. The ground line uses the modeled slope, without surveying or retaining walls.
 
 Choose **Drawing style** for material colors, grayscale or linework. The style applies to the elevation, the section and these views in the portfolio packet. The section shows cut elements in solid ink and the view beyond in a lighter tone. An **Approximate depth order** label indicates a simplified projection. Check angled overlaps, closely spaced levels and opening details before printing.

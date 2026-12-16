@@ -39,6 +39,10 @@ export function validate(p: Project) {
     throw Error('Invalid site polygon.')
   validateLinks(p)
   const ids = new Set<string>()
+  for (const sheet of p.sheets ?? []) {
+    if (ids.has(sheet.id)) throw Error('Duplicate object identifier.')
+    ids.add(sheet.id)
+  }
   for (const l of p.levels) {
     for (const e of [l, ...l.entities]) {
       if (ids.has(e.id)) throw Error('Duplicate object identifier.')

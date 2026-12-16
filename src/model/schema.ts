@@ -157,6 +157,56 @@ const surface = z.object({
   scale: positive,
   angle: number,
 })
+const camera = z.object({
+  name,
+  eye: z.tuple([number, number, number]),
+  target: z.tuple([number, number, number]),
+  fov: number.min(10).max(120),
+})
+export const sheetTypes = [
+  'Portfolio',
+  'Floor plan',
+  'Site plan',
+  'Roof plan',
+  'Elevation',
+  'Section',
+  'Schedule',
+  'Axonometric',
+  'Ceiling plan',
+  'Area plan',
+] as const
+export const tones = ['Materials', 'Monochrome', 'Linework'] as const
+export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials', 'Room program'] as const
+export const gradeModes = ['Façade', 'Site profile', 'Off'] as const
+export const scaleOptions = [0, 10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 500, 1000] as const
+const sheet = z.object({
+  id,
+  kind: z.enum(sheetTypes),
+  title: z.string().max(44),
+  level: id,
+  dir: z.number().int().min(0).max(3),
+  cut: z.number().finite().min(-25000).max(25000),
+  offset: z.number().finite().min(-25000).max(25000),
+  grade: z.enum(gradeModes),
+  tone: z.enum(tones),
+  tags: z.boolean(),
+  ratio: z.literal(scaleOptions),
+  group: z.enum(schedulesList),
+  roof: z.boolean(),
+  exploded: z.boolean(),
+  flip: z.boolean(),
+  camera: camera.optional(),
+  description: z.string().max(3000).optional(),
+})
+const titleBlock = z.object({
+  studio: z.string().max(30),
+  author: z.string().max(30),
+  code: z.string().max(16),
+  revision: z.string().max(12),
+  date: z.string().max(16),
+})
+export type Sheet = z.infer<typeof sheet>
+export type TitleBlock = z.infer<typeof titleBlock>
 export const schema = z.object({
   version: z.literal(1),
   id,
@@ -182,16 +232,9 @@ export const schema = z.object({
     exposure: positive.max(5),
   }),
   materials: z.record(id, surface),
-  views: z
-    .array(
-      z.object({
-        name,
-        eye: z.tuple([number, number, number]),
-        target: z.tuple([number, number, number]),
-        fov: number.min(10).max(120),
-      }),
-    )
-    .default([]),
+  views: z.array(camera).default([]),
+  sheets: z.array(sheet).max(100).optional(),
+  titleBlock: titleBlock.optional(),
   description: z.string().max(3000).default(''),
 })
 export type Project = z.infer<typeof schema>

@@ -2,7 +2,8 @@ import type { Project, P } from './schema'
 import { boundary, excavation, gradeAt } from './site'
 import { bounds, inside, intersect, lerp, precise, rot } from './geometry'
 
-export const gradeModes = ['Façade', 'Site profile', 'Off'] as const
+import { gradeModes } from './schema'
+export { gradeModes }
 export type GradeMode = (typeof gradeModes)[number]
 export type Trace = { plan: P[]; profile: P[] }
 type Edge = { a: P; b: P }
