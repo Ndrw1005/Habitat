@@ -355,8 +355,34 @@ test('test a route, insert a partition, and reopen the passage with a door', asy
   await route()
   await expect(page.locator('.routeInfo')).toContainText('minimum')
   await page.screenshot({ path: artifacts + '/gallery/route.png' })
+  // Observe the live HUD before clicking. Under software rendering a click can
+  // return to Playwright after the walking animation has already finished.
+  await page.evaluate(() => {
+    const positions = new Set<string>()
+    const host = document.body
+    const observer = new MutationObserver(() => {
+      const label = document.querySelector('.precision')
+      if (label?.textContent?.includes('Following route') && label.getBoundingClientRect().width > 0)
+        host.dataset.routeShown = 'yes'
+      const pin = document.querySelector('[data-walk-pin]')?.getAttribute('transform')
+      if (pin) {
+        positions.add(pin.split(' rotate')[0])
+        if (positions.size >= 3 && host.dataset.routeShown) {
+          host.dataset.routeMoved = 'yes'
+          observer.disconnect()
+        }
+      }
+    })
+    observer.observe(host, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['transform'],
+    })
+  })
   await button(page, 'Walk route').click()
-  await expect(page.getByText(/Following route/)).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-route-shown', 'yes')
+  await expect(page.locator('body')).toHaveAttribute('data-route-moved', 'yes')
   await expect(page.getByText(/Following route/)).toHaveCount(0, {
     timeout: process.env.CI ? 45000 : 18000,
   })

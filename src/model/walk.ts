@@ -95,5 +95,6 @@ export function guidedWalk(path: P[]) {
 // motion still needs a bounded step for collision tests and user control.
 export function walkSeconds(intervalMs: number, guided: boolean) {
   const elapsed = Math.max(0, intervalMs) / 1000
-  return guided ? elapsed : Math.min(0.06, elapsed)
+  // A renderer stall during shader compilation must not consume a whole tour.
+  return Math.min(guided ? 0.5 : 0.06, elapsed)
 }

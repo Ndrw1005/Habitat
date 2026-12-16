@@ -125,3 +125,7 @@ The three-shard run passed 25 of 26 checks. An environment lookup introduced dur
 ## Display quality and publication checks
 
 Scene offers Automatic, Full and Draft display quality. Browser preferences stay separate from project data. Draft reduces interactive buffer resolution and shadow size. Sheet and progressive views retain full detail. Chrome switched the setting, reloaded, downloaded a 3,000-pixel still and recovered the interactive resolution. The kernel and camera suite passed all 54 tests. Added an independent Pages content verifier, tested against 13 files served under the local /Habitat/ prefix.
+
+## Walk startup and release tooling
+
+All 27 local production tests passed on the fitted wall release. A hosted GPU startup exposed the opposite timing edge case on a short route. The first camera frame now starts at the origin and a shader stall can advance at most half a second. The test subscribes before the click, checks the visible mode label, observes three independent pin positions and waits for completion. The focused local route test passed, as did strict TypeScript and all 54 unit tests. Updated the official checkout, Node and Pages actions to their verified release tags after GitHub warned of deprecated action runtimes.

@@ -41,6 +41,7 @@ export class Viewport {
   walkZ = 0
   travel?: ReturnType<typeof guidedWalk>
   traveled = 0
+  firstWalkFrame = false
   stick: P = [0, 0]
   constructor(canvas: HTMLCanvasElement, s: State, hero = false) {
     this.canvas = canvas
@@ -286,6 +287,7 @@ export class Viewport {
         this.camera.position.set(x, this.walkZ + s.eye, y)
         this.travel = s.walkPath && s.walkPath.length > 1 ? guidedWalk(s.walkPath) : undefined
         this.traveled = 0
+        this.firstWalkFrame = true
         this.stick = [0, 0]
         this.yaw = this.travel?.pose(0).yaw ?? 0
         this.pitch = 0
@@ -319,7 +321,8 @@ export class Viewport {
   draw = (now: number) => {
     this.next = 0
     if (this.settings.walking) {
-      this.walk(walkSeconds(document.hidden ? 0 : now - this.time, !!this.travel))
+      this.walk(walkSeconds(document.hidden || this.firstWalkFrame ? 0 : now - this.time, !!this.travel))
+      this.firstWalkFrame = false
       this.time = now
       if (this.keys.size || this.travel || this.stick[0] || this.stick[1]) this.request()
       const marker = this.canvas.parentElement?.querySelector('[data-walk-pin]')

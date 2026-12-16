@@ -1,6 +1,6 @@
 # Verification report
 
-Local run on 16 December 2026, macOS on Apple M2 Pro, Node 22.16.0. The release candidate passed the following checks.
+Local run on 16 December 2026, macOS on Apple M2 Pro, Node 22.16.0. The original release candidate passed the following checks. Later milestones are recorded below and in [the development log](PROGRESS.md).
 
 | Check | Result |
 |---|---|
@@ -45,6 +45,10 @@ ENGINE=firefox SERVE_DIST=1 npx playwright test compatibility workflow -g "narro
 ```
 
 By default, browser outputs go to test-results. Use `RECORD=1 BENCHMARK=1 npm run verify` for a deliberate refresh of tracked screenshots, generated projects and measurements. New IDs, PDF timestamps, video bytes and timings will differ. For the live production preview use `HABITAT_URL=http://127.0.0.1:4173/ npm run e2e`.
+
+## Release updates
+
+The pre-publication production run for the studio with fitted wall corners and 3D framing passed all 53 local unit tests and all 27 browser scenarios. An additional display quality workflow exercised switching resolution, reloading and saving a 3,000-pixel still. The suite now includes 54 unit tests and 28 production browser scenarios. The [GitHub run history](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml) preserves the separate hosted results, including failures and retries.
 
 ## Publication
 

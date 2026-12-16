@@ -508,6 +508,7 @@ test('guided routes keep their distance at low frame rates while manual steps st
   expect(duration(10, 400)).toBeCloseTo(duration(240, 1000 / 60))
   expect(walkSeconds(400, false)).toBeCloseTo(0.06)
   expect(walkSeconds(-10, true)).toBe(0)
+  expect(walkSeconds(6000, true)).toBe(0.5)
 })
 test('ground sections share the 3D excavation, rotation and elevation datum', () => {
   const { p } = fixture()

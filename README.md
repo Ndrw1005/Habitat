@@ -4,7 +4,9 @@ Habitat is a local-first architectural design studio. Draw a building, navigate 
 
 ![Habitat with an editable Courtyard House](docs/gallery/home.png)
 
-## Start a project
+[Open Habitat on GitHub Pages](https://ndrw1005.github.io/Habitat/) · [Studio guide](docs/GUIDE.md) · [Build and deployment status](https://github.com/Ndrw1005/Habitat/actions/workflows/pages.yml)
+
+## Local development
 
 Use Node 22.16 or newer. From the repository root, run the following commands.
 
@@ -24,6 +26,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
 | [Interiors](docs/gallery/layout.png) | Select a room, preview a furniture arrangement and move, align or repeat its components. |
 | [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
+| [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |
 | [Study](docs/gallery/sunlight.png) | Check net and gross area, compare eight north angles and trace a [clear path](docs/gallery/route.png) between two points. |
 | [Sheets](docs/gallery/portfolio.png) | Compose a portfolio cover and print plans, elevations, a movable section and coordinated schedules. |
 
@@ -40,7 +43,7 @@ Each project opens as a new copy. Choose **Projects → Import .habitat** to ope
 | [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
 | [Inlet Gallery](docs/examples/Inlet-Gallery.habitat) | 1 | 142.41 m² | Gallery proportions and enclosure |
 
-The last two designs are also adjustable generators under New project. The [collection measurements](docs/examples/collection.json) are calculated from exported models.
+The last two designs are also adjustable generators under New project. For a focused exercise, try the [oblique workshop](docs/examples/Oblique-workshop.habitat) with [mitered walls](docs/gallery/oblique.png). The [collection measurements](docs/examples/collection.json) are calculated from exported models.
 
 ![Hillside Residence in June](docs/examples/Hillside-June.png)
 
