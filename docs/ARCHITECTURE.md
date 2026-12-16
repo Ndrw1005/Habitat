@@ -107,3 +107,9 @@ The SVG sheet layout budgets two columns for Han characters. Traditional Chinese
 ## Panel clearance
 
 The inspector and the route grid both consume the same panel poses as the model. In motion.ts, straightGap projects leaf corners onto the host axis, clips to the jambs and measures the longest remaining continuous interval. The travel overlay unions consecutive convex hulls from 24 pose intervals for rotating assemblies and one interval for translation. Conflicts use a height filter before intersecting plan polygons. Comparisons keep other assemblies stationary. Weak level keys bound the cache lifetime. Grid occupancy includes panel thickness even below cell size. Door position and furniture options are part of the field cache key. These inspection settings stay outside project history.
+
+## Roof relationships and clearance
+
+A roof optionally stores the IDs of captured walls on its own level. During plan drag and again on commit, followRoofs projects their endpoints onto the roof's rotated axes and fits the local rectangle. The normalized skylight travel is measured between inset limits, independently of its aperture width. Split and merge rewrite membership. Partial copies and deletions with inadequate supporting geometry keep a free roof. Imports check the supplied rectangle, IDs and skylight clearance without silently refitting.
+
+roofFaces builds a skirt and inset hip or gable for dual pitches. roofPanels solves an affine height function for each facet and uses the norm of its surface gradient to convert projected areas. The same plane survives aperture clipping and drives 3D, GLB, sections, elevations, shadows and stair clearance. roofEdges closes the profile along the wall line. For headroom, clip each tread's intersection to overhead material first, then clip the result to the target plane for the highlighted region. A tiny overlap can matter even when the stair centreline is clear.

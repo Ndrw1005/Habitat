@@ -1,3 +1,4 @@
+import { checkRoof, followRoofs } from './roofLinks'
 import { followRooms } from './roomLinks'
 import { tr } from '../locale'
 import { makeItem } from './catalog'
@@ -44,7 +45,8 @@ export function validateLinks(p: Project) {
   const linked = new Set<string>()
   p.levels.forEach((l, i) => {
     for (const e of l.entities)
-      if (e.type === 'item') {
+      if (e.type === 'roof') checkRoof(l, e)
+      else if (e.type === 'item') {
         if (e.matchLevel && (e.kind !== 'stair' || Math.abs(e.h + e.z - l.height) > eps))
           throw Error('Stair height must meet the next floor.')
         const id = e.stairCut?.stair
@@ -101,7 +103,7 @@ export function resolveLinks(before: Project, next: Project) {
       dirty = true
     }
     const resolved = dirty ? { ...l, entities } : l
-    return old ? followRooms(old, resolved) : resolved
+    return followRoofs(old, old ? followRooms(old, resolved) : resolved)
   })
   return levels.every((l, j) => l === next.levels[j]) ? next : { ...next, levels }
 }

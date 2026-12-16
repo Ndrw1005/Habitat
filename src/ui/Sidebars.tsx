@@ -90,6 +90,9 @@ import {
   type Item,
 } from '../model/schema'
 import { chooseStyle, glazed, operable } from '../model/openings'
+import { dualPitch } from '../model/geometry'
+import { roofOver } from '../model/roofLinks'
+import { RoofProfile } from './RoofProfile'
 import { HeadroomProfile } from './StairStudy'
 import { TravelReadout } from './TravelStudy'
 import { doorModes } from '../model/motion'
@@ -523,6 +526,13 @@ function Properties() {
       <Input name={label} value={Number((e as any)[k])} unit={unit} onChange={(v) => change(k, v)} />
     )
   }
+  const cover = (all: boolean) => {
+    try {
+      addEntities([roofOver(walls(l).filter((w) => all || sel.includes(w.id)))])
+    } catch (err) {
+      notify(err)
+    }
+  }
   const m = metrics(p)
   if (!e)
     return (
@@ -557,6 +567,12 @@ function Properties() {
           <Input name="Level" value={l.name} onChange={(v) => update({ ...l, name: v })} />
           <Input name="Height" value={l.height} unit={u} onChange={(v) => update({ ...l, height: v })} />
           <Input name="Slab" value={l.slab} unit={u} onChange={(v) => update({ ...l, slab: v })} />
+          {walls(l).length >= 2 && (
+            <button className="wide" onClick={() => cover(true)}>
+              <House />
+              {tr('Roof over walls')}
+            </button>
+          )}
           <Check
             name="Miter wall corners"
             value={!!l.miter}
@@ -915,8 +931,38 @@ function Properties() {
             )}
             {'r' in e && !attached && (
               <>
-                {num('Width', 'w')}
-                {num('Depth', 'd')}
+                {e.type === 'roof' && e.follow ? (
+                  <>
+                    <p>
+                      {tr('Following {count} wall axes', { count: e.follow.length })} · {fmt(e.w, u)} ×{' '}
+                      {fmt(e.d, u)}
+                    </p>
+                    <button className="wide" onClick={() => select(e.follow!)}>
+                      {tr('Select linked walls')}
+                    </button>
+                    <button className="wide" onClick={() => change('follow', undefined)}>
+                      {tr('Detach roof')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {num('Width', 'w')}
+                    {num('Depth', 'd')}
+                    {e.type === 'roof' && walls(l).length >= 2 && (
+                      <button
+                        className="wide"
+                        onClick={() =>
+                          change(
+                            'follow',
+                            walls(l).map((v) => v.id),
+                          )
+                        }
+                      >
+                        {tr('Link to current walls')}
+                      </button>
+                    )}
+                  </>
+                )}
                 {e.type === 'item' && e.kind === 'stair' && (
                   <Check
                     name="Follow level height"
@@ -943,10 +989,44 @@ function Properties() {
                       name="Profile"
                       value={e.shape}
                       values={roofTypes}
-                      onChange={(v) => change('shape', v)}
+                      onChange={(shape) => {
+                        if (
+                          (shape === 'mansard' || shape === 'gambrel') &&
+                          !dualPitch(e) &&
+                          e.upperPitch === undefined
+                        )
+                          patch({
+                            ...e,
+                            shape,
+                            pitch: 60,
+                            upperPitch: Math.min(e.pitch, 30),
+                            breakRatio: 0.35,
+                          })
+                        else change('shape', shape)
+                      }}
                     />
                     {num('Overhang', 'over')}
-                    {e.shape !== 'flat' && num('Pitch', 'pitch', '°')}
+                    {e.shape !== 'flat' && num(dualPitch(e) ? 'Lower pitch' : 'Pitch', 'pitch', '°')}
+                    {dualPitch(e) && (
+                      <>
+                        <Input
+                          name="Upper pitch"
+                          unit="°"
+                          value={e.upperPitch ?? 15}
+                          onChange={(v) => change('upperPitch', v)}
+                        />
+                        <Input
+                          name="Break position"
+                          unit="%"
+                          min={5}
+                          max={95}
+                          step={1}
+                          value={(e.breakRatio ?? 0.35) * 100}
+                          onChange={(v) => change('breakRatio', v / 100)}
+                        />
+                      </>
+                    )}
+                    <RoofProfile e={e} units={u} />
                     <Check
                       name="Skylight"
                       value={!!e.skylight}
@@ -1161,6 +1241,12 @@ function Properties() {
           </>
         ) : (
           <>
+            {es.every((v) => v.type === 'wall') && (
+              <button className="wide" onClick={() => cover(false)}>
+                <House />
+                {tr('Roof over selection')}
+              </button>
+            )}
             {es.length === 2 && e.type === 'wall' && es[1].type === 'wall' && (
               <button
                 className="wide"
@@ -1224,7 +1310,7 @@ function Properties() {
           </>
         )}
       </Section>
-      {!attached && es.length === 1 && ('p' in e || 'a' in e) && (
+      {!attached && !(e.type === 'roof' && e.follow) && es.length === 1 && ('p' in e || 'a' in e) && (
         <Section name="Position" closed={e.type === 'room'}>
           {('p' in e ? ['p'] : ['a', 'b']).map((key) => (
             <div key={key}>

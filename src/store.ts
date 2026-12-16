@@ -244,6 +244,20 @@ export function commit(project: Project, sel = get().sel, i = get().i) {
       )
     )
       notify('Room label needs placement. Review it in Room program.')
+    else if (
+      p !== project &&
+      p.levels.some(
+        (l, i) =>
+          l !== project.levels[i] &&
+          l.entities.some(
+            (e) =>
+              e.type === 'roof' &&
+              !e.follow &&
+              project.levels[i].entities.some((t) => t.id === e.id && t.type === 'roof' && t.follow),
+          ),
+      )
+    )
+      notify('Roof detached. The remaining walls cannot support its footprint.')
     return true
   } catch (e) {
     notify(e)

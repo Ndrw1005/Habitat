@@ -1,4 +1,4 @@
-import { headroom, lowSteps } from '../model/headroom'
+import { headroom, lowSteps, shortfall } from '../model/headroom'
 import { eps } from '../model/geometry'
 import { type Project, type Item, fmt } from '../model/schema'
 import { useStore } from '../store'
@@ -19,7 +19,7 @@ export function HeadroomOverlay({ p, i, e }: Props) {
           {t.hits
             .filter((h) => h.gap + eps < target)
             .flatMap((h, j) =>
-              h.area.map((ring, k) => (
+              shortfall(h, t.height + target).map((ring, k) => (
                 <path
                   key={j + '-' + k}
                   d={path(ring)}
@@ -88,7 +88,7 @@ export function HeadroomProfile({ p, i, e }: Props) {
       )}
       <p>
         {tr(
-          'Orange shows shortfalls at tread edges or centres. Checks slabs, ceilings, beams and other stairs. Excludes roofs and fittings. Design estimate only.',
+          'Orange shows shortfalls at tread edges or centres. Checks slabs, ceilings, roofs, beams and other stairs. Excludes fittings. Design estimate only.',
         )}
       </p>
     </div>

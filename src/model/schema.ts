@@ -33,7 +33,7 @@ export const kinds = [
   'mass',
 ] as const
 export type Kind = (typeof kinds)[number]
-export const roofTypes = ['flat', 'gable', 'shed', 'butterfly', 'hip'] as const
+export const roofTypes = ['flat', 'gable', 'shed', 'butterfly', 'hip', 'mansard', 'gambrel'] as const
 export const doorStyles = ['single', 'double', 'sliding', 'glass', 'pocket', 'folding'] as const
 export const windowStyles = [
   'fixed',
@@ -106,6 +106,9 @@ const roof = z.object({
   type: z.literal('roof'),
   shape: z.enum(roofTypes),
   pitch: number.min(0).max(75),
+  follow: z.array(id).min(2).max(10000).optional(),
+  upperPitch: number.min(0).max(75).optional(),
+  breakRatio: number.min(0.05).max(0.95).optional(),
   over: number.min(0).max(10),
   skylight: z.object({ x: number, y: number, w: positive.min(0.2), d: positive.min(0.2) }).optional(),
 })

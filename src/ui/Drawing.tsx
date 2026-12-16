@@ -45,8 +45,9 @@ export function Dim({
   size?: number
   color?: string
 }) {
-  const len = dist(a, b),
-    r = angle(a, b) / rad,
+  const len = dist(a, b)
+  if (len < 1e-6) return null
+  const r = angle(a, b) / rad,
     rev = Math.abs(r) > 90
   return (
     <g

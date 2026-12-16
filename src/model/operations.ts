@@ -70,7 +70,10 @@ export function validate(p: Project) {
     for (const e of l.entities)
       if (e.type === 'roof' && e.skylight) {
         const o = e.skylight
-        if (Math.abs(o.x) + o.w / 2 > e.w / 2 - 0.1 || Math.abs(o.y) + o.d / 2 > e.d / 2 - 0.1)
+        if (
+          Math.abs(o.x) + o.w / 2 > e.w / 2 - 0.1 + eps ||
+          Math.abs(o.y) + o.d / 2 > e.d / 2 - 0.1 + eps
+        )
           throw Error('Keep the skylight at least 10 cm inside the roof footprint.')
       }
     for (const e of l.entities)
@@ -126,6 +129,10 @@ export function cloneSet(es: Entity[], delta: P = [0, 0]): Entity[] {
     }
     if ('p' in v) v.p = add(v.p, delta)
     if ('host' in v) v.host = ids.get(v.host) || v.host
+    if (v.type === 'roof' && v.follow) {
+      if (v.follow.every((id) => ids.has(id))) v.follow = v.follow.map((id) => ids.get(id)!)
+      else delete v.follow
+    }
     if (v.type === 'item' && v.stairCut) delete v.stairCut
     if (v.type === 'item' && v.group) {
       if (!groups.has(v.group)) groups.set(v.group, uid())
@@ -190,11 +197,13 @@ export function split(l: Level, w: Wall, t = 0.5) {
       ...l.entities.map((e): Entity =>
         e.id === w.id
           ? { ...w, b: mid }
-          : 'host' in e && e.host === w.id
-            ? e.u < t
-              ? { ...e, u: e.u / t }
-              : { ...e, host: right.id, u: (e.u - t) / (1 - t) }
-            : e,
+          : e.type === 'roof' && e.follow?.includes(w.id)
+            ? { ...e, follow: [...e.follow, right.id] }
+            : 'host' in e && e.host === w.id
+              ? e.u < t
+                ? { ...e, u: e.u / t }
+                : { ...e, host: right.id, u: (e.u - t) / (1 - t) }
+              : e,
       ),
       right,
     ],
@@ -216,6 +225,8 @@ export function merge(l: Level, a: Wall, b: Wall) {
       .filter((e) => e.id !== b.id)
       .map((e): Entity => {
         if (e.id === a.id) return w
+        if (e.type === 'roof' && e.follow?.includes(b.id))
+          return { ...e, follow: [...new Set(e.follow.map((id) => (id === b.id ? a.id : id)))] }
         if ('host' in e && (e.host === a.id || e.host === b.id)) {
           const from = e.host === a.id ? a : b
           const reversed = dot(sub(from.b, from.a), v) < 0

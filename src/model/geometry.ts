@@ -234,7 +234,11 @@ export function wallPrisms(l: Level, w: Wall) {
     return { ...v, profile, ring: toPlan(w, profile), custom: start !== undefined || end !== undefined }
   })
 }
-export function roofFaces(e: Roof) {
+export const dualPitch = (r: Roof) => r.shape === 'mansard' || r.shape === 'gambrel'
+export const breakRun = (e: Roof) =>
+  ((e.shape === 'mansard' ? Math.min(e.w, e.d) : e.d) / 2 + e.over) * (e.breakRatio ?? 0.35)
+type RoofVertex = [number, number, number]
+export function roofFaces(e: Roof): RoofVertex[][] {
   const w = e.w / 2 + e.over,
     d = e.d / 2 + e.over,
     k = Math.tan(e.pitch * rad),
@@ -244,6 +248,30 @@ export function roofFaces(e: Roof) {
     b: V = [w, -d, 0],
     c: V = [w, d, 0],
     f: V = [-w, d, 0]
+  if (dualPitch(e)) {
+    const s = breakRun(e),
+      z = s * k
+    const hip = e.shape === 'mansard',
+      inset = hip ? s : 0
+    const inner = roofFaces({
+      ...e,
+      shape: hip ? 'hip' : 'gable',
+      over: 0,
+      w: 2 * (w - inset),
+      d: 2 * (d - s),
+      pitch: e.upperPitch ?? 15,
+    })
+    const A: V = [-w + inset, -d + s, z],
+      B: V = [w - inset, -d + s, z],
+      C: V = [w - inset, d - s, z],
+      D: V = [-w + inset, d - s, z]
+    const skirts = [
+      [a, b, B, A],
+      [c, f, D, C],
+    ]
+    if (hip) skirts.push([b, c, C, B], [f, a, A, D])
+    return [...skirts, ...inner.map((face) => face.map(([x, y, h]): V => [x, y, h + z]))]
+  }
   if (e.shape === 'flat' || e.shape === 'shed') {
     a[2] = b[2] = 2 * h
     return [[a, b, c, f]]

@@ -8,7 +8,7 @@ import { worldStairs } from '../model/stairs'
 import { build, dispose } from '../scene/build'
 import { InstancedMesh, Mesh, Matrix4 } from 'three'
 import { type P, type Project, walls, openings, fmt, round } from '../model/schema'
-import { geometry, dist, footprint, wallPrisms } from '../model/geometry'
+import { geometry, dist, footprint, wallPrisms, rot, add, rad, roofFaces, box } from '../model/geometry'
 import { interior, metrics } from '../model/analysis'
 export function dxf(p: Project, i: number) {
   const marks = openingMarks(p)
@@ -75,6 +75,20 @@ export function dxf(p: Project, i: number) {
       const w = walls(l).find((w) => w.id === e.host)!
       const world = toHost(w, e)
       for (const span of visibleLeaves(e, w.t)) line(world(span.a), world(span.b), 'OPENING_PANEL')
+    }
+    if (e.type === 'roof') {
+      const world = (v: P) => add(e.p, rot(v, e.r * rad))
+      const edges = new Set<string>()
+      for (const face of roofFaces(e)) {
+        face.forEach(([x, y], i) => {
+          const [u, v] = face[(i + 1) % face.length]
+          const key = [x + ',' + y, u + ',' + v].sort().join('|')
+          if (!edges.has(key)) line(world([x, y]), world([u, v]), 'ROOF_PROFILE')
+          edges.add(key)
+        })
+      }
+      const light = e.skylight
+      if (light) ring(box([light.x, light.y], light.w, light.d).map(world), 'SKYLIGHT')
     }
     if (e.type === 'note' || e.type === 'dimension') {
       if (e.type === 'dimension') line(e.a, e.b, 'DIM')

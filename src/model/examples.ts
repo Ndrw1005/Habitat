@@ -209,11 +209,12 @@ function courtyard() {
   item('desk', 5.52, 1.2, 2, 0.88)
   item('chair', 5.5, 0.45)
   item('plant', 7.3, 3.22)
-  const courtyardStair = item('stair', 0.4, -4.8, 1.2, 4.5, 3.2, 'oak', 90)
-  roof(-8, -6, -2, 4, 'lime', 0.31, 0.53)
-  roof(-2, 1.6, 2, 4, 'lime', 0.31, 0.52)
-  roof(-2, -6, 2, -2, 'lime', 0.24, 0.13)
-  roof(2, -6, 8, 4, 'lime', 0.28, 0.53)
+  const courtyardStair = item('stair', -0.35, -4.8, 1.2, 4.5, 3.2, 'oak', 90)
+  // Keep the lower canopies outside the private floor and the full stair opening.
+  roof(-8.53, -6.53, -3.1, 4.53, 'lime', 0.31, 0)
+  roof(-3.1, 1.46, 8.53, 4.53, 'lime', 0.31, 0)
+  roof(-3.1, -6.53, 8.53, -6.1, 'lime', 0.31, 0)
+  roof(8.05, -6.1, 8.53, 1.46, 'lime', 0.31, 0)
   item('deck', 0, 5.3, 17, 2.6, 0.23, 'teak')
   item('pool', -3.7, 7.22, 9.5, 2.5, 0.16)
   item('deck', -4, 5.97, 10, 1, 0.14, 'sand', 0, -0.05)
@@ -254,16 +255,16 @@ function courtyard() {
   }
   floor('Private floor', 3)
   const [a, b, c, d] = rect(-3, -6, 7.95, 1.36, 'teak')
-  glass(a, 0.725, 5.24, 2.52)
-  glass(c, 0.725, 5.28, 2.72)
+  glass(a, 0.78, 4.12, 2.52)
+  glass(c, 0.78, 4.12, 2.72)
   glass(c, 0.22, 3.73, 2.72)
   glass(b, 0.5, 5.8, 2.74)
   open(d, 0.75, 2.4, 'fixed', 1.65, 0.92)
-  const part2 = wall(2, -6, 2, 1.36, 'lime', 0.15)
+  const part2 = wall(3.2, -6, 3.2, 1.36, 'lime', 0.15)
   open(part2, 0.38)
-  const bathwall = wall(-3, -2.16, 2, -2.16, 'lime', 0.15)
+  const bathwall = wall(-3, -2.16, 3.2, -2.16, 'lime', 0.15)
   open(bathwall, 0.76)
-  item('void', 0.4, -4.8, 1.24, 4.54, 0.05, 'chalk', 90).stairCut = {
+  item('void', -0.35, -4.8, 1.24, 4.54, 0.05, 'chalk', 90).stairCut = {
     stair: courtyardStair.id,
     gap: 0.02,
   }
@@ -271,7 +272,7 @@ function courtyard() {
   label(-1, 0, 'Bath', 'tile')
   label(5, 0, 'Principal suite')
   bath(-0.6, -0.43)
-  bed(5, -3.74)
+  bed(5.55, -3.74)
   item('screen', -1, 1.7, 3.7, 0.22, 3.02, 'cedar', 0, 0, 20)
   item('screen', 8.22, -4.5, 3, 0.16, 3, 'cedar', 90, 0, 17)
   item('deck', 2.45, 2.6, 11.9, 2.47, 0.16, 'oak', 0, 0.33)

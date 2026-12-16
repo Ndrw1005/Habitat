@@ -1,4 +1,5 @@
 import { tr, isComposing } from '../locale'
+import { followRoofs } from '../model/roofLinks'
 import { followRooms } from '../model/roomLinks'
 import { roomName } from '../locale/names'
 import { HeadroomOverlay } from './StairStudy'
@@ -438,7 +439,7 @@ export function Plan() {
       if (aligned) indicate('Wall face')
       const next = aligned ? changed(l, [aligned]) : shift(l, drag.ids, delta, drag.handle)
       try {
-        const draft = followRooms(l, next)
+        const draft = followRoofs(l, followRooms(l, next))
         geometry(draft)
         show(draft)
       } catch {

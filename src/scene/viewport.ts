@@ -428,7 +428,10 @@ export class Viewport {
           const ref: Ref = hit.instanceId != null ? data.refs[hit.instanceId] : data
           if (ref.id) {
             d.hit = ref
-            if (s.sel.includes(ref.id) && !e.shiftKey) {
+            const entity = s.p.levels[ref.index]?.entities.find((v) => v.id === ref.id)
+            const constrained =
+              (entity?.type === 'roof' && entity.follow) || (entity?.type === 'item' && entity.stairCut)
+            if (s.sel.includes(ref.id) && !e.shiftKey && !constrained) {
               d.drag = this.point(e, elevation(s.p, ref.index) + (s.explode ? ref.index * 3.5 : 0))
               this.controls.enabled = false
             }

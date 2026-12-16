@@ -1,3 +1,4 @@
+import { roofHeight } from '../model/roofs'
 import { language, tr } from '../locale'
 import * as T from 'three'
 import {
@@ -37,7 +38,8 @@ function handles(s: State, e: Entity) {
     height += e.z + e.h / 2
   } else if ('r' in e) {
     height += e.z + e.h / 2 + (e.type === 'roof' ? l.height : 0)
-    axes = [x, y, z]
+    if (e.type === 'roof') height += roofHeight(e, [0, 0])
+    axes = e.type === 'roof' && e.follow ? [z] : [x, y, z]
   }
   return { anchor: new T.Vector3(center[0], height, center[1]), axes }
 }

@@ -1,7 +1,7 @@
 import { openingSolids } from './openings'
 import { terrain, gradeAt, terrainDepth } from './site'
 import { ceiling, lining } from './ceilings'
-import { roofHeight, roofPanels } from './roofs'
+import { roofPanels, roofEdges } from './roofs'
 import { worldStairs } from './stairs'
 import { type P, type Project, elevation, walls, openings } from './schema'
 import { box, angle, wallPrisms, rot, rad, geometry, add, footprint } from './geometry'
@@ -174,7 +174,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
               const at = (x: number): P => {
                 const local = rot([x, cut], (direction * Math.PI) / 2)
                 const point = rot([local[0] - e.p[0], local[1] - e.p[1]], -e.r * rad)
-                return [x, -(z + l.height + e.z + panel.offset + roofHeight(e, point))]
+                return [x, -(z + l.height + e.z + panel.offset + panel.rise(point))]
               }
               const A = at(a),
                 B = at(b)
@@ -193,8 +193,8 @@ export function projection(p: Project, direction = 0, cut?: number) {
           return [u, -(z + l.height + e.z + up), depth]
         }
         for (const panel of roofPanels(e)) {
-          const top = (v: P) => at(v, roofHeight(e, v) + panel.offset + panel.thickness)
-          const bottom = (v: P) => at(v, roofHeight(e, v) + panel.offset)
+          const top = (v: P) => at(v, panel.rise(v) + panel.offset + panel.thickness)
+          const bottom = (v: P) => at(v, panel.rise(v) + panel.offset)
           face(
             panel.poly.map((r) => r.map(top)),
             panel.mat,
@@ -206,27 +206,8 @@ export function projection(p: Project, direction = 0, cut?: number) {
             })
           }
         }
-        // Close the end walls at the building line, inside the overhang.
-        if (e.shape !== 'flat') {
-          const x = e.w / 2,
-            y = e.d / 2
-          const closure = (points: P[]) =>
-            face(
-              [[at(points[0], 0), ...points.map((v) => at(v, roofHeight(e, v))), at(points.at(-1)!, 0)]],
-              'lime',
-            )
-          for (const k of [-1, 1]) {
-            closure([
-              [-x, k * y],
-              [x, k * y],
-            ])
-            closure([
-              [k * x, -y],
-              [k * x, 0],
-              [k * x, y],
-            ])
-          }
-        }
+        for (const { a, b, low, high } of roofEdges(e))
+          face([[at(a, 0), at(a, low), at(b, high), at(b, 0)]], 'lime')
       }
     }
   })

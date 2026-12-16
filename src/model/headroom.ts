@@ -1,16 +1,18 @@
 import pc, { type MultiPolygon } from 'polygon-clipping'
-import { type Item, type Project, elevation } from './schema'
+import { type P, type Item, type Project, elevation } from './schema'
 import { ceiling, lining } from './ceilings'
-import { footprint, geometry, totalArea, eps } from './geometry'
+import { footprint, geometry, totalArea, eps, box, bounds, lerp, rot, rad, add, sub } from './geometry'
+import { roofPanels } from './roofs'
 import { worldStairs } from './stairs'
 
 type Soffit = {
-  kind: 'Slab' | 'Ceiling' | 'Beam' | 'Stair'
+  kind: 'Slab' | 'Ceiling' | 'Beam' | 'Stair' | 'Roof'
   level: number
   bottom: number
   top: number
   shape: MultiPolygon
   id?: string
+  slope?: { underside: (v: P) => number; thickness: number }
 }
 function surfaces(p: Project, from: number, stair: Item) {
   const list: Soffit[] = []
@@ -33,6 +35,24 @@ function surfaces(p: Project, from: number, stair: Item) {
         })
     }
     for (const e of l.entities) {
+      if (e.type === 'roof') {
+        const world = (v: P) => add(e.p, rot(v, e.r * rad))
+        for (const panel of roofPanels(e)) {
+          const poly = panel.poly.map((r) => r.map(world))
+          const underside = (v: P) =>
+            z + l.height + e.z + panel.offset + panel.rise(rot(sub(v, e.p), -e.r * rad))
+          const heights = poly[0].map(underside)
+          list.push({
+            kind: 'Roof',
+            level,
+            id: e.id,
+            shape: [poly],
+            bottom: Math.min(...heights),
+            top: Math.max(...heights) + panel.thickness,
+            slope: { underside, thickness: panel.thickness },
+          })
+        }
+      }
       if (e.type !== 'item' || e.id === stair.id) continue
       const bottom = z + e.z
       if (e.kind === 'beam')
@@ -58,6 +78,36 @@ function surfaces(p: Project, from: number, stair: Item) {
   }
   return list
 }
+// Clip the enclosing rectangle against an affine height, then intersect
+// with the original polygons so holes, ridge breaks and separate islands survive.
+function clipHeight(shape: MultiPolygon, signed: (v: P) => number): MultiPolygon {
+  const vertices = shape.flat(2)
+  if (!vertices.length) return []
+  const signs = vertices.map(signed)
+  if (Math.max(...signs) <= eps) return []
+  if (Math.min(...signs) >= -eps) return shape
+  const { w, d, c } = bounds(vertices)
+  const rect = box(c, w + 2, d + 2)
+  const ring: P[] = []
+  rect.forEach((v, i) => {
+    const next = rect[(i + 1) % 4],
+      a = signed(v),
+      b = signed(next)
+    if (a >= 0) ring.push(v)
+    if ((a > 0 && b < 0) || (a < 0 && b > 0)) ring.push(lerp(v, next, a / (a - b)))
+  })
+  return ring.length < 3 ? [] : pc.intersection(shape, [ring])
+}
+
+export function shortfall(hit: { area: MultiPolygon; face: Soffit }, limit: number) {
+  const sloped = hit.face.slope
+  return sloped
+    ? clipHeight(hit.area, (v) => limit - sloped.underside(v))
+    : hit.face.bottom + eps < limit
+      ? hit.area
+      : []
+}
+
 function measure(p: Project, from: number, stair: Item) {
   const faces = surfaces(p, from, stair)
   return worldStairs(stair).map((t, i) => {
@@ -67,9 +117,14 @@ function measure(p: Project, from: number, stair: Item) {
         // Also detect a top tread embedded in the next slab. Ignore solids
         // entirely under the tread, including a beam that just supports it.
         if (face.top < height - eps || (face.kind !== 'Slab' && face.top <= height + eps)) return []
-        const area = pc.intersection([t.ring], face.shape)
+        const overlap = pc.intersection([t.ring], face.shape)
+        const slope = face.slope
+        const area = slope
+          ? clipHeight(overlap, (v) => slope.underside(v) + slope.thickness - height)
+          : overlap
         if (totalArea(area) < 1e-6) return []
-        return [{ face, area, gap: Math.max(0, face.bottom - height) }]
+        const bottom = slope ? Math.min(...area.flat(2).map(slope.underside)) : face.bottom
+        return [{ face, area, gap: Math.max(0, bottom - height) }]
       })
       .sort((a, b) => a.gap - b.gap)
     return { ...t, height, index: i + 1, hits, nearest: hits[0] as (typeof hits)[number] | undefined }

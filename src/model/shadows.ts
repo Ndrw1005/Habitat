@@ -1,8 +1,8 @@
 import { openingSolids } from './openings'
 import { ceiling, lining } from './ceilings'
 import { type P, type Project, type Level, walls, openings, elevation } from './schema'
-import { add, bounds, box, footprint, geometry, lerp, rad, rot, wallPrisms } from './geometry'
-import { roofHeight, roofPanels } from './roofs'
+import { add, bounds, box, footprint, geometry, rad, rot, wallPrisms } from './geometry'
+import { roofPanels, roofEdges } from './roofs'
 import { slices } from './drawings'
 import { interior } from './analysis'
 
@@ -56,29 +56,23 @@ export function obstructions(p: Project, l: Level) {
         for (const panel of roofPanels(e)) {
           if (panel.mat === 'glass') continue
           const start = faces.length
-          prism(panel.poly, top + e.z + panel.offset, panel.thickness, (pt) => roofHeight(e, pt))
+          prism(panel.poly, top + e.z + panel.offset, panel.thickness, panel.rise)
           for (const pt of new Set(faces.slice(start).flat(2))) {
             const [x, y] = world([pt[0], pt[1]])
             pt[0] = x
             pt[1] = y
           }
         }
-        if (e.shape !== 'flat') {
-          const edge = box([0, 0], e.w, e.d)
-          for (let j = 0; j < 4; j++)
-            for (const t of [0, 0.5]) {
-              const a = lerp(edge[j], edge[(j + 1) % 4], t),
-                b = lerp(edge[j], edge[(j + 1) % 4], t + 0.5)
-              const z = top + e.z
-              faces.push([
-                [
-                  [...world(a), z],
-                  [...world(b), z],
-                  [...world(b), z + roofHeight(e, b)],
-                  [...world(a), z + roofHeight(e, a)],
-                ],
-              ])
-            }
+        for (const { a, b, low, high } of roofEdges(e)) {
+          const z = top + e.z
+          faces.push([
+            [
+              [...world(a), z],
+              [...world(b), z],
+              [...world(b), z + high],
+              [...world(a), z + low],
+            ],
+          ])
         }
       }
       if (e.type !== 'item') continue

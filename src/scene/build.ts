@@ -1,6 +1,6 @@
 import { assembly } from '../model/openings'
 import { ceiling, lining } from '../model/ceilings'
-import { roofHeight, roofPanels } from '../model/roofs'
+import { roofPanels, roofEdges } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
 import { terrain, terrainDepth, gradeDatum, slopeVector } from '../model/site'
 import * as T from 'three'
@@ -58,19 +58,13 @@ export function build(p: Project, s: Options) {
     cone = new T.ConeGeometry(0.5, 1, 12)
   const colors: Record<string, string> = { bark: '#59442e', shadow: '#302f28', light: '#fff6cf' }
   function material(key: string) {
-    const high = selected ? 'selected' : key,
+    const high = selected ? 'selected:' + key : key,
       k = high + (s.style === 'Clay' ? 'clay' : '')
     if (materials.has(k)) return materials.get(k)!
     const v = p.materials[key],
-      clay = s.style === 'Clay' && (v?.opacity ?? 1) === 1 && !selected
-    const map = !selected && !clay && v && v.texture !== 'plain' ? texture(v) : null
-    const color = selected
-      ? '#ff7636'
-      : clay
-        ? '#e3dfd6'
-        : map
-          ? '#ffffff'
-          : v?.color || colors[key] || key
+      clay = s.style === 'Clay' && (v?.opacity ?? 1) === 1
+    const map = !clay && v && v.texture !== 'plain' ? texture(v) : null
+    const color = clay ? '#e3dfd6' : map ? '#ffffff' : v?.color || colors[key] || key
     const mat = new T.MeshStandardMaterial({
       color,
       map,
@@ -81,7 +75,7 @@ export function build(p: Project, s: Options) {
       side: T.DoubleSide,
       wireframe: s.style === 'Wireframe',
       depthWrite: (v?.opacity ?? 1) > 0.6,
-      emissive: key === 'light' ? '#ffe4a3' : selected ? '#642310' : '#000000',
+      emissive: key === 'light' ? '#ffe4a3' : selected ? '#4d1c07' : '#000000',
     })
     mat.name = v?.name || key
     if (map) {
@@ -150,7 +144,16 @@ export function build(p: Project, s: Options) {
     const mesh = new T.Mesh(g, material(key))
     mesh.applyMatrix4(matrix)
     mesh.userData = ref
-    mesh.castShadow = mesh.receiveShadow = true
+    mesh.castShadow = !mesh.material.transparent
+    mesh.receiveShadow = true
+    if (selected) {
+      const trace = new T.LineSegments(
+        new T.EdgesGeometry(g, 20),
+        new T.LineBasicMaterial({ color: '#ff743b', toneMapped: false }),
+      )
+      trace.raycast = () => {}
+      mesh.add(trace)
+    }
     root.add(mesh)
   }
   // One solid with independent finishes on the two long faces. Using the
@@ -198,6 +201,11 @@ export function build(p: Project, s: Options) {
     key: string,
     slope: P | ((pt: P) => number) = [0, 0],
   ) {
+    // Clipping libraries close rings. Earcut closes them too, as does the
+    // side-wall loop. Drop duplicate endpoints before building normals.
+    poly = poly.map((r) =>
+      r.length > 1 && r.at(-1)![0] === r[0][0] && r.at(-1)![1] === r[0][1] ? r.slice(0, -1) : r,
+    )
     const vs: number[] = [],
       holes: number[] = [],
       ps = poly.flatMap((ring, i) => {
@@ -226,37 +234,19 @@ export function build(p: Project, s: Options) {
   }
   function roof(e: Roof) {
     for (const panel of roofPanels(e)) {
-      slab(panel.poly, panel.offset + panel.thickness, panel.thickness, panel.mat, (pt) =>
-        roofHeight(e, pt),
-      )
+      slab(panel.poly, panel.offset + panel.thickness, panel.thickness, panel.mat, panel.rise)
     }
-    if (e.shape !== 'flat' && e.shape !== 'hip') {
-      const height = (e.d / 2 + e.over) * Math.tan(e.pitch * rad),
-        k = Math.tan(e.pitch * rad)
-      const z = (y: number) =>
-        e.shape === 'gable'
-          ? height - Math.abs(y) * k
-          : e.shape === 'shed'
-            ? height - y * k
-            : Math.abs(y) * k
-      const a = -e.d / 2,
-        b = -a
-      const v: number[] = []
-      for (const x of [-e.w / 2, e.w / 2])
-        for (const [i, j] of [
-          [a, 0],
-          [0, b],
-        ])
-          v.push(x, 0, i, x, z(i), i, x, z(j), j, x, 0, i, x, z(j), j, x, 0, j)
-      triangles(v, 'lime')
-      for (const y of [a, b]) cube(0, y, z(y) / 2, e.w, 0.13, z(y), 'lime')
-    } else if (e.shape === 'hip') {
-      const h = e.over * Math.tan(e.pitch * rad)
-      for (const side of [-1, 1]) {
-        cube((e.w / 2) * side, 0, h / 2, 0.14, e.d, h, 'lime')
-        cube(0, (e.d / 2) * side, h / 2, e.w, 0.14, h, 'lime')
-      }
+    const v: number[] = []
+    for (const {
+      a: [x, y],
+      b: [u, t],
+      low,
+      high,
+    } of roofEdges(e)) {
+      if (low > 0) v.push(x, 0, y, x, low, y, u, high, t)
+      if (high > 0) v.push(x, 0, y, u, high, t, u, 0, t)
     }
+    if (v.length) triangles(v, 'lime')
   }
   function opening(o: Opening, t: number) {
     for (const part of assembly(o, t, s.walking)) {

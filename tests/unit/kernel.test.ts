@@ -279,6 +279,7 @@ test('skylights cut each roof plane, preserve surface area and expose glass in s
       over: 0.2,
       shape,
       pitch: 30,
+      upperPitch: 30,
       skylight: { x: 0, y: 0, w: 2, d: 1 },
       mat: 'teak',
     })

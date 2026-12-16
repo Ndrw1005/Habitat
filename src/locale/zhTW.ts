@@ -1109,7 +1109,28 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   '{count} of {total} below target': '共 {total} 階，{count} 階低於目標',
   'Floor slab': '樓板',
   'Minimum {gap} at step {step}': '第 {step} 階淨高最低，為 {gap}',
-  'Orange shows shortfalls at tread edges or centres. Checks slabs, ceilings, beams and other stairs. Excludes roofs and fittings. Design estimate only.':
-    '橘色表示踏面淨高不足。檢查範圍包括樓板、天花板、梁與其他樓梯，不含屋頂及配件。估算僅供設計參考。',
+  'Orange shows shortfalls at tread edges or centres. Checks slabs, ceilings, roofs, beams and other stairs. Excludes fittings. Design estimate only.':
+    '橘色表示踏面淨高不足。檢查範圍包括樓板、天花板、屋頂、梁與其他樓梯，不含配件。估算僅供設計參考。',
   'Review stair headroom below 2 m': '請檢查樓梯淨高不足 2 公尺之處',
+  mansard: '四坡折線屋頂',
+  gambrel: '雙坡折線屋頂',
+  'Upper pitch': '上段坡角',
+  'Break position': '轉折位置',
+  'Lower pitch': '下段坡角',
+  'Roof section': '屋頂剖面',
+  'Roof rise': '屋頂升高',
+  'Surface area': '表面積',
+  'Pick walls spanning a roof footprint.': '請選取能界定屋頂範圍的牆。',
+  'Invalid linked roof footprint or wall reference.': '屋頂範圍或連結的牆無效。',
+  'Move the linked walls or detach the roof first.': '請移動已連結的牆，或先解除屋頂連結。',
+  'The skylight no longer fits. Reduce it or detach the roof first.':
+    '天窗超出範圍，請縮小天窗或先解除屋頂連結。',
+  'Roof detached. The remaining walls cannot support its footprint.':
+    '剩餘的牆無法界定屋頂範圍，已解除屋頂連結。',
+  'Roof over walls': '依本層牆線建立屋頂',
+  'Roof over selection': '依所選牆線建立屋頂',
+  'Following {count} wall axes': '連結 {count} 道牆的軸線',
+  'Select linked walls': '選取已連結的牆',
+  'Detach roof': '解除屋頂連結',
+  'Link to current walls': '連結本層現有牆線',
 }

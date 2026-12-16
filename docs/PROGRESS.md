@@ -191,3 +191,9 @@ The local production suite passed 102 unit tests and 43 Chrome workflows. Recrea
 The inspector and plan now show a per-tread clearance profile, a variable target, a minimum and overlapping plan regions for slabs, ceiling panels, beams and other stairs. Analysis uses the same polygon intersections at a 2 m design reference. Corrected a 5 mm overlap at the top of the Courtyard House stair and linked its opening. Existing files keep their geometry. The new diagnostic can flag old overlaps.
 
 Local production passed 106 unit tests and 44 Chrome workflows. Reproduce the two-storey beam and cut study with RECORD=1 npx playwright test headroom.spec.ts. Next assess sloped roof undersides, stair approaches and connections between storeys. Keep untested overhead surfaces explicit.
+
+## Linked roofs and dual pitches · 16 December 2026
+
+Verified the two preceding deployments, including five workflows and all public assets at ed4fb55. Roof over walls, Roof over selection and Link to current walls capture explicit wall membership. Added mansard and gambrel roofs, two pitches, adjustable break position, a section profile and surface area readout. Plane-aware tread clearance includes roof coverings, frame and glazing. Reworked Courtyard House to move its lower roof and upper partition clear of the stair. Existing projects are unchanged. The 3D selection preserves glass and finish appearance. Clipping loops are normalized before triangulation.
+
+Local verification passed 112 unit tests and 46 Chrome workflows. Recreate the GLB validation, editable cabin variation and image with RECORD=1 npx playwright test pitched.spec.ts. Reproduce the revised collection with npx playwright test examples.spec.ts and inspect test-results/artifacts/examples. Next focus on survey-based terrain, cut/fill estimates and preserving the common grade in all outputs.

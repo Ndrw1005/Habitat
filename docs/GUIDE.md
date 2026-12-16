@@ -21,7 +21,7 @@ Open **Guide → Start a guided project** for an eight-step studio exercise. Eac
 3. Press **W**. Click the midpoint of one wall, then the opposite wall. Press Escape. The two enclosures now report their own areas. Click a room label, rename the room, and choose a floor finish. An Outside marker omits the enclosed floor slab. Void also suppresses the finish.
 4. Press **D** and click the partition. Adjust width and hinge direction in Inspect. Use **N** for a window. Openings stay at their relative center along a host when its length changes. Select a long wall and choose Window array to generate a row of openings. If an edit would make openings intersect or project past the host, the last valid state is retained.
 5. Open Library, pick a chair and click to place it. R rotates before or after placement. Shift keeps placement active. Use Layers for visibility, locking and finding objects behind others. Select multiple items to group, align or distribute them.
-6. Choose Roof and click two opposite corners. Edit pitch, overhang and thickness. Roofs sit at the story height plus the specified offset. They have independent footprints, so move or resize them after changing the footprint below. Select roof outlines or use the Layers list.
+6. Choose Roof and click two opposite corners. Edit pitch, overhang and thickness. Roofs sit at the story height plus the specified offset. Hand-drawn roofs have independent footprints until you link them to walls. Select roof outlines or use the Layers list.
 7. Switch to 3D. Drag to orbit, right-drag to pan and scroll to zoom. Select an object, then drag again to translate in the horizontal plane. Move a selected opening along its host the same way. Use the bottom controls to hide roofs or isolate a story. Scene offers section clipping, exploded stories, material, clay and wireframe styles, time of day and saved perspective cameras.
 8. Open Sheets. Pick the level and drawing, adjust the title and use Export sheet SVG or Print / Save PDF. For accurate sheet proportions, use A3 landscape at 100% with browser headers and footers off. Read dimensions and scale bars on the drawing. Full-page drawings show a standard scale chosen to fit the model. Portfolio insets each use a graphic scale.
 
@@ -89,6 +89,22 @@ Open **Lantern Studio** and select the zigzag door along the terrace. In **Inspe
 
 Click an interior room and enable Suspended ceiling. Choose the clear height above the floor and a finish. Allow 40 mm below the upper slab or story limit. The ceiling follows the room, with cutouts for skylights on this level and slab openings on the next. Hide roofs to remove the lining in the live model. Check the Ceiling plan sheet for finish and height. A full set includes a ceiling plan for each level with a specified ceiling.
 
+### Roofs that follow walls
+
+With nothing selected, choose **Inspect → Current level → Roof over walls**. For a wing, Shift-select its walls and choose **Roof over selection**. Both commands start a gable parallel to the longest chosen wall. To adapt a hand-drawn roof, choose **Link to current walls**. That keeps its existing rotation.
+
+A linked roof spans a rectangle around those wall axes. Check the overhang against wall thickness and review any courtyards or projecting walls. New unrelated walls stay outside the link. Use **Select linked walls** to check membership and **Detach roof** to position or size it by hand. Splitting a wall carries both pieces forward. Copy the roof and all its linked walls together to preserve their relationship. A roof copied alone is independent. Removing too many walls can detach the roof at its last size.
+
+Moving the walls preserves the skylight size and relative offset within the available range. Reduce a large skylight before narrowing a wing. The **Rotation** setting changes the ridge direction and recalculates the rectangle.
+
+### Broken pitches
+
+[Open the editable cabin variation](examples/Mansard.habitat) or try Pine Cabin. Select its roof in Layers, then change Profile to **Mansard** for four sloping sides or **Gambrel** for two. Set the lower and upper pitches independently. **Break position** is measured in percent from the eave toward the ridge, including overhang. A smaller percentage shortens the steep skirt. Set the upper pitch to zero to explore a flat crown.
+
+The inspector draws the uncut section through the ridge. Rise is measured from the roof base to the highest underside. Surface area includes glazing and framing on the sloped planes. The diagram omits openings. Check the actual cut geometry in Sheets or 3D. DXF separates the footprint, roof edges and skylight onto ROOF, ROOF_PROFILE and SKYLIGHT layers.
+
+![Mansard with an editable section and skylight](gallery/mansard.png)
+
 ### Site, roof and furniture
 
 - Select an outlined polygon and convert it to a site boundary. This replaces the plot shape and consumes the polygon. Undo reverses both changes. Adjust the plot dimensions, slope, slope turn and ground material in Inspect. Align individual trees or other items to the grade at their center after adjusting the site.
@@ -117,7 +133,7 @@ Right-click the plan in Select and choose **Walk from here** to start on that fl
 
 Select a stair and turn on **Check headroom**. Read the profile from the first step to the last. Each tread occupies one column, including landings. Orange in the profile shows how much of the target height is missing. Orange in plan locates the actual overlaps. The minimum identifies a step, overhead surface and level. Adjust **Headroom target** to compare options. The general design review uses a fixed 2 m reference.
 
-Use **Cut slab above** and check again. A beam or another flight can still cross the opening. The check measures vertically across tread polygons against floor slabs, modeled ceilings, beams and other stairs. It excludes roofs, rails, fittings and the approaches beyond the first and last steps. An unmarked tread means no shortfall was found among the tested surfaces. Check sections and applicable requirements independently.
+Use **Cut slab above** and check again. A beam or another flight can still cross the opening. The check measures vertically across tread polygons against floor slabs, modeled ceilings, roof planes, skylight assemblies, beams and other stairs. It excludes rails, fittings and the approaches beyond the first and last steps. An unmarked tread means no shortfall was found among the tested surfaces. Check sections and applicable requirements independently.
 
 ![Upper slab and a beam above a flight](gallery/headroom.png)
 
