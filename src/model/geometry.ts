@@ -139,7 +139,7 @@ const cache = new WeakMap<Level, { rooms: Room[]; slab: MultiPolygon; solid: Mul
 export function geometry(l: Level) {
   const prior = cache.get(l)
   if (prior) return prior
-  const tags = l.entities.filter((e): e is RoomTag => e.type === 'room')
+  const tags = l.entities.filter((e): e is RoomTag => e.type === 'room' && !e.unplaced)
   const holes = l.entities
     .filter((e) => e.type === 'item' && e.kind === 'void')
     .map((e) => [footprint(e, l)])

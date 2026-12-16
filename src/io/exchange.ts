@@ -1,4 +1,5 @@
 import { tr, isChinese } from '../locale'
+import { connections, roomUse } from '../model/program'
 import { roomName, materialName } from '../locale/names'
 import { openingMarks } from '../model/documentation'
 import { volumeOf } from '../model/envelope'
@@ -96,6 +97,10 @@ export function schedules(p: Project) {
       'Mark',
       'Ceiling',
       'Ceiling height (m)',
+      'Function',
+      'Target (m2)',
+      'Variance (m2)',
+      'Doors to open air',
     ].map((v) => tr(v)),
   ]
   for (const l of p.levels) {
@@ -113,6 +118,10 @@ export function schedules(p: Project) {
         '',
         r.tag?.ceiling ? materialName(r.tag.ceiling.mat, p.materials[r.tag.ceiling.mat]) : '',
         r.tag?.ceiling ? String(r.tag.ceiling.height) : '',
+        tr(roomUse(r)),
+        r.tag?.target ? r.tag.target.toFixed(3) : '',
+        r.tag?.target ? (r.area - r.tag.target).toFixed(3) : '',
+        String(connections(l).depth.get(r) ?? ''),
       ])
     for (const o of openings(l))
       rows.push([
@@ -150,7 +159,12 @@ export function schedules(p: Project) {
     rows
       .map((row) =>
         row
-          .map((v) => '"' + (/^[\s]*[=+@-]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"')
+          .concat(Array(rows[0].length - row.length).fill(''))
+          .map((v, j) => {
+            const signedVariance = j === 14 && /^-\d+\.\d+$/.test(v)
+            const prefix = !signedVariance && /^\s*[=+@-]/.test(v) ? "'" : ''
+            return '"' + prefix + v.replaceAll('"', '""') + '"'
+          })
           .join(','),
       )
       .join('\r\n')

@@ -14,6 +14,7 @@ The application uses React, TypeScript, Zustand, SVG and Three.js. Vite builds r
 | model/analysis.ts, envelope.ts | Area, facade classification, double-height volume and diagnostics |
 | model/daylight.ts, shadows.ts, scene/daylight.worker.ts | Solar samples and projected shadow grids |
 | model/layout.ts, circulation.ts, walk.ts | Arrangements, repeated layouts, floor clearance and movement |
+| model/roomLinks.ts, program.ts | Signed wall-face matching, label recovery, area targets and door topology |
 | model/site.ts, stairs.ts, roofs.ts | Shared terrain, tread and panel construction |
 | model/documentation.ts | Print scale selection, opening marks, issue page order |
 | scene/build.ts, viewport.ts, materials.ts | Mesh generation, instancing, lighting, cameras and pick references |
@@ -42,6 +43,12 @@ Walls are divided into sill, header and full-height spans so openings are true h
 - The window table tests the center in half-hour bins against other same-story wall centerlines. Both directions of a window are considered and obstructing walls are opaque. Floor exposure uses a separate worker. The worker projects the faces of opaque wall segments, door panels, glazing frames, roof panels, skylight frames, upper slabs, fins and selected solids onto the study plane at every sunlit hourly midpoint. Scanline spans fill a shadow mask with even-odd parity for holes. Cell centers inside room polygons accumulate unshaded hours. The grid spacing is at least 0.2 m, bounded by the longer dimension divided by 108 and a target of 5,000 cells. The top floor receives a flat ceiling if it has no roof. A partial roof leaves the rest exposed. The map excludes geometry on lower stories, terrain, planting, furniture, external context, glass transmittance, reflections, diffuse skylight and weather. The orientation comparison reuses the faces for March 22, June 21 and December 21 at eight north angles. These estimates measure geometric exposure only.
 - The site is a polygon on a tilted plane. Slope and aspect determine an elevation gradient, with a small offset below the zero datum. Terrain rendering removes below-grade slab footprints. The model has no terrain survey, graded pads or cut-and-fill solver. A roof has a local coordinate frame, pitch, overhang and optional rectangular aperture. A clipping pass subdivides each pitched panel into opaque, frame and glazing polygons. Stair symbols, section solids, 3D treads and walk samples use the same layout routine.
 - Diagnostics are heuristics. They cover free wall endpoints, openings near junctions, selected furniture overlaps and stairs above 210 mm rise or below 220 mm run, landing mismatches and slab conflicts. These thresholds are design prompts, independent of any local code. They do not establish safe circulation.
+
+## Room identity and planning
+
+A version 1 room marker can carry optional function, target (square metres), follow and unplaced fields. During structural edits, compare the signed wall IDs supporting the outer edges of each net room polygon. An exact signature takes precedence over the old point. When a new partition breaks that signature, prefer the containing region, then overlapping regions with supporting faces. Opposite partition faces cannot inherit one another's labels. Each room accepts one claim. Losing claims and ambiguous splits remain stored with unplaced set. Explicitly moved markers and pins keep their coordinates. Recovery is a separate edit. Reading a file never runs this matching pass.
+
+Room functions group interior polygons only. Project shortfall sums max(target − measured, 0) independently by room. The adjacency graph samples door centers and two offsets at 40% of rough width, 10 mm beyond each wall face. Consistent samples on both sides yield one edge. A breadth-first search starts at doors leading outside the outer solid boundary or into a room marked Outside. Slab voids and windows do not create edges. The result describes door connectivity only. It ignores door height, grade, furniture, access restrictions and stairs.
 
 ## Spatial studies
 

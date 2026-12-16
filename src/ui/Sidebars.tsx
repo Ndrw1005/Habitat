@@ -1,4 +1,5 @@
 import { tr, isComposing, matchesLabel, isChinese } from '../locale'
+import { unplacedRooms } from '../model/roomLinks'
 import { roomName, materialName } from '../locale/names'
 import { qualityOptions } from '../scene/quality'
 import { jointCount } from '../model/junctions'
@@ -467,6 +468,15 @@ export function Left() {
     </aside>
   )
 }
+function ProgramLink() {
+  return (
+    <button className="wide" onClick={() => set({ dialog: 'program' })}>
+      <ChartNoAxesCombined />
+      {tr('Room program')}
+      <ArrowUpRight />
+    </button>
+  )
+}
 function Properties() {
   const s = get(),
     { p, i, sel } = s,
@@ -582,6 +592,19 @@ function Properties() {
           </label>
         </Section>
         <Section name="Rooms">
+          <ProgramLink />
+          {unplacedRooms(l).map((r) => (
+            <button
+              key={r.id}
+              className="listButton short"
+              onClick={() => {
+                select([r.id])
+                set({ dialog: 'program' })
+              }}
+            >
+              {tr('Place room label · {name}', { name: r.name })}
+            </button>
+          ))}
           {geometry(l).rooms.map((r, j) => (
             <button
               className="listButton"
@@ -941,8 +964,20 @@ function Properties() {
                     patch({ ...e, usage, ceiling: usage === 'Interior' ? e.ceiling : undefined })
                   }
                 />
+                <ProgramLink />
                 {r ? (
                   <>
+                    <Check
+                      name="Follow boundary edits"
+                      value={e.follow !== false}
+                      onChange={(follow) => patch({ ...e, follow })}
+                    />
+                    {e.usage === 'Interior' && e.function && (
+                      <p>
+                        {tr('Function')} · {tr(e.function)}
+                        {e.target ? ' · ' + tr('Target area') + ' ' + fmt(e.target, u, 2) : ''}
+                      </p>
+                    )}
                     <p>
                       {tr('Area')} {fmt(r.area, u, 2)}
                       <br />
@@ -1290,6 +1325,7 @@ function Analysis() {
   return (
     <>
       <Section name="Building totals">
+        <ProgramLink />
         {Object.entries({
           'Gross slab': a(m.gross),
           'Net area': a(m.net),

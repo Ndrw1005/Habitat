@@ -133,7 +133,16 @@ export function generate(opts: Generator) {
         addMany(
           makeItem('chair', [-x - 2 + u, v], { r: u < 0 ? -90 : 90, mat: 'teak', w: 0.46, d: 0.45 }),
         )
-    addMany({ type: 'room', id: uid(), name: 'Garden room', p: [0, 0], usage: 'Interior', mat: 'oak' })
+    addMany({
+      type: 'room',
+      id: uid(),
+      name: 'Garden room',
+      function: 'Shared',
+      target: 65,
+      p: [0, 0],
+      usage: 'Interior',
+      mat: 'oak',
+    })
     garden(p, 'tree')
   } else {
     p.description =
@@ -224,6 +233,8 @@ export function generate(opts: Generator) {
       type: 'room',
       id: uid(),
       name: 'Exhibition hall',
+      function: 'Shared',
+      target: 80,
       p: [0, 0],
       usage: 'Interior',
       mat: 'cement',

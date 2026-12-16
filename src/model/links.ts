@@ -1,3 +1,4 @@
+import { followRooms } from './roomLinks'
 import { tr } from '../locale'
 import { makeItem } from './catalog'
 import { type Project, type Item, type Level, type Entity } from './schema'
@@ -99,7 +100,8 @@ export function resolveLinks(before: Project, next: Project) {
       entities.push(sync(e, current))
       dirty = true
     }
-    return dirty ? { ...l, entities } : l
+    const resolved = dirty ? { ...l, entities } : l
+    return old ? followRooms(old, resolved) : resolved
   })
   return levels.every((l, j) => l === next.levels[j]) ? next : { ...next, levels }
 }

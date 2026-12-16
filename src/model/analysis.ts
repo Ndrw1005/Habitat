@@ -1,3 +1,4 @@
+import { unplacedRooms } from './roomLinks'
 import { tr } from '../locale'
 import { joints } from './junctions'
 import { ceiling } from './ceilings'
@@ -101,6 +102,7 @@ export function issues(p: Project) {
     function warn(id: string, text: string) {
       list.push({ id, index, text })
     }
+    for (const tag of unplacedRooms(l)) warn(tag.id, tr('Place room label · {name}', { name: tag.name }))
     const ws = walls(l)
     for (const w of ws) {
       if (

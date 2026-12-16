@@ -1,6 +1,6 @@
 import { gallery, orchard } from './generators'
 import { blank, makeWall, makeItem, makeOpening, makeRoof } from './catalog'
-import { uid, type Wall, type Kind, type Opening, type Roof } from './schema'
+import { uid, type RoomFunction, type Wall, type Kind, type Opening, type Roof } from './schema'
 import { length } from './geometry'
 
 function builder(name: string, w: number, d: number, base = 0) {
@@ -21,9 +21,28 @@ function builder(name: string, w: number, d: number, base = 0) {
     return [wall(x, y, X, y, m), wall(X, y, X, Y, m), wall(x, Y, X, Y, m), wall(x, y, x, Y, m)] as const
   }
   function label(x: number, y: number, name: string, mat = 'oak', outside = false) {
+    const program: Record<string, [RoomFunction, number]> = {
+      'Living & dining': ['Living', 46],
+      Kitchen: ['Service', 15],
+      Study: ['Work', 12],
+      Landing: ['Circulation', 8],
+      Bath: ['Service', 6],
+      'Principal suite': ['Sleeping', 24],
+      'Great room': ['Living', 30],
+      Bedroom: ['Sleeping', 14],
+      Studio: ['Work', 45],
+      'Guest suite': ['Sleeping', 34],
+      'Family room': ['Living', 40],
+      'Living hall': ['Living', 95],
+      'Bedroom 1': ['Sleeping', 20],
+      'Bedroom 2': ['Sleeping', 18],
+      Gallery: ['Circulation', 24],
+    }
+    const schedule = program[name]
     l.entities.push({
       id: uid(),
       type: 'room',
+      ...(schedule ? { function: schedule[0], target: schedule[1] } : {}),
       p: [x, y],
       name,
       mat,

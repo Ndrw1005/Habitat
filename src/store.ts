@@ -48,6 +48,7 @@ export type Dialog =
   | 'material'
   | 'new'
   | 'facade'
+  | 'program'
   | 'arrange'
   | 'pattern'
   | 'orientation'
@@ -222,6 +223,18 @@ export function commit(project: Project, sel = get().sel, i = get().i) {
     i = Math.max(0, Math.min(i, p.levels.length - 1))
     set((s) => ({ past: [...s.past.slice(-79), s.p], future: [], sel, i, p, status: 'Saving…' }))
     void persist()
+    if (
+      p !== project &&
+      p.levels.some(
+        (l, index) =>
+          l !== project.levels[index] &&
+          l.entities.some((e, j) => {
+            const initial = project.levels[index].entities[j]
+            return e.type === 'room' && e.unplaced && initial?.type === 'room' && !initial.unplaced
+          }),
+      )
+    )
+      notify('Room label needs placement. Review it in Room program.')
     return true
   } catch (e) {
     notify(e)

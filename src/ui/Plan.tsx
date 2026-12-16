@@ -1,4 +1,5 @@
 import { tr, isComposing } from '../locale'
+import { followRooms } from '../model/roomLinks'
 import { roomName } from '../locale/names'
 import { PathMap, RouteInfo, useRoute } from './Circulation'
 import { dock } from '../model/layout'
@@ -435,8 +436,9 @@ export function Plan() {
       if (aligned) indicate('Wall face')
       const next = aligned ? changed(l, [aligned]) : shift(l, drag.ids, delta, drag.handle)
       try {
-        geometry(next)
-        show(next)
+        const draft = followRooms(l, next)
+        geometry(draft)
+        show(draft)
       } catch {
         show(undefined)
       }

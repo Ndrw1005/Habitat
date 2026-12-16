@@ -2139,3 +2139,242 @@ html:lang(zh-TW) {
     font-size: 19px;
   }
 }
+
+/* Room programming and door diagrams */
+dialog.program {
+  width: min(1050px, 94vw);
+  max-height: 93dvh;
+}
+.programView {
+  font-variant-numeric: tabular-nums;
+}
+.programTotals {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.programTotals b {
+  display: block;
+  font-weight: 560;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.programTotals button {
+  margin-left: auto;
+}
+.programControls {
+  margin: 14px 0;
+}
+.programControls select {
+  max-width: 45%;
+  width: auto;
+}
+.programControls button[aria-pressed='true'],
+.lostLabels button[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--deep);
+}
+.programGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(335px, 1fr);
+  gap: 24px;
+}
+.programMap {
+  display: block;
+  width: 100%;
+  height: clamp(235px, 37vh, 410px);
+  background: #f6f5f1;
+  border: 1px solid #e8e6de;
+  border-radius: 5px;
+  touch-action: pan-y;
+}
+.programMap [data-program-space]:hover {
+  filter: brightness(0.95);
+}
+.programBar {
+  display: flex;
+  gap: 1px;
+  height: 7px;
+  margin: 14px 0 10px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.programKey {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.programKey span,
+.programRow span:first-child,
+.lostLabels strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.programKey b {
+  color: var(--dim);
+  font-weight: 450;
+}
+.programKey i,
+.programRow i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.programList {
+  align-self: start;
+  max-height: clamp(270px, 43vh, 470px);
+  overflow: auto;
+}
+.programRow {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 80px 85px;
+  gap: 3px;
+  font-size: 12px;
+  text-align: right;
+  padding: 11px 7px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.programRow span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.programRow[aria-pressed='true'] {
+  background: var(--light);
+  color: var(--deep);
+}
+.programList > div:first-child {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font-size: 11px;
+  color: var(--dim);
+}
+.programDetail {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.programDetail > .row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.programDetail > .row strong {
+  overflow-wrap: anywhere;
+}
+.programDetail > .row span {
+  color: var(--dim);
+  font-size: 12px;
+}
+.programDetail > .row > button {
+  font-size: 12px;
+}
+.briefForm {
+  display: flex;
+  gap: 13px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.briefForm label {
+  font-size: 12px;
+  min-width: 0;
+}
+.briefForm label:first-child {
+  flex: 1;
+  min-width: 155px;
+}
+.briefForm label:nth-child(3) {
+  width: 145px;
+}
+.briefForm label.row {
+  height: 35px;
+}
+.briefForm :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  height: 35px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.briefForm .primary {
+  height: 35px;
+}
+.programFeedback {
+  min-height: 32px;
+  margin-top: 5px;
+}
+.programFeedback button {
+  color: var(--dim);
+}
+.programDoors {
+  margin: 5px 0;
+}
+.programDoors button {
+  background: var(--bg);
+}
+.lostLabels {
+  background: var(--light);
+  border-left: 2px solid var(--acc);
+  padding: 9px 12px;
+  margin: 10px 0;
+}
+.lostLabels strong {
+  display: inline-flex;
+  padding-right: 8px;
+  color: var(--deep);
+}
+.lostLabels p {
+  margin: 6px 0;
+}
+.short {
+  color: var(--deep);
+}
+@media (max-width: 830px) {
+  .programGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .programTotals {
+    gap: 10px 20px;
+    flex-wrap: wrap;
+  }
+  .programTotals b {
+    font-size: 13px;
+  }
+  .programList {
+    max-height: 230px;
+  }
+  .programMap {
+    height: 230px;
+  }
+  .programControls {
+    flex-wrap: wrap;
+  }
+  .programControls button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .programControls select {
+    max-width: 100%;
+  }
+  .program > div {
+    padding: 16px 14px;
+  }
+  .briefForm label:first-child {
+    flex-basis: 100%;
+  }
+  .programRow {
+    grid-template-columns: minmax(0, 1fr) 66px 73px;
+    font-size: 11px;
+  }
+}

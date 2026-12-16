@@ -145,3 +145,7 @@ Local release check passed all 60 unit tests and 31 Chrome production workflows 
 ## Traditional Chinese deployment confirmed
 
 [The Pages run for 20e4816](https://github.com/Ndrw1005/Habitat/actions/runs/49721382130) passed. Verified all 13 deployed files, five live Chrome workflows and offline operation across the nine drawing types in Chinese. The local WebKit and Firefox builds each passed all three language workflows. See [verification notes](VERIFICATION.md) for the release checks. The ignored release folder contains matching source and studio archives. The public studio is current and requires no manual deployment.
+
+## Room program and enclosure identity · 16 December 2026
+
+Added room tracking across structural edits, an opt-out pin, unplaced label review and reassignment, function and area targets, color plans, interactive same-level door diagrams and program schedules. New fields are optional. The three browser workflows exercise dragging a partition across its label, restoring a detached room, undo and redo, native backup, SVG, CSV, printed schedule content and a narrow Chinese interface with imperial targets. The unit suite now has 69 tests. To regenerate the visual references use `RECORD=1 npx playwright test program`. See the guide for the distinction between door connectivity and floor clearance.

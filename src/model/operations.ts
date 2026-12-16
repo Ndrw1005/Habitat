@@ -136,30 +136,32 @@ export function shift(l: Level, ids: string[], delta: P, handle?: 'a' | 'b') {
       for (const k of ['a', 'b'] as const)
         if (!handle || k === handle) moved.set(precise(w[k]).join(), precise(add(w[k], delta)))
   const ws = walls(l)
+  const moving = ws.filter((w) => ids.includes(w.id))
   return {
     ...l,
     entities: l.entities.map((e): Entity => {
       if (e.type === 'wall') {
+        if (!moving.length) return e
         const adjust = (p: P) => {
           const target = moved.get(precise(p).join())
           if (target) return target
-          for (const host of ws)
-            if (ids.includes(host.id) && host.id !== e.id) {
+          for (const host of moving)
+            if (host.id !== e.id) {
               const t = project(p, host)
               if (t > eps && t < 1 - eps && dist(p, lerp(host.a, host.b, t)) < eps)
                 return precise(add(p, mul(delta, handle === 'a' ? 1 - t : handle === 'b' ? t : 1)))
             }
           return p
         }
-        return { ...e, a: adjust(e.a), b: adjust(e.b) }
+        const a = adjust(e.a),
+          b = adjust(e.b)
+        return a === e.a && b === e.b ? e : { ...e, a, b }
       }
       if (e.type === 'dimension' && !ids.includes(e.id)) {
         const follow = (pt: P) => {
           const direct = moved.get(precise(pt).join())
           if (direct) return direct
-          const host = ws.find(
-            (w) => ids.includes(w.id) && dist(lerp(w.a, w.b, project(pt, w)), pt) < eps,
-          )
+          const host = moving.find((w) => dist(lerp(w.a, w.b, project(pt, w)), pt) < eps)
           if (!host) return pt
           const u = project(pt, host)
           return precise(add(pt, mul(delta, handle === 'a' ? 1 - u : handle === 'b' ? u : 1)))

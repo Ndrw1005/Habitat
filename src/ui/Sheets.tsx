@@ -1,6 +1,8 @@
 import { tr, isChinese } from '../locale'
 import { roomName, materialName } from '../locale/names'
 import { fitText, wrapText } from '../locale/typography'
+import { roomUse, connections, areaSummary, paletteByUse } from '../model/program'
+import { RoomMap } from './RoomMap'
 import { ceiling } from '../model/ceilings'
 import { path } from './Drawing'
 import { openingMarks, sheetScale, sheetsFor, schedulesList } from '../model/documentation'
@@ -30,6 +32,7 @@ const types = [
   'Schedule',
   'Axonometric',
   'Ceiling plan',
+  'Area plan',
 ] as const
 type Kind = (typeof types)[number]
 const ink = '#272c29',
@@ -61,7 +64,7 @@ function Frame({
 }) {
   const source = p.levels[i],
     l =
-      kind === 'Floor plan' || kind === 'Ceiling plan'
+      kind === 'Floor plan' || kind === 'Ceiling plan' || kind === 'Area plan'
         ? {
             ...source,
             entities: source.entities.filter(
@@ -232,6 +235,8 @@ function Frame({
             })}
             <Drawing p={p} l={l} labels={false} hidden={['Rooms', 'Objects', 'Notes', 'Roofs']} />
           </>
+        ) : kind === 'Area plan' ? (
+          <RoomMap p={p} l={l} size={15 / scale} />
         ) : (
           <Drawing
             p={p}
@@ -293,6 +298,23 @@ function Frame({
 function table(p: Project, group: string) {
   const u = p.units,
     marks = openingMarks(p)
+  if (group === 'Room program')
+    return [
+      ['Room', 'Level', 'Function', 'Area', 'Target area', 'Variance', 'Doors to open air'].map(
+        (label) => tr(label),
+      ),
+      ...p.levels.flatMap((l) =>
+        interior(l).map((r) => [
+          roomName(r),
+          l.name,
+          tr(roomUse(r)),
+          fmt(r.area, u, 2),
+          r.tag?.target ? fmt(r.tag.target, u, 2) : '—',
+          r.tag?.target ? fmt(r.area - r.tag.target, u, 2) : '—',
+          String(connections(l).depth.get(r) ?? '—'),
+        ]),
+      ),
+    ]
   if (group === 'Rooms')
     return [
       [isChinese() ? 'Space (room)' : 'Space', 'Level', 'Finish', 'Perimeter', 'Area', 'Volume'].map(
@@ -577,6 +599,30 @@ export function Sheets() {
               </g>
             ))}
           </g>
+        ) : kind === 'Area plan' ? (
+          <g>
+            <Frame p={p} i={i} kind={kind} x={45} y={125} w={910} h={653} direction={dir} cut={cut} />
+            <g transform="translate(985 160)" fontSize="15">
+              <text fontSize="17" fontWeight="600">
+                {tr('Room program')}
+              </text>
+              <path stroke={line} d="M0 20H230" />
+              {[...areaSummary(interior(l)).groups].map(([k, v], j) => (
+                <g key={k} transform={`translate(0 ${55 + j * 42})`}>
+                  <rect x="0" y="-15" width="17" height="17" fill={paletteByUse[k]} />
+                  <text x="28">{tr(k)}</text>
+                  <text textAnchor="end" x="230">
+                    {fmt(v, p.units, 2, 1)}
+                  </text>
+                </g>
+              ))}
+              <path stroke={line} d="M0 410H230" />
+              <text y="446">{tr('Net area')}</text>
+              <text y="446" x="230" textAnchor="end" fontWeight="600">
+                {fmt(areaSummary(interior(l)).area, p.units, 2, 1)}
+              </text>
+            </g>
+          </g>
         ) : (
           <Frame
             tags={tags}
@@ -619,7 +665,7 @@ export function Sheets() {
                   rename('')
                 }}
               >
-                <small>A · 0{j + 1}</small>
+                <small>A · {String(j + 1).padStart(2, '0')}</small>
                 {tr(v)}
               </button>
             ))}

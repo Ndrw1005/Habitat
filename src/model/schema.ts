@@ -98,9 +98,25 @@ const roof = z.object({
   skylight: z.object({ x: number, y: number, w: positive.min(0.2), d: positive.min(0.2) }).optional(),
 })
 const annotation = z.object({ ...base, type: z.enum(['note', 'dimension']), a: point, b: point })
+export const roomFunctions = [
+  'Unassigned',
+  'Living',
+  'Sleeping',
+  'Work',
+  'Service',
+  'Circulation',
+  'Shared',
+  'Storage',
+] as const
+export type RoomFunction = (typeof roomFunctions)[number]
 const room = z.object({
   ...base,
   type: z.literal('room'),
+  // A detached label keeps its finishes, program and ceiling for later placement.
+  unplaced: z.literal(true).optional(),
+  follow: z.boolean().optional(),
+  function: z.enum(roomFunctions).optional(),
+  target: z.number().positive().max(1e8).optional(),
   p: point,
   ceiling: z.object({ mat: id, height: positive.min(0.1) }).optional(),
   usage: z.enum(['Interior', 'Outside', 'Void']).default('Interior'),

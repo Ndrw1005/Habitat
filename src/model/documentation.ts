@@ -20,7 +20,7 @@ export function openingMarks(p: Project) {
   return marks
 }
 
-export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials']
+export const schedulesList = ['Rooms', 'Doors', 'Windows', 'Materials', 'Room program']
 export type PageSpec = {
   kind: 'Ceiling plan' | 'Floor plan' | 'Site plan' | 'Roof plan' | 'Elevation' | 'Section' | 'Schedule'
   level: number

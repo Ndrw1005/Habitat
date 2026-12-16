@@ -26,6 +26,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | Workspace | What to try |
 |---|---|
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
+| [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
 | [Interiors](docs/gallery/layout.png) | Select a room, preview a furniture arrangement and move, align or repeat its components. |
 | [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
 | [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |

@@ -27,6 +27,22 @@ Open **Guide → Start a guided project** for an eight-step studio exercise. Eac
 
 In 3D, **Frame building** keeps your viewing angle and fits the visible building without terrain, trees, paths and stones. Select an object and press **F** to fit just the selection. Use the first framing button to restore a view of the entire plot. If a wall or roof obscures the selection, change the viewing angle, hide the roof or isolate a level.
 
+## Room program and area plan
+
+In **Study → Room program**, choose a level and click a space on the map or in the list. Set a name, function and optional area target. **Apply room** commits those changes together. Targets use the project's square metres or square feet. Leave the target empty to remove it. Example targets are editable design exercises, not recommended sizes.
+
+![Area targets and color-coded plan](gallery/program.png)
+
+The top line covers all levels. **Project net area** includes every interior space. **Allocated / target** compares only rooms that have targets. **Total shortfall** adds the deficits room by room. A larger bedroom cannot cancel a smaller kitchen. The color bar and list cover the selected level. **Show in plan** returns to that level for editing.
+
+Choose **Door links** to see which rooms share doors. The number counts the fewest door crossings to open air on this level. An enclosed outdoor space counts as open air. A dash means no such chain was found. The lines connect room labels through door centers. They can cross a wall or slab cut in the diagram. Use **Study → Test clear paths** for a floor clearance study. Neither study verifies safe or accessible egress.
+
+**Follow boundary edits** is on by default. Try moving a partition past the room label. Habitat matches the enclosing wall faces and carries the label, target, finishes and ceiling to the changed space. Clear the checkbox to leave the marker at a fixed point. After a split, the part containing the marker normally keeps the name. A merge or an ambiguous edit can leave a label unplaced. In **Room program**, choose the unplaced label, preview an unlabeled space, then confirm placement. **Detach label** keeps the data for reassignment. Undo reverses each operation. Outside and Void assignments affect slab geometry, so check the plan after detaching one.
+
+For presentation, choose **Sheets → Area plan** to print the colored plan and area legend. Use **Schedule → Room program** for measured areas, targets, variances and door counts. **Schedules CSV** includes the same fields in metric units.
+
+![Area plan sheet](gallery/area-plan.png)
+
 ## Going further
 
 ### Fit a wall corner
