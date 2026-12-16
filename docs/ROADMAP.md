@@ -22,7 +22,7 @@ One local project drives measured plans, cut openings, material finishes, 3D sce
 
 9. Test additional GLB and DXF readers. DXF uses basic ASCII R12 linework. GLB preserves geometry and material approximations. These are export formats. Native .habitat files provide the editable round trip. Explore IFC only after adding stable spatial hierarchies, typed construction layers and repeatable validation with independent readers.
 10. Measure 1,000–5,000-object projects, cap pathological procedural subdivisions, index spatial queries and move more polygon operations off the main thread. Profile repeated scene rebuilds and project switching. The current benchmark covers one small house and one computer.
-11. Extend keyboard-only geometry creation, announced canvas selection, touch-based plan navigation and physical-device coverage. Test high zoom, color vision differences and screen readers. Desktop is the primary target.
+11. Keyboard points support four plan tools. Extend to polygons and arcs, announced canvas selection, touch navigation and physical-device coverage. Test high zoom, color vision differences and screen readers. Desktop is the primary target.
 12. Add optional encrypted project portability and inspectable migration history. Shared live editing, account synchronization and cross-device storage are outside this release. Keep the current standalone workflow.
 
 ## Handoff

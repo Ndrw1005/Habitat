@@ -1283,4 +1283,9 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
     '新增 {n} 根可單獨編輯的柱。略過已有柱心的位置，請檢查構件是否重疊。',
   'Remove grid': '移除軸網',
   'Apply grid': '套用軸網',
+  'Place point': '放置點',
+  'Point coordinates': '點座標',
+  'Length · Δx,Δy · length<°': '長度 · Δx,Δy · 長度<角度',
+  'Start at =X,Y': '起點 =X,Y',
+  'Enter a valid point or visible grid intersection.': '請輸入有效座標或可見的軸線交點。',
 }

@@ -3149,3 +3149,34 @@ dialog.guides {
     padding: 14px;
   }
 }
+.precision.pointEntry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  white-space: nowrap;
+}
+.precision.pointEntry input {
+  border: 0;
+  color: white;
+  background: transparent;
+  font-size: 13px;
+  padding: 6px 2px;
+  width: 200px;
+  font-variant-numeric: tabular-nums;
+  max-width: 53vw;
+}
+.pointEntry input::placeholder {
+  color: #e8ece5;
+}
+.pointEntry span {
+  font-size: 12px;
+  color: #bec5b9;
+}
+.pointEntry button {
+  color: white;
+  background: #42483f;
+  width: 30px;
+  height: 28px;
+  justify-content: center;
+}

@@ -225,3 +225,9 @@ Published floor plans can use outside dimensions, totals, legacy wall axes or ma
 [Sunshade study 818b5cf](https://github.com/Ndrw1005/Habitat/actions/runs/49830091160) deployed. Verified all 15 assets and five public workflows. Added a project-wide reference grid with rotation, repeated and unequal bays, fit to wall axes, line and intersection snapping, plan visibility, sheet inclusion and two DXF layers. Add a floor of independent columns in one undoable edit. Existing column centers are skipped. The browser test snaps a wall to two exact points on a 17° grid, places 12 columns, reloads and checks a printed sheet. Mobile controls accept Traditional Chinese punctuation. RECORD=1 npx playwright test guides.spec.ts refreshes the preview.
 
 Passed 133 local unit cases and 53 production Chrome workflows. Next support precise first points, grid references and polar coordinates from the keyboard.
+
+## Precise point entry · 16 December 2026
+
+[Exterior dimensions 38853d5](https://github.com/Ndrw1005/Habitat/actions/runs/49831260396) deployed. Verified all 15 public assets and six workflows. Grid release 11c5de3 is [in the Pages pipeline](https://github.com/Ndrw1005/Habitat/actions/runs/49832558299). Tools Wall, Room, Roof and Measure now accept starting coordinates and polar distances, with a preview, direct grid intersection lookup and a field for paste and full-width entry. The keyboard browser test draws a closed 8 × 4 m rectangle without a mouse and checks exact dimension endpoints on a fitted grid. Points enter in project units, geometry is stored in metres. Geometry entered from a grid remains independent.
+
+Passed 135 unit cases and 54 local production Chrome workflows. Follow up on GitHub deployment results and live checks. Next priorities include connecting multi-floor circulation, measuring stress cases and checking large projects across 2D and 3D exports. See ROADMAP.md and VERIFICATION.md for scope.

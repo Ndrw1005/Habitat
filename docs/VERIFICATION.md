@@ -1,5 +1,9 @@
 # Verification report
 
+## Exterior dimensions · 16 December 2026
+
+[GitHub published 38853d5](https://github.com/Ndrw1005/Habitat/actions/runs/49831260396). Passed 130 local unit cases, 51 local production workflows and all CI groups. Verified 15 public assets totaling 1,879,712 bytes and six live workflows including the dimensioned plan SVG, reloaded settings, assembled drawing sets, sunshades and offline exports. First WebGL canvas took 1,296 ms. Mean orbit frame time over 36 frames was 16.7 ms.
+
 ## Sunshade study · 16 December 2026
 
 [GitHub published 818b5cf](https://github.com/Ndrw1005/Habitat/actions/runs/49830091160). Passed 126 local unit cases, 50 local production workflows and all CI groups. Verified 15 public assets totaling 1,874,762 bytes. Five public browser checks exercised shading, door travel, headroom, the register and offline recovery. The public studio reached the first WebGL canvas in 1,401 ms on the test machine, with a 16.7 ms mean orbit frame time over 36 frames.

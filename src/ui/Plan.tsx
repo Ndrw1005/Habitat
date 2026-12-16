@@ -1,6 +1,7 @@
 import { tr, isComposing } from '../locale'
 import { gridLines, onGrid } from '../model/guides'
 import { ReferenceAxes } from './ReferenceAxes'
+import { enteredPoint } from '../model/entry'
 import { followRoofs } from '../model/roofLinks'
 import { followRooms } from '../model/roomLinks'
 import { roomName } from '../locale/names'
@@ -200,6 +201,19 @@ export function Plan() {
       notify(e)
     }
   }
+  const coordinates = useRef<HTMLInputElement>(null)
+  const target = typed ? enteredPoint(typed, p.units, anchor, cursor, guides) : undefined
+  function submitPoint() {
+    if (typed && !target) {
+      notify('Enter a valid point or visible grid intersection.')
+      coordinates.current?.select()
+      return
+    }
+    coordinates.current?.blur()
+    type('')
+    if (target) finish(target)
+    else begin(undefined)
+  }
   function finish(q: P) {
     if (!anchor) {
       begin(q)
@@ -263,20 +277,20 @@ export function Plan() {
         e.preventDefault()
         grab(true)
       }
-      if (!anchor || e.metaKey || e.ctrlKey) return
-      if (e.key === 'Enter') {
-        const [x, y] = typed
-          .split(/[,x]/)
-          .map(Number)
-          .map((n) => n * (p.units === 'm' ? 1 : 0.3048))
-        if (typed && Number.isFinite(x))
-          finish(precise(add(anchor, Number.isFinite(y) ? [x, y] : rot([x, 0], angle(anchor, cursor)))))
-        else begin(undefined)
-        type('')
-      } else if (/^[0-9.,x-]$/.test(e.key) || e.key === 'Backspace') {
+      if (!draw.includes(tool) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Enter' && (anchor || typed)) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        submitPoint()
+      } else if (['=', '@'].includes(e.key) || (anchor && /^[0-9.,+-]$/.test(e.key))) {
         e.stopImmediatePropagation()
         e.preventDefault()
-        type(e.key === 'Backspace' ? typed.slice(0, -1) : typed + e.key)
+        type(e.key)
+        coordinates.current?.focus({ preventScroll: true })
+      } else if (anchor && e.key === 'Backspace') {
+        e.stopImmediatePropagation()
+        e.preventDefault()
+        type('')
       }
     }
     const up = (e: KeyboardEvent) => {
@@ -354,6 +368,7 @@ export function Plan() {
       return
     }
     if (draw.includes(tool)) {
+      type('')
       finish(q)
       return
     }
@@ -482,8 +497,9 @@ export function Plan() {
     selected = current.entities.find((e) => sel.length === 1 && e.id === sel[0])
   const factor = scale * grid < 9 ? Math.ceil(9 / (scale * grid)) : 1,
     spacing = grid * factor
+  const endpoint = target ?? cursor
   const marque = drag?.kind === 'marquee' ? drag.p : anchor,
-    rect = marque && bounds([marque, cursor])
+    rect = marque && bounds([marque, endpoint])
   const scaleBar = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((n) => n * scale >= 50) || 50
   return (
     <div className="plan">
@@ -641,22 +657,34 @@ export function Plan() {
                 <line
                   x1={anchor[0]}
                   y1={anchor[1]}
-                  x2={cursor[0]}
-                  y2={cursor[1]}
+                  x2={endpoint[0]}
+                  y2={endpoint[1]}
                   stroke={accent}
                   strokeWidth={tool === 'wall' ? 0.2 : 2 / scale}
                 />
                 <Dim
                   a={anchor}
-                  b={cursor}
+                  b={endpoint}
                   offset={-0.35}
-                  text={fmt(dist(anchor, cursor), p.units)}
+                  text={fmt(dist(anchor, endpoint), p.units)}
                   color={accent}
                   size={13 / scale}
                 />
               </>
             ))}
-          {(tool !== 'select' || drag?.handle || (drag?.kind === 'move' && hint === 'Wall face')) &&
+          {target && (
+            <circle
+              data-testid="point-preview"
+              cx={target[0]}
+              cy={target[1]}
+              r={5 / scale}
+              fill={accent}
+              stroke="white"
+              strokeWidth={1.5 / scale}
+            />
+          )}
+          {!typed &&
+            (tool !== 'select' || drag?.handle || (drag?.kind === 'move' && hint === 'Wall face')) &&
             hint && (
               <g transform={`translate(${cursor}) scale(${1 / scale})`}>
                 <circle r="4" fill={accent} />
@@ -777,9 +805,40 @@ export function Plan() {
           　×
         </button>
       )}
-      {anchor && (
-        <div className="precision">
-          {typed || tr('Type length or Δx,Δy')} · {p.units} ↵
+      {draw.includes(tool) && (
+        <div className="precision pointEntry">
+          <input
+            aria-label={tr('Point coordinates')}
+            ref={coordinates}
+            value={typed}
+            maxLength={60}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck="false"
+            placeholder={anchor ? tr('Length · Δx,Δy · length<°') : tr('Start at =X,Y')}
+            onChange={(e) => type(e.target.value)}
+            onKeyDown={(e) => {
+              if (isComposing(e.nativeEvent)) return
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                submitPoint()
+              }
+              if (e.key === 'Escape') {
+                e.stopPropagation()
+                type('')
+                e.currentTarget.blur()
+              }
+            }}
+          />
+          <span>{p.units}</span>
+          <button
+            aria-label={tr('Place point')}
+            title={tr('Place point')}
+            disabled={!typed}
+            onClick={submitPoint}
+          >
+            ↵
+          </button>
         </div>
       )}
       <div className="viewbar">

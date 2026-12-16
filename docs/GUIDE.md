@@ -78,6 +78,18 @@ Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](galle
 
 The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.
 
+For keyboard drafting choose Wall, Room, Roof or Measure. Enter a point and press Enter, or use the return button on the coordinate bar. The dot previews the exact target. Start with `=` or `@` to keep the 1, 2 and 3 view shortcuts available. You can also click the field and enter the first pair directly.
+
+| Input | Result |
+|---|---|
+| `=-4,-2` | Absolute plan coordinates from the origin |
+| `@B3` | Intersection of visible layout axes B and 3 |
+| `8,0` | Move 8 project units along positive X from the last point |
+| `4<90` | Move 4 project units at 90° clockwise from positive X |
+| `2.5` | Move 2.5 project units toward the pointer |
+
+Try pressing W, then entering `=-4,-2`, `8<0`, `4<90`, `-8,0` and `=-4,-2`, pressing Enter after each. Press Escape to leave Wall. Full-width numerals and commas work in the field. Invalid entries stay selected for correction.
+
 Right-click a wall in Select to insert an opening at the pointer or split there. The inspector can give its right face a second finish, looking from A to B. Drag a selected wall's endpoint handles to stretch connected edges. Drag its body to translate it. Exact endpoint joins and endpoints resting on a moved wall follow. Split at midpoint preserves hosted openings on either side. Merge two adjacent collinear walls to use the first wall's finish and thickness. Select using Shift or drag a marquee on open space.
 
 Use **A** and pick a start, a point on the arc and an end. This creates a chain of editable straight walls. **P** starts a custom polygon. Click its corners and press Enter or return to the first point. Backspace removes the last uncommitted corner. Drag the finished polygon's corner handles. Width, depth, height, elevation, rotation and finish turn a polygon into a plinth, terrace, canopy or building mass.
