@@ -1,3 +1,4 @@
+import { glazed } from './openings'
 import { ceiling } from './ceilings'
 import pc, { type MultiPolygon } from 'polygon-clipping'
 import { walls, openings, wallHeight, type Level, type Project, type P } from './schema'
@@ -79,8 +80,7 @@ export function envelope(p: Project) {
         for (const o of openings(l, w.id)) {
           const overlap = Math.min(b * len, o.u * len + o.w / 2) - Math.max(a * len, o.u * len - o.w / 2)
           if (overlap <= 0) continue
-          if (o.type === 'window' || o.style === 'sliding' || o.style === 'glass')
-            side.glazed += o.h * overlap
+          if (glazed(o)) side.glazed += o.h * overlap
           else side.door += o.h * overlap
         }
       }

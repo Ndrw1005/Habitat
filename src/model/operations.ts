@@ -51,6 +51,7 @@ export function validate(p: Project) {
     for (const e of l.entities)
       if (
         !Object.hasOwn(p.materials, e.mat) ||
+        ('host' in e && e.glazing && !Object.hasOwn(p.materials, e.glazing)) ||
         (e.type === 'wall' && e.back && !Object.hasOwn(p.materials, e.back))
       )
         throw Error('Missing material.')
@@ -217,7 +218,14 @@ export function merge(l: Level, a: Wall, b: Wall) {
         if (e.id === a.id) return w
         if ('host' in e && (e.host === a.id || e.host === b.id)) {
           const from = e.host === a.id ? a : b
-          return { ...e, host: a.id, u: project(lerp(from.a, from.b, e.u), w) }
+          const reversed = dot(sub(from.b, from.a), v) < 0
+          return {
+            ...e,
+            host: a.id,
+            u: project(lerp(from.a, from.b, e.u), w),
+            flip: reversed ? !e.flip : e.flip,
+            reverse: reversed ? !e.reverse : e.reverse,
+          }
         }
         return e
       }),

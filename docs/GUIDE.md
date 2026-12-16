@@ -73,6 +73,18 @@ Right-click a wall in Select to insert an opening at the pointer or split there.
 
 Use **A** and pick a start, a point on the arc and an end. This creates a chain of editable straight walls. **P** starts a custom polygon. Click its corners and press Enter or return to the first point. Backspace removes the last uncommitted corner. Drag the finished polygon's corner handles. Width, depth, height, elevation, rotation and finish turn a polygon into a plinth, terrace, canopy or building mass.
 
+### Moving doors, projecting bays and high windows
+
+Open **Lantern Studio** and select the zigzag door along the terrace. In **Inspect**, change **Folding panels** and drag **Open fraction**. The detail above the slider shows the front and top of the assembly. Try reversing the hinge or flipping the swing. The same leaf positions appear in 3D, drawings, direct-sun obstructions and the GLB. Set 0% to review a closed assembly. Plan swing arcs and dashed paths describe potential motion.
+
+- Single, double and glazed doors swing through 90°. A pocket leaf retracts into the host and a sliding pair runs on separate tracks. Folding glass doors use 2, 4, 6 or 8 equal panels. **Open fraction** describes travel, not the available clear width.
+- Windows include fixed glass, casements, sliding pairs, clerestories, bays, ribbons and curtain walls. Choosing **Clerestory** places a short window near the wall head. Adjust height and sill after choosing the style. A **Bay** has two angled returns, a front pane and top and bottom caps. Set the projection from the wall surface and flip sides as needed.
+- **Glass finish** is separate from the frame material. The bronze and smoke choices affect appearance. The light study treats the glass as clear and checks opaque frames and panels. Area and envelope figures use the rectangular wall opening. A projecting bay does not add floor area. The system does not size pockets, engineer hinges or check weather sealing.
+
+![Lantern Studio folding door, detail and project plan](gallery/folding-door.png)
+
+[Editable Lantern Studio](examples/Lantern-Studio.habitat) includes a saved board with a garden view, floor plan, south elevation and east section in the drawing set. Import the project and open Sheets → Saved sheets.
+
 ### Ceilings
 
 Click an interior room and enable Suspended ceiling. Choose the clear height above the floor and a finish. Allow 40 mm below the upper slab or story limit. The ceiling follows the room, with cutouts for skylights on this level and slab openings on the next. Hide roofs to remove the lining in the live model. Check the Ceiling plan sheet for finish and height. A full set includes a ceiling plan for each level with a specified ceiling.

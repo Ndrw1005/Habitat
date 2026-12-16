@@ -1,3 +1,4 @@
+import { assembly } from '../model/openings'
 import { ceiling, lining } from '../model/ceilings'
 import { roofHeight, roofPanels } from '../model/roofs'
 import { stairLayout } from '../model/stairs'
@@ -61,7 +62,7 @@ export function build(p: Project, s: Options) {
       k = high + (s.style === 'Clay' ? 'clay' : '')
     if (materials.has(k)) return materials.get(k)!
     const v = p.materials[key],
-      clay = s.style === 'Clay' && key !== 'glass' && !selected
+      clay = s.style === 'Clay' && (v?.opacity ?? 1) === 1 && !selected
     const map = !selected && !clay && v && v.texture !== 'plain' ? texture(v) : null
     const color = selected
       ? '#ff7636'
@@ -258,24 +259,30 @@ export function build(p: Project, s: Options) {
     }
   }
   function opening(o: Opening, t: number) {
-    const { w, h, frame: f, mat: m } = o
-    const n =
-      o.style === 'curtain'
-        ? Math.min(60, Math.ceil(w / 1.32))
-        : ['sliding', 'casement', 'double', 'ribbon'].includes(o.style)
-          ? 2
-          : 1
-    const glazed = o.type === 'window' || ['sliding', 'glass'].includes(o.style)
-    const frame = glazed ? m : 'walnut'
-    for (let i = 0; i <= n; i++) cube((w - f) * (i / n - 0.5), 0, h / 2, f, t * 0.92, h, frame)
-    for (const y of [f / 2, h - f / 2]) cube(0, 0, y, w, t * 0.94, f, frame)
-    if (o.style === 'ribbon' || o.style === 'casement') cube(0, 0, h * 0.7, w, t * 0.89, f, m)
-    if (s.walking && o.type === 'door') return
-    if (glazed) cube(0, 0, h / 2, w - 2 * f, 0.018, h - 2 * f, 'glass')
-    else {
-      cube(0, 0, h / 2, w - 2 * f, 0.06, h - 2 * f, m)
-      for (const side of [-1, 1])
-        cube((o.reverse ? -1 : 1) * (w / 2 - 0.17), side * 0.06, 1, 0.14, 0.07, 0.03, 'bronze')
+    for (const part of assembly(o, t, s.walking)) {
+      const {
+        p: [x, y],
+        base,
+        h,
+        w,
+        d,
+        r,
+        mat,
+        ring,
+      } = part
+      if (ring) slab([ring], base + h, h, mat)
+      else
+        instance(
+          basic,
+          mat,
+          x,
+          y,
+          base + h / 2,
+          w,
+          d,
+          h,
+          r ? new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -r) : undefined,
+        )
     }
   }
   function vegetation(e: Item) {

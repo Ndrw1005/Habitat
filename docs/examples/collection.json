@@ -64,5 +64,27 @@
     "grossM2": 160.64,
     "volumeM3": 769,
     "checks": []
+  },
+  {
+    "name": "Cedar Reading House",
+    "file": "Cedar-Reading-House.habitat",
+    "levels": 1,
+    "rooms": 3,
+    "objects": 96,
+    "netM2": 155.9,
+    "grossM2": 173.87,
+    "volumeM3": 569.05,
+    "checks": []
+  },
+  {
+    "name": "Lantern Studio",
+    "file": "Lantern-Studio.habitat",
+    "levels": 1,
+    "rooms": 2,
+    "objects": 56,
+    "netM2": 63.24,
+    "grossM2": 72.63,
+    "volumeM3": 227.68,
+    "checks": []
   }
 ]

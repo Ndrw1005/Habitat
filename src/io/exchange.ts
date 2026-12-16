@@ -1,6 +1,7 @@
 import { tr, isChinese } from '../locale'
 import { connections, roomUse } from '../model/program'
 import { roomName, materialName } from '../locale/names'
+import { panelCount, visibleLeaves, toHost, glazed, operable } from '../model/openings'
 import { openingMarks } from '../model/documentation'
 import { volumeOf } from '../model/envelope'
 import { worldStairs } from '../model/stairs'
@@ -69,7 +70,12 @@ export function dxf(p: Project, i: number) {
   }
   for (const e of l.entities) {
     if (e.type === 'wall' || e.type === 'room') continue
-    if ('host' in e) text(footprint(e, l)[0], marks.get(e.id)!, 'OPENING_ID')
+    if ('host' in e) {
+      text(footprint(e, l)[0], marks.get(e.id)!, 'OPENING_ID')
+      const w = walls(l).find((w) => w.id === e.host)!
+      const world = toHost(w, e)
+      for (const span of visibleLeaves(e, w.t)) line(world(span.a), world(span.b), 'OPENING_PANEL')
+    }
     if (e.type === 'note' || e.type === 'dimension') {
       if (e.type === 'dimension') line(e.a, e.b, 'DIM')
       text(e.a, e.type === 'dimension' ? fmt(dist(e.a, e.b), p.units) : e.name, 'NOTES')
@@ -101,6 +107,11 @@ export function schedules(p: Project) {
       'Target (m2)',
       'Variance (m2)',
       'Doors to open air',
+      'Opening style',
+      'Panel count',
+      'Open (%)',
+      'Glass finish',
+      'Bay projection (m)',
     ].map((v) => tr(v)),
   ]
   for (const l of p.levels) {
@@ -137,6 +148,17 @@ export function schedules(p: Project) {
         marks.get(o.id)!,
         '',
         '',
+        '',
+        '',
+        '',
+        '',
+        tr(o.style),
+        String(panelCount(o)),
+        operable(o) ? String(round((o.open ?? 0) * 100, 1)) : '',
+        glazed(o) && p.materials[o.glazing ?? 'glass']
+          ? materialName(o.glazing ?? 'glass', p.materials[o.glazing ?? 'glass'])
+          : '',
+        o.style === 'bay' ? String(o.bayDepth ?? 0.6) : '',
       ])
   }
   for (const [mat, v] of metrics(p).quantities)

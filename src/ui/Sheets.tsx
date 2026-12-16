@@ -144,7 +144,7 @@ function Frame({
                     key={j}
                     fillRule="evenodd"
                     d={path([f.points, ...(f.holes ?? [])])}
-                    fill={tint(f.mat === 'glass' ? '#bdcccf' : '#f1f0eb', tone)}
+                    fill={tint(f.mat === 'glass' || f.mat === 'smoke' ? '#bdcccf' : '#f1f0eb', tone)}
                     stroke="#7e8380"
                     strokeWidth={1 / scale}
                   />
@@ -168,7 +168,7 @@ function Frame({
                 d={path([f.points, ...(f.holes ?? [])])}
                 fill={
                   f.cut
-                    ? f.mat === 'glass'
+                    ? f.mat === 'glass' || f.mat === 'smoke'
                       ? tint('#b5d2d6', tone)
                       : ink
                     : tint(p.materials[f.mat]?.color || mute, tone)

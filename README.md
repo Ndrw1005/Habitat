@@ -27,6 +27,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 |---|---|
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
 | [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
+| [Moving openings](docs/gallery/folding-door.png) | Set folding panels, hinge travel, slider tracks, bay depth and glass in [Lantern Studio](docs/gallery/lantern-studio.png). |
 | [Interiors](docs/gallery/layout.png) | Select a room, preview a furniture arrangement and move, align or repeat its components. |
 | [3D](docs/gallery/scene.png) | Orbit, drag a window sill, remove the roof, isolate a story and walk through the building. |
 | [Versions](docs/gallery/comparison.png) | Compare a saved version with the active project and open an earlier option as a separate design. |
@@ -47,6 +48,7 @@ Each project opens as a new copy. Choose **Projects → Import .habitat** to ope
 | [Hillside Residence](docs/examples/Hillside.habitat) | 3 | 400.44 m² | Lower ground, double-height living and a bedroom gallery |
 | [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
 | [Cedar Reading House](docs/examples/Cedar-Reading-House.habitat) | 1 | 155.90 m² | Three-way timber junction, angled partitions and a folded roof |
+| [Lantern Studio](docs/examples/Lantern-Studio.habitat) | 1 | 63.24 m² | Operable folding doors, projecting bay and [four saved drawings](docs/gallery/lantern-board.png) |
 | [Inlet Gallery](docs/examples/Inlet-Gallery.habitat) | 1 | 142.41 m² | Gallery proportions and enclosure |
 
 Orchard Pavilion and Inlet Gallery are also adjustable generators under New project. For a focused exercise, try the [oblique workshop](docs/examples/Oblique-workshop.habitat) with [mitered walls](docs/gallery/oblique.png). The [collection measurements](docs/examples/collection.json) are calculated from exported models.

@@ -1,10 +1,11 @@
+import { openingSolids } from './openings'
 import { terrain, gradeAt, terrainDepth } from './site'
 import { ceiling, lining } from './ceilings'
 import { roofHeight, roofPanels } from './roofs'
 import { worldStairs } from './stairs'
-import { type P, type Project, elevation, walls, openings, wallHeight } from './schema'
-import { box, angle, lerp, wallPrisms, rot, rad, geometry, add, footprint } from './geometry'
-import { surface, visibleFaces, type Face, type Vertex } from './visibility'
+import { type P, type Project, elevation, walls, openings } from './schema'
+import { box, angle, wallPrisms, rot, rad, geometry, add, footprint } from './geometry'
+import { joinWallFaces, surface, visibleFaces, type Face, type Vertex } from './visibility'
 export type { Face } from './visibility'
 export const directions = ['South', 'West', 'North', 'East'] as const
 export function slices(poly: P[][], y: number) {
@@ -109,42 +110,16 @@ export function projection(p: Project, direction = 0, cut?: number) {
       }
     for (const w of walls(l)) {
       const a = angle(w.a, w.b)
-      if (cut === undefined) {
-        solid(
-          [footprint(w, l)],
-          z,
-          wallHeight(l, w),
-          w.back && Math.cos(a - (direction * Math.PI) / 2) > 0 ? w.back : w.mat,
-        )
-      } else
-        for (const piece of wallPrisms(l, w))
-          solid([piece.ring], z + piece.z - piece.h / 2, piece.h, w.mat)
-      for (const o of openings(l, w.id)) {
-        const c = lerp(w.a, w.b, o.u),
-          f = o.frame
-        const part = (x: number, y: number, width: number, height: number, mat: string, depth: number) =>
-          solid([box(add(c, rot([x, 0], a)), width, w.t, a / rad)], z + o.z + y, height, mat, depth)
-        const n =
-          o.style === 'curtain'
-            ? Math.min(60, Math.ceil(o.w / 1.32))
-            : ['double', 'sliding', 'casement', 'ribbon'].includes(o.style)
-              ? 2
-              : 1
-        part(
-          0,
-          0,
-          o.w,
-          o.h,
-          o.type === 'window' || o.style === 'sliding' || o.style === 'glass' ? 'glass' : o.mat,
-          0.004,
-        )
-        const frame =
-          o.type === 'window' || o.style === 'sliding' || o.style === 'glass' ? o.mat : 'walnut'
-        for (let j = 0; j <= n; j++) part((j / n - 0.5) * (o.w - f), 0, f, o.h, frame, 0.007)
-        if (o.style === 'casement' || o.style === 'ribbon')
-          part(0, o.h * 0.7 - f / 2, o.w, f, frame, 0.006)
-        for (const y of [0, o.h - f]) part(0, y, o.w, f, frame, 0.008)
-      }
+      const mat =
+        cut === undefined && w.back && Math.cos(a - (direction * Math.PI) / 2) > 0 ? w.back : w.mat
+      const first = result.length
+      for (const piece of wallPrisms(l, w)) solid([piece.ring], z + piece.z - piece.h / 2, piece.h, mat)
+      const hosted = openings(l, w.id)
+      if (hosted.length && cut === undefined) result.push(...joinWallFaces(result.splice(first)))
+      for (const o of hosted)
+        for (const part of openingSolids(o, w)) {
+          if (part.role !== 'handle') solid([part.ring], z + part.base, part.h, part.mat)
+        }
     }
     for (const e of l.entities) {
       if (e.type === 'item') {

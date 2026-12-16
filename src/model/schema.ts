@@ -34,14 +34,22 @@ export const kinds = [
 ] as const
 export type Kind = (typeof kinds)[number]
 export const roofTypes = ['flat', 'gable', 'shed', 'butterfly', 'hip'] as const
-export const styles = [
-  'single',
-  'double',
-  'sliding',
-  'glass',
-  'pocket',
+export const doorStyles = ['single', 'double', 'sliding', 'glass', 'pocket', 'folding'] as const
+export const windowStyles = [
   'fixed',
   'casement',
+  'sliding',
+  'clerestory',
+  'bay',
+  'ribbon',
+  'curtain',
+] as const
+export const styles = [
+  ...doorStyles,
+  'fixed',
+  'casement',
+  'clerestory',
+  'bay',
   'ribbon',
   'curtain',
 ] as const
@@ -70,6 +78,10 @@ const opening = z.object({
   h: positive,
   z: number.min(0),
   style: z.enum(styles),
+  open: z.number().min(0).max(1).optional(),
+  panels: z.literal([2, 4, 6, 8]).optional(),
+  bayDepth: z.number().min(0.15).max(2.5).optional(),
+  glazing: id.optional(),
   flip: z.boolean(),
   reverse: z.boolean().default(false),
   frame: positive.max(0.3).default(0.055),

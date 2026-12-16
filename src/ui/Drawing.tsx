@@ -1,3 +1,4 @@
+import { leaves, visibleLeaves, glazed } from '../model/openings'
 import { stairLayout, nosingGuide } from '../model/stairs'
 import { roomName } from '../locale/names'
 import { boundary, contours } from '../model/site'
@@ -183,33 +184,72 @@ export function Symbol2D({
 function hosted(w: Wall, l: Level, sel: string[]) {
   return openings(l, w.id).map((o) => {
     const dir = o.flip ? -1 : 1,
-      rev = o.reverse ? -1 : 1,
-      swing = o.type === 'door' && !['sliding', 'pocket'].includes(o.style),
-      width = o.style === 'double' ? o.w / 2 : o.w
+      rev = o.reverse ? -1 : 1
+    const swing = ['single', 'glass', 'double', 'casement'].includes(o.style)
+    const width = (o.w - 2 * o.frame) / (['double', 'casement'].includes(o.style) ? 2 : 1)
+    const parts = visibleLeaves(o, w.t)
     return (
       <g
         key={o.id}
         data-id={o.id}
-        transform={`translate(${lerp(w.a, w.b, o.u)}) rotate(${angle(w.a, w.b) / rad}) scale(${rev} ${dir})`}
+        transform={`translate(${lerp(w.a, w.b, o.u)}) rotate(${angle(w.a, w.b) / rad})`}
         stroke={sel.includes(o.id) ? accent : '#454840'}
         strokeWidth={sel.includes(o.id) ? 0.06 : 0.025}
         fill="#fcfbf7"
       >
         <rect x={-o.w / 2} y={-w.t / 2 - 0.015} width={o.w} height={w.t + 0.03} stroke="none" />
-        {swing ? (
-          [1, ...(o.style === 'double' ? [-1] : [])].map((v) => (
-            <g key={v} transform={`scale(${v} 1) translate(${-o.w / 2} 0)`}>
-              <path
-                d={`M0 0v${width}A${width} ${width} 0 0 0 ${width} 0`}
-                fill="none"
-                strokeDasharray=".065 .035"
-              />
-              <path d={`M0 0v${width}`} strokeWidth=".065" />
-            </g>
-          ))
-        ) : (
-          <rect x={-o.w / 2} y={-w.t * 0.28} width={o.w} height={w.t * 0.56} fill="#deedec" />
+        <g transform={'scale(' + rev + ' ' + dir + ')'} fill="none">
+          {swing &&
+            [1, ...(['double', 'casement'].includes(o.style) ? [-1] : [])].map((k) => (
+              <g key={k} transform={'scale(' + k + ' 1) translate(' + (-o.w / 2 + o.frame) + ' 0)'}>
+                <path
+                  d={'M0 0 v' + width + ' A' + width + ' ' + width + ' 0 0 0 ' + width + ' 0'}
+                  strokeDasharray=".065 .035"
+                />
+                {o.type === 'door' && !o.open && <path d={'M0 0v' + width} strokeWidth=".06" />}
+              </g>
+            ))}
+          {o.style === 'pocket' && (
+            <rect x={-o.w * 1.5} y={-0.035} width={o.w} height={0.07} strokeDasharray=".06 .05" />
+          )}
+          {o.style === 'sliding' && (
+            <path
+              d={
+                'M' +
+                -o.w * 0.28 +
+                ' ' +
+                (w.t / 2 + 0.08) +
+                'h' +
+                o.w * 0.42 +
+                'l-.11 -.075m.11 .075l-.11 .075'
+              }
+            />
+          )}
+        </g>
+        {o.style === 'folding' &&
+          !o.open &&
+          leaves(o, w.t, 0.62).map(({ a, b }, k) => (
+            <polyline key={k} points={pointstr([a, b])} fill="none" strokeDasharray=".05 .045" />
+          ))}
+        {o.style === 'bay' && (
+          <polygon
+            points={pointstr([parts[0].a, ...parts.map((v) => v.b)])}
+            fill="#e6edeb"
+            stroke="none"
+          />
         )}
+        <g data-opening-style={o.style}>
+          {(!swing || o.type === 'window' || !!o.open) &&
+            parts.map(({ a, b }, j) => (
+              <g key={j}>
+                <polyline points={pointstr([a, b])} strokeWidth={0.072} fill="none" />
+                {glazed(o) && (
+                  <polyline points={pointstr([a, b])} strokeWidth={0.034} stroke="#d9f1f1" fill="none" />
+                )}
+                <circle cx={a[0]} cy={a[1]} r={0.042} fill="currentColor" stroke="none" />
+              </g>
+            ))}
+        </g>
         <path d={`M${-o.w / 2} ${-w.t / 2}v${w.t}m${o.w} 0v${-w.t}`} />
       </g>
     )

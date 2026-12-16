@@ -78,7 +78,9 @@ import {
   uid,
   kinds,
   roofTypes,
-  styles,
+  doorStyles,
+  windowStyles,
+  wallHeight,
   walls,
   type Entity,
   type Kind,
@@ -87,6 +89,8 @@ import {
   type Project,
   type Item,
 } from '../model/schema'
+import { chooseStyle, glazed, operable } from '../model/openings'
+import { OpeningDetail } from './OpeningDetail'
 import { angle, rad, length, add, rot, sub, geometry, footprint } from '../model/geometry'
 import { metrics, issues, solar, interior, sunHours } from '../model/analysis'
 import {
@@ -756,10 +760,71 @@ function Properties() {
               <>
                 <Pick
                   name="Style"
-                  values={styles.slice(...(e.type === 'door' ? [0, 5] : [5]))}
+                  values={e.type === 'door' ? doorStyles : windowStyles}
                   value={e.style}
-                  onChange={(v) => change('style', v)}
+                  onChange={(v) =>
+                    patch(
+                      chooseStyle(
+                        e,
+                        v,
+                        wallHeight(
+                          l,
+                          walls(l).find((w) => w.id === e.host)!,
+                        ),
+                      ),
+                    )
+                  }
                 />
+                <OpeningDetail o={e} p={p} t={walls(l).find((w) => w.id === e.host)!.t} />
+                {operable(e) && (
+                  <Range
+                    name="Open fraction"
+                    value={Math.round((e.open ?? 0) * 100)}
+                    min={0}
+                    max={100}
+                    unit="%"
+                    onChange={(v) => change('open', v / 100)}
+                  />
+                )}
+                {e.style === 'folding' && (
+                  <Pick
+                    name="Folding panels"
+                    values={['2', '4', '6', '8']}
+                    value={String(e.panels ?? 4)}
+                    onChange={(v) => change('panels', +v)}
+                  />
+                )}
+                {e.style === 'bay' && (
+                  <Input
+                    name="Bay projection"
+                    unit={u}
+                    value={e.bayDepth ?? 0.6}
+                    onChange={(v) => change('bayDepth', v)}
+                  />
+                )}
+                {glazed(e) && (
+                  <label className="field">
+                    <span>{tr('Glass finish')}</span>
+                    <select
+                      value={e.glazing ?? 'glass'}
+                      onChange={(v) => change('glazing', v.target.value)}
+                    >
+                      {Object.entries(p.materials)
+                        .filter(
+                          ([id, m]) =>
+                            id === 'glass' ||
+                            id === 'smoke' ||
+                            id === e.glazing ||
+                            (m.opacity < 1 && m.texture === 'plain'),
+                        )
+                        .map(([id, m]) => (
+                          <option key={id} value={id}>
+                            {materialName(id, m)}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 {num('Width', 'w')}
                 {num('Height', 'h')}
                 {num('Sill', 'z')}
@@ -770,15 +835,25 @@ function Properties() {
                   value={length(walls(l).find((w) => w.id === e.host)!) * e.u}
                   onChange={(v) => change('u', v / length(walls(l).find((w) => w.id === e.host)!))}
                 />
-                {e.type === 'door' && (
-                  <>
-                    <Check name="Flip swing" value={e.flip} onChange={(v) => change('flip', v)} />
-                    <Check
-                      name="Reverse hinge"
-                      value={e.reverse}
-                      onChange={(v) => change('reverse', v)}
-                    />
-                  </>
+                {((operable(e) && e.style !== 'pocket') || e.style === 'bay') && (
+                  <Check
+                    name={
+                      e.style === 'bay'
+                        ? 'Flip projection'
+                        : e.style === 'sliding'
+                          ? 'Swap tracks'
+                          : 'Flip swing'
+                    }
+                    value={e.flip}
+                    onChange={(v) => change('flip', v)}
+                  />
+                )}
+                {operable(e) && !['double', 'casement'].includes(e.style) && (
+                  <Check
+                    name={['sliding', 'pocket'].includes(e.style) ? 'Reverse slide' : 'Reverse hinge'}
+                    value={e.reverse}
+                    onChange={(v) => change('reverse', v)}
+                  />
                 )}
               </>
             )}
@@ -1290,7 +1365,9 @@ function Envelope() {
         </div>
       ))}
       <p>
-        {tr('Glazing by orientation, including sliding and glass doors. Inferred from room boundaries.')}
+        {tr(
+          'Glazing by orientation, including glazed doors. Based on rough openings and room boundaries.',
+        )}
       </p>
       <h4>{tr('Heat flow scenario')}</h4>
       <Range name="Wall U" min={0.1} max={4} step={0.05} unit=" W/m²K" value={uWall} onChange={wall} />

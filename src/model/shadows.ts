@@ -1,6 +1,7 @@
+import { openingSolids } from './openings'
 import { ceiling, lining } from './ceilings'
 import { type P, type Project, type Level, walls, openings, elevation } from './schema'
-import { add, angle, bounds, box, footprint, geometry, lerp, rad, rot, wallPrisms } from './geometry'
+import { add, bounds, box, footprint, geometry, lerp, rad, rot, wallPrisms } from './geometry'
 import { roofHeight, roofPanels } from './roofs'
 import { slices } from './drawings'
 import { interior } from './analysis'
@@ -42,29 +43,12 @@ export function obstructions(p: Project, l: Level) {
     if (index === p.levels.length - 1 && !level.entities.some((e) => e.type === 'roof'))
       for (const room of interior(level)) prism(room.poly, top, 0)
     for (const w of walls(level)) {
-      const a = angle(w.a, w.b)
-      const part = (origin: P, x: number, z: number, width: number, height: number, d = w.t) => {
-        prism([box(add(origin, rot([x, 0], a)), width, d, a / rad)], base + z, height)
-      }
       for (const v of wallPrisms(level, w)) prism([v.ring], base + v.z - v.h / 2, v.h)
-      for (const o of openings(level, w.id)) {
-        const c = lerp(w.a, w.b, o.u),
-          f = o.frame
-        if (o.type === 'door' && !['sliding', 'glass'].includes(o.style)) {
-          part(c, 0, o.z, o.w, o.h)
-          continue
+      for (const o of openings(level, w.id))
+        for (const piece of openingSolids(o, w)) {
+          if (piece.role !== 'glass' && piece.role !== 'handle')
+            prism([piece.ring], base + piece.base, piece.h)
         }
-        const n =
-          o.style === 'curtain'
-            ? Math.min(60, Math.ceil(o.w / 1.32))
-            : ['sliding', 'casement', 'ribbon'].includes(o.style)
-              ? 2
-              : 1
-        for (let j = 0; j <= n; j++) part(c, (o.w - f) * (j / n - 0.5), o.z, f, o.h, w.t * 0.92)
-        for (const y of [0, o.h - f]) part(c, 0, o.z + y, o.w, f, w.t * 0.94)
-        if (o.style === 'ribbon' || o.style === 'casement')
-          part(c, 0, o.z + o.h * 0.7 - f / 2, o.w, f, w.t * 0.89)
-      }
     }
     for (const e of level.entities) {
       if (e.type === 'roof') {

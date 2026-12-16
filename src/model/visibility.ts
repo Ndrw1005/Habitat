@@ -155,3 +155,23 @@ export function visibleFaces(faces: Face[], cut?: number) {
   }
   return result
 }
+
+// A wall is split into jambs, heads and sills in 3D. Rejoin adjacent
+// coplanar surfaces so their construction seams do not print as outlines.
+export function joinWallFaces(faces: Face[]) {
+  const groups = new Map<string, Face[]>()
+  for (const f of faces) {
+    const key = f.plane!.map((v) => Math.round(v * 1e4)).join(',')
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(f)
+  }
+  return [...groups.values()].flatMap((group) => {
+    if (group.length < 2) return group
+    const [first, ...rest] = group
+    try {
+      return split(prepare(first, 0), pc.union([first.points], ...rest.map((f) => [f.points])))
+    } catch {
+      return group
+    }
+  })
+}

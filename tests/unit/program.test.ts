@@ -64,7 +64,7 @@ test('CSV keeps signed variances numeric and escapes formula-like labels', () =>
   const { p, west } = house()
   west.name = '=A1'
   const lines = schedules(p).split('\r\n')
-  expect(lines.every((line) => line.split('","').length === 16)).toBe(true)
+  expect(lines.every((line) => line.split('","').length === 21)).toBe(true)
   expect(lines[1]).toContain('"\'=A1"')
   expect(lines[1]).toContain('"17.000","-2.560","2"')
   const raw = structuredClone(p)

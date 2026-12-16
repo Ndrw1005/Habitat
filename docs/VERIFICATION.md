@@ -1,5 +1,9 @@
 # Verification report
 
+## Presentation boards · 16 December 2026
+
+[The deployment of cf533a4](https://github.com/Ndrw1005/Habitat/actions/runs/49770947187) passed. Verified 14 public assets totaling 1,605,165 bytes. The local suite passed 91 unit tests and 41 production Chrome workflows. Seven public Chrome workflows passed, covering the board editor, narrow Chinese layout, saved-set exports, missing levels, schedule paging, offline use and project library transfer. To repeat, use `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test board.spec.ts book.spec.ts production transfer`.
+
 ## Saved drawing sets · 16 December 2026
 
 [GitHub deployed a02d070](https://github.com/Ndrw1005/Habitat/actions/runs/49768985598) after all three groups passed. The public asset check matched 14 files totaling 1,584,490 bytes. Five Chrome workflows passed live, including ZIP entry names and embedded graphics, PNG dimensions, PDF pagination, native import, level repair in Traditional Chinese, schedule continuation, library transfer and an offline reload with GLB export. The 36-frame WebGL sample averaged 33 ms in this run. Earlier results varied with load. Repeat with `HABITAT_URL=https://ndrw1005.github.io/Habitat/ npx playwright test book.spec.ts production transfer`. The local suite passed 88 unit tests and 39 production Chrome workflows. WebKit and Firefox each passed the saved-set round trip, missing level repair and new elevation workflow. PDF generation was exercised in Chrome only.
