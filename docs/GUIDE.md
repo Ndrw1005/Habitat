@@ -55,6 +55,16 @@ This is optional per level. It can change slab outlines, room areas and material
 
 ![Workshop with oblique corners and two different wall finishes](gallery/oblique.png)
 
+### Fit branches and continuous walls
+
+Open [Cedar Reading House](examples/Cedar-Reading-House.habitat) or choose it in the project collection. Its three reading spaces share a timber Y junction. The other end of each dividing wall meets an uninterrupted exterior wall. In **Inspect → Current level**, turn **Fit branch walls** off and back on under **Miter wall corners**. Select a partition, press F, zoom in at the joint and compare both settings. The same cuts appear in the 3D model and exports.
+
+![Reading house plan and fitted branches](gallery/reading-plan.png)
+
+For a new T, snap a wall end onto another wall's centerline. For a Y or crossing node, draw the individual arms from the same endpoint. Keep the heights equal. Two continuous walls that cross without endpoints do not form a fitted node. A very acute angle, a short piece, unequal heights or an opening too close to the cut can leave a square end. Branch fitting is optional per level and remains off in earlier designs.
+
+![Cedar Reading House with the butterfly roof](gallery/reading-house.png)
+
 ### Precision and shape
 
 The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.

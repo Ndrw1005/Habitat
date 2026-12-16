@@ -41,7 +41,7 @@ test('cover every built-in finish, item, roof and opening, preserving renamed ma
   expect(materialName('custom', palette.oak)).toBe('White oak')
 })
 
-test('localize all six new examples and keep saved model data unchanged on a language switch', () => {
+test('localize all new examples and keep saved model data unchanged on a language switch', () => {
   for (const sample of samples) {
     setLanguage('en')
     const source = sample()

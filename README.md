@@ -44,9 +44,10 @@ Each project opens as a new copy. Choose **Projects → Import .habitat** to ope
 | [Foundry Loft](docs/examples/Foundry-Loft.habitat) | 2 | 190.49 m² | Tall studio and mezzanine |
 | [Hillside Residence](docs/examples/Hillside.habitat) | 3 | 400.44 m² | Lower ground, double-height living and a bedroom gallery |
 | [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
+| [Cedar Reading House](docs/examples/Cedar-Reading-House.habitat) | 1 | 155.90 m² | Three-way timber junction, angled partitions and a folded roof |
 | [Inlet Gallery](docs/examples/Inlet-Gallery.habitat) | 1 | 142.41 m² | Gallery proportions and enclosure |
 
-The last two designs are also adjustable generators under New project. For a focused exercise, try the [oblique workshop](docs/examples/Oblique-workshop.habitat) with [mitered walls](docs/gallery/oblique.png). The [collection measurements](docs/examples/collection.json) are calculated from exported models.
+Orchard Pavilion and Inlet Gallery are also adjustable generators under New project. For a focused exercise, try the [oblique workshop](docs/examples/Oblique-workshop.habitat) with [mitered walls](docs/gallery/oblique.png). The [collection measurements](docs/examples/collection.json) are calculated from exported models.
 
 ![Hillside Residence in June](docs/examples/Hillside-June.png)
 

@@ -2,7 +2,7 @@ import { tr, isComposing, matchesLabel, isChinese } from '../locale'
 import { unplacedRooms } from '../model/roomLinks'
 import { roomName, materialName } from '../locale/names'
 import { qualityOptions } from '../scene/quality'
-import { jointCount } from '../model/junctions'
+import { jointCount, branchCount } from '../model/junctions'
 import { FinishChip } from './Finish'
 import { ceiling, maxCeilingHeight } from '../model/ceilings'
 import { linkedCut, makeCut } from '../model/links'
@@ -529,6 +529,16 @@ function Properties() {
             value={!!l.miter}
             onChange={(miter) => update({ ...l, miter })}
           />
+          {l.miter && (
+            <Check
+              name="Fit branch walls"
+              value={!!l.fitBranches}
+              onChange={(fitBranches) => update({ ...l, fitBranches })}
+            />
+          )}
+          {l.miter && l.fitBranches && (
+            <p className="jointHint">{tr('Branch junctions fitted · {n}', { n: branchCount(l) })}</p>
+          )}
           {l.miter && (
             <p className="jointHint">
               {jointCount(l)}{' '}

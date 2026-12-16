@@ -1,3 +1,4 @@
+import { readingHouse } from './reading'
 import { gallery, orchard } from './generators'
 import { blank, makeWall, makeItem, makeOpening, makeRoof } from './catalog'
 import { uid, type RoomFunction, type Wall, type Kind, type Opening, type Roof } from './schema'
@@ -463,7 +464,7 @@ function hillside() {
   roof(-7, 0.5, 7, 8, 'lime', 0.3, 0.64)
   return p
 }
-export const samples = [courtyard, cabin, loft, hillside, orchard, gallery]
+export const samples = [courtyard, cabin, loft, hillside, orchard, gallery, readingHouse]
 export const titles = [
   'Courtyard House',
   'Pine Cabin',
@@ -471,4 +472,5 @@ export const titles = [
   'Hillside Residence',
   'Orchard Pavilion',
   'Inlet Gallery',
+  'Cedar Reading House',
 ]

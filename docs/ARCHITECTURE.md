@@ -8,7 +8,7 @@ The application uses React, TypeScript, Zustand, SVG and Three.js. Vite builds r
 |---|---|
 | locale/ | English source messages, Taiwan Traditional Chinese catalogue, browser preference, template names and fixed-width sheet typography |
 | model/schema.ts | Zod version 1 decoder and discriminated entities |
-| model/catalog.ts, examples.ts, generators.ts | Parametric object defaults, materials and six editable designs |
+| model/catalog.ts, examples.ts, generators.ts | Parametric object defaults, materials and seven editable designs |
 | model/geometry.ts | Projection, cuts, polygons, enclosure discovery and area |
 | model/operations.ts, links.ts | Validated transformations, dependent stair cuts, splitting and duplication |
 | model/analysis.ts, envelope.ts | Area, facade classification, double-height volume and diagnostics |
@@ -43,6 +43,10 @@ Walls are divided into sill, header and full-height spans so openings are true h
 - The window table tests the center in half-hour bins against other same-story wall centerlines. Both directions of a window are considered and obstructing walls are opaque. Floor exposure uses a separate worker. The worker projects the faces of opaque wall segments, door panels, glazing frames, roof panels, skylight frames, upper slabs, fins and selected solids onto the study plane at every sunlit hourly midpoint. Scanline spans fill a shadow mask with even-odd parity for holes. Cell centers inside room polygons accumulate unshaded hours. The grid spacing is at least 0.2 m, bounded by the longer dimension divided by 108 and a target of 5,000 cells. The top floor receives a flat ceiling if it has no roof. A partial roof leaves the rest exposed. The map excludes geometry on lower stories, terrain, planting, furniture, external context, glass transmittance, reflections, diffuse skylight and weather. The orientation comparison reuses the faces for March 22, June 21 and December 21 at eight north angles. These estimates measure geometric exposure only.
 - The site is a polygon on a tilted plane. Slope and aspect determine an elevation gradient, with a small offset below the zero datum. Terrain rendering removes below-grade slab footprints. The model has no terrain survey, graded pads or cut-and-fill solver. A roof has a local coordinate frame, pitch, overhang and optional rectangular aperture. A clipping pass subdivides each pitched panel into opaque, frame and glazing polygons. Stair symbols, section solids, 3D treads and walk samples use the same layout routine.
 - Diagnostics are heuristics. They cover free wall endpoints, openings near junctions, selected furniture overlaps and stairs above 210 mm rise or below 220 mm run, landing mismatches and slab conflicts. These thresholds are design prompts, independent of any local code. They do not establish safe circulation.
+
+### Optional branch fitting
+
+With both miter and fitBranches enabled, a terminating partition intersects the near face of one continuous host. Its two trim distances are resolved independently. The projected width reduces the covered host finish on the appropriate side. For a shared endpoint of three or more arms, sort outward rays by angle, intersect consecutive offset face lines and add the common center to each ring. All wedges must pass the span, height and opening tests before applying a node. Earcut triangulates the resulting four to six vertex profiles, including concave seams. Quantities account for both skew and inset. Free wall caps remain outside the face estimate. Coincident overlapping branches can still double-count hidden surfaces.
 
 ## Room identity and planning
 

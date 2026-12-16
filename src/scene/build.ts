@@ -161,13 +161,14 @@ export function build(p: Project, s: Options) {
       uv: number[] = [],
       reverse: number[] = [],
       reverseUV: number[] = []
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4
-      const side = i === 2 && mat !== back
+    for (let i = 0; i < profile.length; i++) {
+      const j = (i + 1) % profile.length
+      const longitudinal = profile[i][1] === profile[j][1]
+      const side = longitudinal && profile[i][1] > 0 && mat !== back
       const vertices = side ? reverse : body,
         coords = side ? reverseUV : uv
       const u = (k: number) =>
-        i % 2 === 0
+        longitudinal
           ? (i === 0 ? 1 : -1) * profile[k][0]
           : Math.hypot(profile[i][0] - profile[k][0], profile[i][1] - profile[k][1])
       for (const v of [bottom[i], top[i], top[j], bottom[i], top[j], bottom[j]]) {
@@ -175,22 +176,16 @@ export function build(p: Project, s: Options) {
         coords.push(u(v === bottom[i] || v === top[i] ? i : j), v[1])
       }
     }
-    for (const v of [
-      top[0],
-      top[2],
-      top[1],
-      top[0],
-      top[3],
-      top[2],
-      bottom[0],
-      bottom[1],
-      bottom[2],
-      bottom[0],
-      bottom[2],
-      bottom[3],
-    ]) {
-      body.push(...v)
-      uv.push(v[0], v[2])
+    // Multiway seams can be concave at either end.
+    const triangles2d = earcut(profile.flat())
+    for (let i = 0; i < triangles2d.length; i += 3) {
+      const a = triangles2d[i],
+        b = triangles2d[i + 1],
+        c = triangles2d[i + 2]
+      for (const v of [top[a], top[c], top[b], bottom[a], bottom[b], bottom[c]]) {
+        body.push(...v)
+        uv.push(v[0], v[2])
+      }
     }
     triangles(body, mat, uv)
     triangles(reverse, back, reverseUV)

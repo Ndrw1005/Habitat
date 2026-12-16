@@ -75,9 +75,15 @@ export function metrics(p: Project) {
         if (o.type === 'window') glazing += o.h * o.w
       }
       const cut = l.miter ? joints(l).get(w.id) : undefined
-      const adjust = ((cut?.start ?? 0) - (cut?.end ?? 0)) * wallHeight(l, w)
-      count(w.mat, a + adjust - holes)
-      count(w.back || w.mat, a - adjust - holes)
+      const skew = (cut?.start?.skew ?? 0) - (cut?.end?.skew ?? 0)
+      const trim = (cut?.start?.inset ?? 0) + (cut?.end?.inset ?? 0)
+      const face = (i: number) =>
+        Math.max(
+          0,
+          a + ((i ? -skew : skew) - trim - (cut?.covered?.[i] ?? 0)) * wallHeight(l, w) - holes,
+        )
+      count(w.mat, face(0))
+      count(w.back || w.mat, face(1))
     }
   }
   const footprint = totalArea(union(p.levels.flatMap((l) => geometry(l).slab)))

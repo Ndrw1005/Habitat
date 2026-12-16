@@ -66,6 +66,7 @@ export function compareProjects(before: Project, after: Project) {
       left &&
       right &&
       (!!left.miter !== !!right.miter ||
+        !!left.fitBranches !== !!right.fitBranches ||
         left.height !== right.height ||
         left.slab !== right.slab ||
         left.name !== right.name ||

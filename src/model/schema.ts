@@ -128,6 +128,7 @@ const level = z.object({
   height: positive.min(0.5).max(100),
   slab: positive.max(2),
   miter: z.boolean().optional(),
+  fitBranches: z.boolean().optional(),
   entities: z.array(entity).max(5000),
 })
 const surface = z.object({

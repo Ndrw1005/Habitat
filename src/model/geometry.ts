@@ -68,12 +68,14 @@ function wallProfile(w: Wall, left: number, right: number, joint?: Joint): P[] {
   const half = length(w) / 2
   const a = joint?.start,
     b = joint?.end
-  return [
-    [a === undefined ? left : -half - a, -d],
-    [b === undefined ? right : half - b, -d],
-    [b === undefined ? right : half + b, d],
-    [a === undefined ? left : -half + a, d],
+  const shape: P[] = [
+    [a ? -half + a.inset - a.skew : left, -d],
+    [b ? half - b.inset - b.skew : right, -d],
   ]
+  if (b?.hub) shape.push([half, 0])
+  shape.push([b ? half - b.inset + b.skew : right, d], [a ? -half + a.inset + a.skew : left, d])
+  if (a?.hub) shape.push([-half, 0])
+  return shape
 }
 function toPlan(w: Wall, profile: P[]) {
   const mid = lerp(w.a, w.b),

@@ -149,3 +149,9 @@ Local release check passed all 60 unit tests and 31 Chrome production workflows 
 ## Room program and enclosure identity · 16 December 2026
 
 Added room tracking across structural edits, an opt-out pin, unplaced label review and reassignment, function and area targets, color plans, interactive same-level door diagrams and program schedules. New fields are optional. The three browser workflows exercise dragging a partition across its label, restoring a detached room, undo and redo, native backup, SVG, CSV, printed schedule content and a narrow Chinese interface with imperial targets. The unit suite now has 69 tests. To regenerate the visual references use `RECORD=1 npx playwright test program`. See the guide for the distinction between door connectivity and floor clearance.
+
+## Fitted branches and Cedar Reading House · 16 December 2026
+
+[Room program d71a75b deployed successfully](https://github.com/Ndrw1005/Habitat/actions/runs/49741261995). The public check verified 13 assets. Added opt-in branch trimming on continuous walls and shared T, Y and crossing nodes. Wall profiles are shared by the floor plan, slab calculations, section cuts, 3D, DXF and GLB. The seventh editable example, Cedar Reading House, has a mixed-thickness hub, three angled terminations, pocket doors and a skylight. The example exports without geometry diagnostics or GLB validator warnings. Reproduce its backup and captures with RECORD=1 npx playwright test reading.
+
+The branch release passed all 75 unit tests and 35 production Chrome workflows. Next priorities are exterior grade projection and drawing controls. Preserve bilingual UI coverage and the signed wall-face matching regressions.

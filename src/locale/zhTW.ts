@@ -971,4 +971,12 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Variance (m2)': '面積差額（平方公尺）',
   'Room label needs placement. Review it in Room program.':
     '有房間標籤需要重新放置。請在「空間計畫」中檢視。',
+  'Fit branch walls': '修整分支牆面',
+  'Branch junctions fitted · {n}': '已修整分支接點 · {n}',
+  'Cedar Reading House': '杉木閱讀館',
+  'Three reading rooms meet under a folded zinc roof. Angled timber partitions frame a shared entrance, while a long roof light brings the sky to the quiet tables.':
+    '三個閱讀空間在折面鋅板屋頂下交會。斜向木隔牆圍出共用入口，長形天窗將天光引至靜謐的閱讀桌。',
+  'Quiet reading': '靜讀區',
+  'Book club': '共讀區',
+  'Welcome hall': '迎賓廳',
 }
