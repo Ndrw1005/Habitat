@@ -90,6 +90,16 @@ For the 1,000-seat layout, the target 2.03 m above the floor has 746 clear rays 
 
 The study tests a single ray per chair regardless of its facing direction. It includes wall solids, opaque opening parts, furniture, columns, decks, beams, railings, screen slats and stair treads on that level. Some objects use solid outer bounds. It omits roofs, ceilings, other floors, vegetation, lighting fixtures, pergolas, stair handrails and transparent panes. It cannot assess posture, field of view, comfort, accessibility or regulatory compliance.
 
+### Lay out windows across floors
+
+Select a wall and choose **Inspect → Window array**. Choose equal bays, alternating widths or narrow ends. The count is the number of potential bays on each floor. The glazing slider controls rough opening width relative to each bay. Minimum pier reserves a strip of solid wall between openings. Set sill and height, choose a window type and assign a frame finish and glazing. Verify the dimensions after changing to or from clerestory.
+
+![Preview of alternating window widths above an entrance](gallery/facade.png)
+
+**Align matching levels** includes other floors with a single wall matching both selected endpoints within 1 mm, in either direction. Overlapping partial spans and split walls do not qualify. Scroll the elevation list to review each level. Green indicates a new window. Select its number or click the preview to leave it out. A dashed frame marks that choice. Changing the bay count clears manual omissions. Orange bays have a conflict or insufficient space. Existing doors and windows stay in place.
+
+**Insert windows** applies the visible choices in a single undo step. The openings are independent after insertion. Check the real model for projection direction, clashes and clearances. The window-to-wall percentage includes existing and proposed window rough openings divided by the length times height of the walls in the preview. It excludes doors. The pier setting is a layout parameter and makes no structural assessment.
+
 ### Coordinate walls across floors
 
 Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](gallery/layout-grid.png) over the active level. **Fit to wall axes** initializes an unrotated rectangle from the extreme wall endpoints. With no walls, the starting rectangle is 12 × 10 m. Set the A1 coordinates and rotation. Positive rotation turns clockwise on the plan.

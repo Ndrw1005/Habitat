@@ -52,7 +52,8 @@ import { uid, type Project, fmt } from '../model/schema'
 import { samples, titles } from '../model/examples'
 import { initial, generate, type Generator } from '../model/generators'
 import { metrics } from '../model/analysis'
-import { blank, makeOpening } from '../model/catalog'
+import { Facade } from './Facade'
+import { blank } from '../model/catalog'
 import {
   archive,
   allProjects,
@@ -64,7 +65,7 @@ import {
   type RecordData,
 } from '../io/storage'
 import { newLevel } from '../model/operations'
-import { length, bounds, footprint } from '../model/geometry'
+import { bounds, footprint } from '../model/geometry'
 import { download } from '../io/download'
 import { active } from '../scene/viewport'
 import { Drawing } from './Drawing'
@@ -742,38 +743,6 @@ function PatternDialog() {
         }}
       >
         {tr('Add')} {copies.length} {copies.length === 1 ? tr('object') : tr('objects')}
-      </button>
-    </>
-  )
-}
-function Facade() {
-  const [count, n] = useState(3),
-    [ratio, r] = useState(0.68)
-  const { p, i, sel } = get(),
-    w = p.levels[i].entities.find((e) => sel.includes(e.id))
-  if (w?.type !== 'wall') return null
-  const width = (length(w) / count) * ratio
-  return (
-    <>
-      <Range name="Windows" value={count} min={1} max={20} onChange={n} />
-      <Range name="Bay glazing fraction" value={ratio} min={0.15} max={0.92} step={0.01} onChange={r} />
-      <p>
-        {count} {tr('editable windows ·')} {fmt(width, p.units)} {tr('each')}
-      </p>
-      <button
-        className="wide primary"
-        onClick={() => {
-          if (
-            addEntities(
-              Array.from({ length: count }, (_, j) =>
-                makeOpening(w.id, (j + 0.5) / count, 'window', { w: width }),
-              ),
-            )
-          )
-            close()
-        }}
-      >
-        {tr('Insert windows')}
       </button>
     </>
   )

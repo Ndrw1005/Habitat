@@ -1580,29 +1580,29 @@ dialog h4 {
   background: var(--light);
   color: var(--deep);
 }
-.facade {
+.facadeMetric {
   display: flex;
   gap: 11px;
   align-items: center;
   font-size: 11px;
   margin: 10px 0;
 }
-.facade span {
+.facadeMetric span {
   width: 12px;
 }
-.facade div {
+.facadeMetric div {
   flex: 1;
   background: var(--line);
   height: 5px;
   border-radius: 3px;
 }
-.facade i {
+.facadeMetric i {
   background: var(--acc);
   display: block;
   height: 100%;
   border-radius: 3px;
 }
-.facade b {
+.facadeMetric b {
   min-width: 55px;
   text-align: right;
   font-weight: 500;
@@ -3829,5 +3829,118 @@ dialog.sight {
   }
   .sightTop {
     top: 18px;
+  }
+}
+
+dialog.facade {
+  width: min(990px, 96vw);
+  max-height: 94dvh;
+}
+.bayLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 278px;
+  gap: 28px;
+}
+.bayLayout p,
+.bayRow > div:first-child {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.6;
+}
+.bayLayout .field select {
+  text-transform: none;
+}
+.bayPreview {
+  min-width: 0;
+}
+.baySummary {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.baySummary div {
+  display: flex;
+  flex-direction: column;
+  color: var(--dim);
+  font-size: 11px;
+  gap: 3px;
+}
+.baySummary b {
+  font: 700 21px Manrope;
+  color: var(--ink);
+  letter-spacing: -0.6px;
+}
+.bayStack {
+  max-height: 47dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.bayRow {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bayRow > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding-bottom: 6px;
+}
+.bayRow b {
+  color: var(--ink);
+}
+.bayRow svg {
+  display: block;
+  background: #f4f4ee;
+  width: 100%;
+  max-height: 235px;
+}
+.bayRow small {
+  display: block;
+  color: var(--deep);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.baySwitches {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+.baySwitches button {
+  background: var(--bg);
+  padding: 5px 7px;
+  min-width: 25px;
+  font-size: 11px;
+}
+.baySwitches button[aria-pressed='true'] {
+  background: #dcefe8;
+  color: #155548;
+}
+.baySwitches button:disabled {
+  color: var(--deep);
+  opacity: 1;
+  background: var(--light);
+}
+@media (max-width: 740px) {
+  dialog.facade > div {
+    padding: 15px;
+  }
+  .bayLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .baySummary {
+    gap: 6px;
+  }
+  .baySummary b {
+    font-size: 17px;
+  }
+  .bayStack {
+    max-height: 35dvh;
   }
 }

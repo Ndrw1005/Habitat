@@ -1528,7 +1528,7 @@ function Envelope() {
         <b>{round(m.ratio * 100, 1)}%</b>
       </div>
       {values.map((side, i) => (
-        <div key={i} className="facade">
+        <div key={i} className="facadeMetric">
           <span>{['N', 'E', 'S', 'W'][i]}</span>
           <div>
             <i style={{ width: (100 * side.glazed) / (side.area || 1) + '%' }} />
