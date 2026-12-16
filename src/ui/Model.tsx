@@ -2,7 +2,7 @@ import { bounds, footprint } from '../model/geometry'
 import { pointstr } from './Drawing'
 import { boundary } from '../model/site'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Scan, Footprints, Box, Layers3, Camera, House } from 'lucide-react'
+import { Scan, Focus, Building2, Footprints, Box, Layers3, Camera, House } from 'lucide-react'
 import { useStore, set, notify, startWalk } from '../store'
 import type { Project } from '../model/schema'
 import { Viewport } from '../scene/viewport'
@@ -43,9 +43,20 @@ export function Model({ hero }: { hero?: Project }) {
           <div className="viewbar">
             {!s.walking && (
               <>
-                <button title="Fit model (F)" onClick={() => view.current?.home()}>
+                <button
+                  title={s.sel.length ? 'Fit whole site' : 'Fit model (F)'}
+                  onClick={() => view.current?.home()}
+                >
                   <Scan />
                 </button>
+                <button title="Frame building" onClick={() => view.current?.frame()}>
+                  <Building2 />
+                </button>
+                {s.sel.length > 0 && (
+                  <button title="Frame selection (F)" onClick={() => view.current?.frame(true)}>
+                    <Focus />
+                  </button>
+                )}
                 <button
                   title="Toggle orthographic"
                   className={s.ortho ? 'active' : ''}

@@ -1,0 +1,544 @@
+{
+  "version": 1,
+  "id": "2846bb87-c9f5-47d5-9246-03992dc63071",
+  "name": "Oblique workshop",
+  "units": "m",
+  "levels": [
+    {
+      "id": "06564282-ba80-496d-a79e-146bb9e3cbd1",
+      "name": "Ground floor",
+      "height": 3.2,
+      "slab": 0.2,
+      "miter": true,
+      "entities": [
+        {
+          "id": "5d0bcb53-5c73-4be4-9d3c-08e1842cb35e",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -4,
+            -2
+          ],
+          "b": [
+            3,
+            -2
+          ],
+          "t": 0.15,
+          "back": "teak",
+          "h": 0
+        },
+        {
+          "id": "56ad66c9-a637-420c-bd49-c79457880494",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            3,
+            -2
+          ],
+          "b": [
+            5,
+            2
+          ],
+          "t": 0.2,
+          "back": "teak",
+          "h": 0
+        },
+        {
+          "id": "f25a22cb-f9c4-4a9e-be75-8ee67d1a87c8",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            5,
+            2
+          ],
+          "b": [
+            -2,
+            4
+          ],
+          "t": 0.25,
+          "back": "teak",
+          "h": 0
+        },
+        {
+          "id": "0a75e95d-f509-4b3d-b323-7e4a2c6e4aef",
+          "name": "Wall",
+          "mat": "lime",
+          "type": "wall",
+          "a": [
+            -2,
+            4
+          ],
+          "b": [
+            -4,
+            -2
+          ],
+          "t": 0.30000000000000004,
+          "back": "teak",
+          "h": 0
+        },
+        {
+          "id": "957a02e5-c8cd-4654-94e7-3657f9a5cf25",
+          "name": "Door",
+          "mat": "oak",
+          "type": "door",
+          "host": "5d0bcb53-5c73-4be4-9d3c-08e1842cb35e",
+          "u": 0.5,
+          "w": 0.95,
+          "h": 2.2,
+          "z": 0,
+          "style": "single",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        },
+        {
+          "id": "14aceb27-d9cd-4aa0-9ed0-d4e07d80564c",
+          "name": "Window",
+          "mat": "coal",
+          "type": "window",
+          "host": "f25a22cb-f9c4-4a9e-be75-8ee67d1a87c8",
+          "u": 0.5,
+          "w": 1.8,
+          "h": 1.55,
+          "z": 0.85,
+          "style": "fixed",
+          "flip": false,
+          "reverse": false,
+          "frame": 0.055
+        }
+      ]
+    }
+  ],
+  "base": 0,
+  "site": {
+    "w": 30,
+    "d": 24,
+    "slope": 0,
+    "north": 0,
+    "latitude": 25,
+    "mat": "lawn"
+  },
+  "sun": {
+    "day": 90,
+    "time": 15,
+    "sky": "Clear",
+    "exposure": 1
+  },
+  "materials": {
+    "lime": {
+      "name": "Lime plaster",
+      "color": "#eeeae0",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "chalk": {
+      "name": "Porcelain",
+      "color": "#faf9f6",
+      "texture": "plain",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "sand": {
+      "name": "Travertine",
+      "color": "#d4c3aa",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cement": {
+      "name": "Cast concrete",
+      "color": "#b9b7ae",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ash": {
+      "name": "Ash concrete",
+      "color": "#88847f",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "brick": {
+      "name": "Fired brick",
+      "color": "#ab6346",
+      "texture": "brick",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "coal": {
+      "name": "Graphite",
+      "color": "#383a39",
+      "texture": "metal",
+      "rough": 0.48,
+      "metal": 0.33,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "zinc": {
+      "name": "Zinc",
+      "color": "#757876",
+      "texture": "metal",
+      "rough": 0.4,
+      "metal": 0.5,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "oak": {
+      "name": "White oak",
+      "color": "#d0a171",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "cedar": {
+      "name": "Red cedar",
+      "color": "#ac6037",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "teak": {
+      "name": "Teak",
+      "color": "#995e35",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "walnut": {
+      "name": "Black walnut",
+      "color": "#66432d",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "birch": {
+      "name": "Birch ply",
+      "color": "#e3c296",
+      "texture": "wood",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "clay": {
+      "name": "Terracotta",
+      "color": "#b55539",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "slate": {
+      "name": "Basalt",
+      "color": "#48494a",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "tile": {
+      "name": "Limestone tile",
+      "color": "#dfd7c7",
+      "texture": "tile",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "linen": {
+      "name": "Oat linen",
+      "color": "#dbcfbc",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "olive": {
+      "name": "Olive wool",
+      "color": "#727553",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rust": {
+      "name": "Paprika",
+      "color": "#bb563c",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "ink": {
+      "name": "Midnight",
+      "color": "#34424e",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "glass": {
+      "name": "Smoke glass",
+      "color": "#859b99",
+      "texture": "plain",
+      "rough": 0.15,
+      "metal": 0.15,
+      "opacity": 0.39,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "water": {
+      "name": "Water",
+      "color": "#6bacaf",
+      "texture": "water",
+      "rough": 0.22,
+      "metal": 0.1,
+      "opacity": 0.86,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "lawn": {
+      "name": "Meadow",
+      "color": "#99a271",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "gravel": {
+      "name": "Pale gravel",
+      "color": "#d8cfbb",
+      "texture": "concrete",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "leaf": {
+      "name": "Laurel",
+      "color": "#627243",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "spruce": {
+      "name": "Juniper",
+      "color": "#384f39",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "moss": {
+      "name": "Moss",
+      "color": "#899439",
+      "texture": "grass",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "earth": {
+      "name": "Umber",
+      "color": "#876b50",
+      "texture": "stone",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "carrara": {
+      "name": "Carrara marble",
+      "color": "#e7e3de",
+      "texture": "marble",
+      "rough": 0.31,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "verde": {
+      "name": "Green marble",
+      "color": "#395951",
+      "texture": "marble",
+      "rough": 0.29,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "aggregate": {
+      "name": "Exposed aggregate",
+      "color": "#a9a193",
+      "texture": "gravel",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "granite": {
+      "name": "Flamed granite",
+      "color": "#63605c",
+      "texture": "granite",
+      "rough": 0.58,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "opal": {
+      "name": "Terrazzo",
+      "color": "#e5ddd2",
+      "texture": "terrazzo",
+      "rough": 0.4,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "rose": {
+      "name": "Rose terrazzo",
+      "color": "#ba7969",
+      "texture": "terrazzo",
+      "rough": 0.55,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "roofslate": {
+      "name": "Slate shingles",
+      "color": "#47545c",
+      "texture": "slate",
+      "rough": 0.77,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "steel": {
+      "name": "Brushed steel",
+      "color": "#aeb5b7",
+      "texture": "plain",
+      "rough": 0.29,
+      "metal": 0.88,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "aluminium": {
+      "name": "Aluminium",
+      "color": "#ccd0cc",
+      "texture": "metal",
+      "rough": 0.34,
+      "metal": 0.75,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "copper": {
+      "name": "Weathered copper",
+      "color": "#50827a",
+      "texture": "metal",
+      "rough": 0.59,
+      "metal": 0.55,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "smoke": {
+      "name": "Bronze glazing",
+      "color": "#80593a",
+      "texture": "plain",
+      "rough": 0.14,
+      "metal": 0.28,
+      "opacity": 0.42,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "indigo": {
+      "name": "Indigo twill",
+      "color": "#2e4867",
+      "texture": "fabric",
+      "rough": 0.84,
+      "metal": 0,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    },
+    "bronze": {
+      "name": "Bronze",
+      "color": "#ba9157",
+      "texture": "metal",
+      "rough": 0.38,
+      "metal": 0.65,
+      "opacity": 1,
+      "scale": 2.4,
+      "angle": 0
+    }
+  },
+  "views": [],
+  "description": ""
+}

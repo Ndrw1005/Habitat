@@ -19,6 +19,8 @@ Open **Guide → Start a guided project** for an eight-step studio exercise. Eac
 7. Switch to 3D. Drag to orbit, right-drag to pan and scroll to zoom. Select an object, then drag again to translate in the horizontal plane. Move a selected opening along its host the same way. Use the bottom controls to hide roofs or isolate a story. Scene offers section clipping, exploded stories, material, clay and wireframe styles, time of day and saved perspective cameras.
 8. Open Sheets. Pick the level and drawing, adjust the title and use Export sheet SVG or Print / Save PDF. For accurate sheet proportions, use A3 landscape at 100% with browser headers and footers off. Read dimensions and scale bars on the drawing. Full-page drawings show a standard scale chosen to fit the model. Portfolio insets each use a graphic scale.
 
+In 3D, **Frame building** keeps your viewing angle and fits the visible building without terrain, trees, paths and stones. Select an object and press **F** to fit just the selection. Use the first framing button to restore a view of the entire plot. If a wall or roof obscures the selection, change the viewing angle, hide the roof or isolate a level.
+
 ## Going further
 
 ### Fit a wall corner
@@ -26,6 +28,10 @@ Open **Guide → Start a guided project** for an eight-step studio exercise. Eac
 Open **Inspect → Current level → Miter wall corners** with nothing selected. Two walls of matching height at one endpoint can meet along a cut that follows their thicknesses and angle. Straight continuations meet end to end. The displayed number counts fitted joints. A short return, sharp angle, nearby door or window, change in wall height or shared node with three or more ends may retain square ends. Check the corners in Plan and 3D after changing the geometry.
 
 This is optional per level. It can change slab outlines, room areas and material quantities. Save a snapshot first to compare alternatives.
+
+[Import this editable workshop](examples/Oblique-workshop.habitat) and turn the corner setting off and on. In 3D choose **Frame building** to center the workshop without fitting the entire site.
+
+![Workshop with oblique corners and two different wall finishes](gallery/oblique.png)
 
 ### Precision and shape
 

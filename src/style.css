@@ -2042,3 +2042,10 @@ dialog.versions:has(.comparison) {
   line-height: 1.5;
   margin: 2px 0 10px;
 }
+.viewbar {
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+}
+.viewbar button {
+  flex-shrink: 0;
+}

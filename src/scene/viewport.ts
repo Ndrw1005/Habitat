@@ -1,3 +1,4 @@
+import { boundsOf, framing } from './framing'
 import { boundary, gradeAt } from '../model/site'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -8,7 +9,7 @@ import { build, dispose, type Ref } from './build'
 import { solar } from '../model/analysis'
 import { elevation, type View, type P } from '../model/schema'
 import { clamp, rot, sub } from '../model/geometry'
-import { type State, set, select, commit } from '../store'
+import { type State, set, select, commit, notify } from '../store'
 import { shift, replaceLevel } from '../model/operations'
 export let active: Viewport | undefined
 export class Viewport {
@@ -118,6 +119,39 @@ export class Viewport {
       cam.right = y * aspect
     }
     cam.updateProjectionMatrix()
+  }
+  frame(selection = false) {
+    const { p, sel } = this.settings
+    const ids = new Set(sel)
+    const landscape = new Set(
+      p.levels.flatMap((l) =>
+        l.entities
+          .filter((e) => e.type === 'item' && ['tree', 'pine', 'stone', 'path'].includes(e.kind))
+          .map((e) => e.id),
+      ),
+    )
+    const box = boundsOf(this.model, (ref) =>
+      selection ? ids.has(ref.id) : !ref.terrain && !landscape.has(ref.id),
+    )
+    if (box.isEmpty())
+      return notify(
+        selection ? 'Select visible objects to frame.' : 'Add or reveal part of the building first.',
+      )
+    const camera = this.camera
+    const aim = camera.position.clone().sub(this.controls.target)
+    const { center, back, distance, span } = framing(box, aim, this.w / this.h, this.settings.fov)
+    this.span = span
+    this.controls.target.copy(center)
+    camera.position
+      .copy(center)
+      .addScaledVector(
+        back,
+        camera instanceof T.PerspectiveCamera ? distance : Math.max(2, box.min.distanceTo(box.max)),
+      )
+    camera.zoom = 1
+    this.projection()
+    this.controls.update()
+    this.request()
   }
   home() {
     const box = new T.Box3().setFromObject(this.model)
@@ -235,6 +269,8 @@ export class Viewport {
         this.controls.target.fromArray(s.view.target)
         this.controls.update()
       }
+    } else if (s.fit !== prev.fit && s.sel.length && !walking) {
+      this.frame(true)
     } else if (
       s.fit !== prev.fit ||
       prev.p.id !== p.id ||

@@ -21,7 +21,7 @@ type V = [number, number, number]
 type Options = Pick<State, 'i' | 'hidden' | 'roof' | 'isolated' | 'explode' | 'style' | 'sel'> & {
   walking?: boolean
 }
-export type Ref = { id: string; index: number }
+export type Ref = { id: string; index: number; terrain?: boolean }
 export function dispose(group: T.Object3D) {
   const materials = new Set<T.Material>()
   group.traverse((o) => {
@@ -47,7 +47,7 @@ export function build(p: Project, s: Options) {
     { g: T.BufferGeometry; m: T.Material; transforms: T.Matrix4[]; refs: Ref[] }
   >()
   let index = 0,
-    ref: Ref = { id: '', index },
+    ref: Ref = { id: '', index, terrain: true },
     matrix = new T.Matrix4(),
     selected = false
   const basic = new T.BoxGeometry(),

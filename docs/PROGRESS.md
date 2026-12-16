@@ -113,3 +113,7 @@ The next hosted run passed the route and 21 other tests. The first camera click 
 ## Wall junctions
 
 Added optional per-level fitted corners. Oblique walls of unequal thickness share actual face intersections. The same cut geometry reaches plan, enclosure detection, 3D, DXF, sections, sunlight projection and walking clearance. The material schedule distinguishes interior and exterior face lengths. Unsupported or unsafe ends retain square profiles. The unit suite passed 51 cases including mixed orientations, seam continuity, openings, changes of height, collinear ends and face areas. Chrome exercised undo, redo and reload on an oblique workshop and validated its GLB with zero errors or warnings.
+
+## 3D framing
+
+Frame building fits visible geometry without plot terrain and landscaping. Frame selection and the F shortcut use the matching scene object IDs, including individual transforms within instanced batches. Unit tests cover translated groups and eight bounding corners over nine viewport and lens combinations. All 53 local unit tests passed. Chrome verified a window selection, camera changes and visible editing handles, then recorded an editable workshop example and a close view of the fitted corners.
