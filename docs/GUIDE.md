@@ -174,6 +174,19 @@ Use **Cut slab above** and check again. A beam or another flight can still cross
 
 ![Upper slab and a beam above a flight](gallery/headroom.png)
 
+### Walk a route between floors
+
+Open [Hillside Residence](examples/Hillside.habitat) and choose **Study → Building routes**. A and B start in furnished rooms on opposite levels. Select **Garden floor** to see both stair flights and the path between them.
+
+![A route between the lower guest suite and the upstairs bedrooms](gallery/building-routes.png)
+
+- Use the two room menus or press **A** or **B**, select a floor and place a point on the plan. Room selection uses the closest available cell to the room label at the moment of selection. The endpoints stay fixed while you change width or furniture. If a selected point becomes blocked, place it again.
+- Green floor is reachable from A. Rust means a clear area has no connection to A. Dashed orange indicates the stair portion. Pick a route segment to see its floor. Reverse A and B to study the descent.
+- Change **Clear width**, **Stair headroom**, **Door positions** and **Include furniture**. Try 1.4 m on Hillside. The connection list reports which flights are too narrow. Select a flight to inspect the stair in plan.
+- **Walk route** follows the path in three dimensions. The minimap changes floors mid-flight. Drag or use a movement key to take control. **Export route CSV** records every segment and position in metres, cumulative 3D distance, segment clearance, assumptions and floor numbers starting at 1.
+
+The study searches an eight-neighbor grid and tests straight, L-shaped and U-shaped flights. It expects the stair to meet both levels within 20 mm and tolerates up to 80 mm of slab trim at the ends. These tolerances are modeling assumptions. The stated width combines sampled floor clearances and modeled flight widths. The overhead target applies to stairs. Wall openings use 1.95 m. Trees use their trunks. The test excludes spiral turns, handrail encroachment, gates, turning radii and human movement dynamics. It cannot determine egress, accessibility or compliance. Walk mode hides door panels for navigation even if the route calculation used their positions.
+
 ### Clear paths
 
 Open **Study → Circulation**. Set a test width, decide whether to include furnishings, then choose **Test clear paths**. Pick a green starting point A, then a destination B. Rust indicates floor disconnected from A for that width. Pick again to begin another route. Try widening a door, moving a cabinet or switching off furniture. Walk route follows a successful path in first person. Drag or use the movement keys to take control.

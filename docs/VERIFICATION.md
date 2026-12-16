@@ -1,5 +1,9 @@
 # Verification report
 
+## Layout grids and keyboard drafting · 16 December 2026
+
+Both [11c5de3](https://github.com/Ndrw1005/Habitat/actions/runs/49832558299) and [ef44fb7](https://github.com/Ndrw1005/Habitat/actions/runs/49833185636) deployed. Local production results were 133 unit tests and 53 browser workflows for grids, then 135 and 54 for keyboard points. A public asset request timed out once. The repeat check matched all 15 assets totaling 1,891,657 bytes against ef44fb7. Seven live workflows passed including keyboard points, rotated grid snapping, mobile Traditional Chinese, plan dimensions, solar gains, transfer and offline restart. Measured 16.8 ms per orbit frame over 36 frames.
+
 ## Exterior dimensions · 16 December 2026
 
 [GitHub published 38853d5](https://github.com/Ndrw1005/Habitat/actions/runs/49831260396). Passed 130 local unit cases, 51 local production workflows and all CI groups. Verified 15 public assets totaling 1,879,712 bytes and six live workflows including the dimensioned plan SVG, reloaded settings, assembled drawing sets, sunshades and offline exports. First WebGL canvas took 1,296 ms. Mean orbit frame time over 36 frames was 16.7 ms.

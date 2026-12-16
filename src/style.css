@@ -3180,3 +3180,212 @@ dialog.guides {
   height: 28px;
   justify-content: center;
 }
+
+dialog.routes {
+  width: min(1140px, 96vw);
+  max-height: 94dvh;
+}
+.routeWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  gap: 26px;
+  padding: 16px 0;
+}
+.routeDetail,
+.routeSettings,
+.endpointChoice {
+  min-width: 0;
+}
+.routeToggles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.routeToggles > button svg {
+  transform: rotate(90deg);
+}
+.endpointChoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.endpointChoice button {
+  font-size: 13px;
+  font-weight: 650;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+}
+.endpointChoice button[aria-pressed='true'] {
+  background: #194f49;
+  color: #fff;
+}
+.endpointChoice:last-child button[aria-pressed='true'] {
+  background: #b5461c;
+}
+.endpointChoice select {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 5px;
+}
+.levelTabs,
+.routeSteps {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+}
+.levelTabs {
+  margin: 11px 0 9px;
+}
+.levelTabs button {
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.levelTabs button[aria-pressed='true'] {
+  color: var(--deep);
+  background: var(--light);
+  border-color: var(--acc);
+}
+.networkPlan {
+  background: #f5f5f1;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.networkPlan svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  max-height: 45dvh;
+}
+.networkPlan[aria-busy='true'] {
+  opacity: 0.72;
+}
+.routeLegend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--dim);
+  padding: 10px 0;
+}
+.routeLegend span {
+  margin-left: auto;
+}
+.routeReadout {
+  padding: 13px 12px;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-height: 66px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+.routeReadout span {
+  display: grid;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.routeReadout b {
+  color: var(--ink);
+  font-size: 18px;
+}
+.routeSettings {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.routeSettings h4 {
+  margin: 23px 0 6px;
+}
+.routeSettings p {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.55;
+}
+.routeSteps {
+  padding-top: 9px;
+}
+.routeSteps button {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  justify-items: start;
+  justify-content: start;
+  white-space: nowrap;
+  padding: 7px 10px;
+}
+.routeSteps button span {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.routeSteps button[data-stair] {
+  color: var(--deep);
+  background: var(--light);
+  border-color: var(--light);
+}
+.routeSettings .linkStatus {
+  display: grid;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+  gap: 5px 8px;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.linkStatus svg {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.linkStatus b {
+  font-size: 12px;
+  color: #207968;
+}
+.linkStatus[data-blocked='true'] b {
+  color: var(--deep);
+}
+@media (max-width: 820px) {
+  .routeWorkspace {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .routeSettings {
+    border: 0;
+    padding: 0;
+  }
+  dialog.routes > div {
+    padding: 14px;
+  }
+  .routeLegend span {
+    margin-left: 0;
+  }
+  .routeReadout b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .routeToggles {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .routeToggles > button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .routeToggles > button svg {
+    transform: none;
+  }
+  .endpointChoice {
+    grid-column: 1;
+  }
+}

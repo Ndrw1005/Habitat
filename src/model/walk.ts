@@ -66,11 +66,16 @@ export function walkStep(p: Project, walker: Walker, move: P, eye: number): Walk
 }
 
 // Sample a clearance path by distance so playback speed is independent of grid size.
-export function guidedWalk(path: P[]) {
+export function guidedWalk(input: (Walker | P)[]) {
+  const path = input.map((node): Walker => (Array.isArray(node) ? { p: node, i: 0, z: 0 } : node))
   const distance = [0]
-  for (let i = 1; i < path.length; i++) distance.push(distance[i - 1] + dist(path[i - 1], path[i]))
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      b = path[i]
+    distance.push(distance[i - 1] + Math.hypot(dist(a.p, b.p), a.z - b.z))
+  }
   const total = distance.at(-1)!
-  function at(offset: number): P {
+  function at(offset: number): Walker {
     if (offset >= total) return path.at(-1)!
     if (offset <= 0) return path[0]
     let low = 0,
@@ -80,13 +85,16 @@ export function guidedWalk(path: P[]) {
       if (distance[mid] < offset) low = mid
       else high = mid
     }
-    return lerp(path[low], path[high], (offset - distance[low]) / (distance[high] - distance[low]))
+    const a = path[low],
+      b = path[high]
+    const f = (offset - distance[low]) / (distance[high] - distance[low])
+    return { p: lerp(a.p, b.p, f), z: a.z + (b.z - a.z) * f, i: f < 0.5 ? a.i : b.i }
   }
   return {
     total,
     pose: (offset: number) => {
-      const [x, y] = sub(at(offset + 0.72), at(offset - 0.15))
-      return { p: at(offset), yaw: Math.atan2(-x, -y) }
+      const [x, y] = sub(at(offset + 0.72).p, at(offset - 0.15).p)
+      return { ...at(offset), yaw: Math.atan2(-x, -y) }
     },
   }
 }

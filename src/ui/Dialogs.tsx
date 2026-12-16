@@ -1,6 +1,7 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
 import { OpeningRegister } from './OpeningRegister'
+import { BuildingRoutes } from './BuildingRoutes'
 import { GridEditor } from './GridEditor'
 import { Shading } from './Shading'
 import { Terrain } from './Terrain'
@@ -852,6 +853,7 @@ function Command() {
         set({ right: 'analysis', showRight: true })
       },
     ],
+    ['Building routes', () => set({ dialog: 'routes' })],
     ['Compare orientations', () => set({ dialog: 'orientation' })],
     [
       'Test clear paths',
@@ -921,6 +923,7 @@ const dialogs = {
   render: ['Presentation image', Render],
   register: ['Opening register', OpeningRegister],
   shading: ['Sunshade study', Shading],
+  routes: ['Building routes', BuildingRoutes],
   guides: ['Layout grid', GridEditor],
   terrain: ['Terrain study', Terrain],
   program: ['Room program', Program],

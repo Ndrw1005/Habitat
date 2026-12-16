@@ -348,12 +348,12 @@ function loft() {
       kitchen(1.5, -4.3)
       dining(3.52, 1.86)
       living(-2.6, 2.32)
-      item('stair', -6, -1.86, 1.2, 4.8, 3.2, 'walnut')
+      item('stair', -6, -1.38, 1.2, 4.8, 3.2, 'walnut')
       label(1, 1, 'Studio', 'cement')
       item('shelf', -2.5, -4.55, 3)
     } else {
       item('void', 0, 2.28, 13.9, 5.35)
-      item('void', -6, -2.32, 1.22, 3.88)
+      item('void', -6, -2.08, 1.22, 3.4)
       item('rail', 0.76, -0.52, 12.28)
       open(wall(2.33333, -5, 2.33333, -0.4), 0.78)
       wall(2.33333, -0.4, 7, -0.4)
@@ -399,7 +399,7 @@ function hillside() {
   label(3, 5, 'Family room', 'tile')
   living(3.2, 5.3)
   bed(-3.6, 3.5)
-  const stairs = () => item('stair', -5.8, 3, 1.26, 4.5, 3.2, 'teak', 180)
+  const stairs = () => item('stair', -5.8, 3.6, 1.26, 4.5, 3.2, 'teak', 180)
   const lowerStair = stairs()
   lowerStair.matchLevel = true
   floor('Garden floor')
@@ -411,7 +411,7 @@ function hillside() {
   glass(w, 0.7, 6)
   open(n, 0.36, 1.45, 'double')
   glass(n, 0.68, 6.92)
-  item('void', -5.8, 3, 1.32, 4.56, 0.1, 'chalk', 180).stairCut = { stair: lowerStair.id, gap: 0.03 }
+  item('void', -5.8, 3.6, 1.32, 4.56, 0.1, 'chalk', 180).stairCut = { stair: lowerStair.id, gap: 0.03 }
   const upperStair = item('stair', -4.24, 3, 1.26, 4.5, 3.2, 'teak', 180)
   upperStair.matchLevel = true
   kitchen(2.75, -4.32)

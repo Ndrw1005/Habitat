@@ -1,3 +1,5 @@
+import type { Walker } from './model/walk'
+import { elevation } from './model/schema'
 import type { DoorMode } from './model/motion'
 import { isComposing } from './locale'
 import { savedQuality, type Quality } from './scene/quality'
@@ -50,6 +52,7 @@ export type Dialog =
   | 'new'
   | 'facade'
   | 'register'
+  | 'routes'
   | 'shading'
   | 'guides'
   | 'terrain'
@@ -91,7 +94,7 @@ export type State = {
   style: 'Materials' | 'Clay' | 'Wireframe'
   dark: boolean
   focus: boolean
-  walkPath?: P[]
+  walkPath?: Walker[]
   walking: boolean
   eye: number
   fov: number
@@ -445,8 +448,14 @@ export function keyboard(e: KeyboardEvent) {
   }
 }
 
-export function startWalk(walkPath?: P[]) {
+export function startWalk(points?: P[] | Walker[]) {
+  const { p, i } = get()
+  const walkPath = points?.map((node): Walker =>
+    Array.isArray(node) ? { p: node, i, z: elevation(p, i) } : node,
+  )
   set({
+    dialog: null,
+    i: walkPath?.[0]?.i ?? i,
     mode: '3D',
     tool: 'select',
     right: 'view',

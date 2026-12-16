@@ -269,6 +269,7 @@ export class Viewport {
       first ||
       prev.ortho !== s.ortho ||
       prev.walking !== walking ||
+      (walking && !!s.walkPath && s.walkPath !== prev.walkPath) ||
       (!!s.view && s.view !== prev.view)
     ) {
       this.controls.dispose()
@@ -280,8 +281,8 @@ export class Viewport {
       this.controls.enabled = !walking
       this.home()
       if (walking) {
-        this.walkZ = elevation(p, s.i)
-        const [x, y] = s.walkPath?.[0] ?? [
+        this.walkZ = s.walkPath?.[0]?.z ?? elevation(p, s.i)
+        const [x, y] = s.walkPath?.[0]?.p ?? [
           p.site.center?.[0] ?? 0,
           (p.site.center?.[1] ?? 0) + p.site.d * 0.43,
         ]
@@ -376,7 +377,11 @@ export class Viewport {
       const {
         p: [x, y],
         yaw,
+        z,
+        i: floor,
       } = this.travel.pose(this.traveled)
+      this.walkZ = z
+      if (floor !== i) set({ i: floor })
       c.position.set(x, this.walkZ + eye, y)
       const diff = yaw - this.yaw
       this.yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 8))

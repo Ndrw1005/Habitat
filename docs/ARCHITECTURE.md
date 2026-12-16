@@ -137,3 +137,9 @@ The floor plan projects the union of the wall footprints before cutting aperture
 ## Project layout grid
 
 One optional grid stores A1 in world metres, two lists of positive bay widths and a clockwise plan angle. Local cumulative offsets transform to world coordinates for the overlay, DXF, snapping and column placement. Snapping transforms the pointer back to the grid frame and tests nearest stations in each direction. The grid is a drawing aid. Columns created in the same history transaction are ordinary entities. They have no dependency on subsequent grid edits. Plan visibility is temporary and sheet visibility is saved per drawing.
+
+## Building routes
+
+Both circulation tools share the occupied-cell raster, squared distance transform and corner-cutting rules. The quick tool flood-fills one level. Building routes builds all levels in a dedicated worker and caps the field at 3.5 million cells. It offsets each level's indices into a common address space. Grid steps cost their Euclidean length. One bidirectional edge per eligible staircase costs the 3D length along the treads and approaches.
+
+The stair check looks at both floor elevations, flight width, overhead surfaces, supported slab strips and collisions with solids at matching heights. Landing centers extend from the stair edge by half the required width, a small modeling tolerance and a raster allowance. The spiral case needs separate geometry. Dijkstra's algorithm keeps the predecessor tree for the last origin. A destination change reuses it. Reconstruction splits the result at the stair edges. The itinerary drives the measured path CSV and the camera, which interpolates elevation and changes minimap levels between steps. Measurement and rendering remain independent of browser frame rate.

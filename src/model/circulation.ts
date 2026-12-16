@@ -1,4 +1,4 @@
-import { type Level, type P, walls, openings } from './schema'
+import { type Item, type Level, type P, walls, openings } from './schema'
 import {
   bounds,
   box,
@@ -13,7 +13,7 @@ import {
   wallPrisms,
 } from './geometry'
 import { type DoorMode, leafRings } from './motion'
-import { toHost } from './openings'
+import { toHost, openingSolids } from './openings'
 import { slices } from './drawings'
 
 // Two passes of the lower envelope of squared distances to occupied grid sites.
@@ -47,6 +47,11 @@ function transform(data: Float64Array, offset: number, stride: number, n: number
   }
 }
 
+// Planting crowns may overhang indoor rooms. Treat the stem as a solid
+// obstacle and leave canopy clearance for a separate overhead study.
+export function routeFootprint(e: Item, l: Level) {
+  return e.kind === 'tree' || e.kind === 'pine' ? box(e.p, e.w * 0.044, e.w * 0.044) : footprint(e, l)
+}
 const cache = new WeakMap<Level, Map<string, ReturnType<typeof field>>>()
 function field(l: Level, furniture: boolean, position: DoorMode) {
   const slab = geometry(l).slab
@@ -73,6 +78,10 @@ function field(l: Level, furniture: boolean, position: DoorMode) {
     for (const seg of wallPrisms(l, w))
       if (seg.z - seg.h / 2 < 1.95 && seg.z + seg.h / 2 > 0.02) paint([seg.ring], 0)
     for (const o of openings(l, w.id)) {
+      if (o.shade)
+        for (const piece of openingSolids(o, w))
+          if (piece.role === 'shade' && piece.base < 1.95 && piece.base + piece.h > 0.035)
+            paint([piece.ring], 0)
       const c = lerp(w.a, w.b, o.u)
       if (o.type !== 'door' || o.z > 0.02 || o.h - o.frame < 1.95) paint([box(c, o.w, w.t, a / rad)], 0)
       else {
@@ -109,20 +118,13 @@ function field(l: Level, furniture: boolean, position: DoorMode) {
       (furniture ||
         ['mass', 'block', 'beam', 'column', 'stair', 'rail', 'screen', 'void'].includes(e.kind))
     )
-      paint([footprint(e, l)], 0)
+      paint([routeFootprint(e, l)], 0)
   for (let row = 0; row < ny; row++) transform(data, row * nx, 1, nx)
   for (let col = 0; col < nx; col++) transform(data, col, nx, ny)
   return { data, step, x, y, nx, ny }
 }
 
-export function circulation(
-  l: Level,
-  width: number,
-  furniture = true,
-  from?: P,
-  to?: P,
-  position: DoorMode = 'Clear frames',
-) {
+export function clearanceField(l: Level, width: number, furniture: boolean, position: DoorMode) {
   const key = String(furniture) + position
   const store = cache.get(l) ?? new Map<string, ReturnType<typeof field>>()
   if (!store.has(key)) store.set(key, field(l, furniture, position))
@@ -135,10 +137,32 @@ export function circulation(
       b = Math.floor((p[1] - y) / step)
     return a < 0 || a >= nx || b < 0 || b >= ny ? -1 : b * nx + a
   }
+  const clearance = (k: number) => (Math.sqrt(data[k]) - 0.5) * step * 2
+  const offsets = [-1, 1, nx, -nx, 1 + nx, 1 - nx, -1 + nx, -1 - nx]
+  const canMove = (k: number, d: number) => {
+    if (!enough(k + d)) return false
+    if (Math.abs(d) === 1 || Math.abs(d) === nx) return true
+    const vertical = Math.sign(d) * nx
+    return enough(k + vertical) && enough(k + d - vertical)
+  }
+  return { pos, index, enough, clearance, step, nx, ny, x, y, size: data.length, offsets, canMove }
+}
+export type ClearanceField = ReturnType<typeof clearanceField>
+
+export function circulation(
+  l: Level,
+  width: number,
+  furniture = true,
+  from?: P,
+  to?: P,
+  position: DoorMode = 'Clear frames',
+) {
+  const grid = clearanceField(l, width, furniture, position)
+  const { size, index, pos, enough, clearance: gap, offsets, canMove } = grid
   const start = from ? index(from) : -1,
     end = to ? index(to) : -1
-  const prior = new Int32Array(data.length).fill(-1),
-    queue = new Int32Array(data.length)
+  const prior = new Int32Array(size).fill(-1),
+    queue = new Int32Array(size)
   let n = 0
   if (start >= 0 && enough(start)) {
     queue[n++] = start
@@ -146,12 +170,8 @@ export function circulation(
   }
   for (let j = 0; j < n; j++) {
     const k = queue[j]
-    for (const d of [-1, 1, nx, -nx, 1 + nx, 1 - nx, -1 + nx, -1 - nx]) {
-      if (prior[k + d] !== -1 || !enough(k + d)) continue
-      if (Math.abs(d) > 1 && Math.abs(d) !== nx) {
-        const vertical = Math.sign(d) * nx
-        if (!enough(k + vertical) || !enough(k + d - vertical)) continue
-      }
+    for (const d of offsets) {
+      if (prior[k + d] !== -1 || !canMove(k, d)) continue
       prior[k + d] = k
       queue[n++] = k + d
     }
@@ -162,12 +182,16 @@ export function circulation(
   if (end >= 0 && prior[end] >= 0) {
     for (let k = end; ; k = prior[k]) {
       route.push(pos(k))
-      clearance = Math.min(clearance, (Math.sqrt(data[k]) - 0.5) * step * 2)
+      clearance = Math.min(clearance, gap(k))
       if (start === k) break
       distance += dist(pos(k), pos(prior[k]))
     }
     route.reverse()
   }
+  return { ...floorMap(grid, (k) => !from || prior[k] >= 0), route, distance, clearance, reachable: n }
+}
+export function floorMap(grid: ClearanceField, reachable: (cell: number) => boolean) {
+  const { nx, ny, x, y, step, enough } = grid
   let free = 0
   const paths = ['', '']
   for (let row = 0; row < ny; row++) {
@@ -177,18 +201,14 @@ export function circulation(
         col++
         continue
       }
-      const active = Number(!from || prior[k] >= 0)
+      const active = Number(reachable(k))
       const a = col
       do {
         col++
         free++
-      } while (
-        col < nx &&
-        enough(row * nx + col) &&
-        active === Number(!from || prior[row * nx + col] >= 0)
-      )
+      } while (col < nx && enough(row * nx + col) && active === Number(reachable(row * nx + col)))
       paths[active] += 'M' + a + ' ' + row + 'h' + (col - a) + 'v1H' + a + 'Z'
     }
   }
-  return { paths, route, distance, clearance, free, reachable: n, step, x, y }
+  return { paths, free, step, x, y }
 }

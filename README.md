@@ -30,6 +30,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 | [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
 | [Terrain study](docs/gallery/valley.png) | Import a [local survey](docs/examples/Valley-survey.csv), move points and estimate [cut and fill](docs/gallery/earthworks.png) in the [Valley model](docs/examples/Valley.habitat). |
 | [Linked roofs](docs/gallery/mansard.png) | Fit a roof to wall axes and edit two pitches in the [mansard cabin](docs/examples/Mansard.habitat). |
+| [Building routes](docs/gallery/building-routes.png) | Follow a route across three floors, change the target width and review blocked stairs. |
 | [Clearances](docs/gallery/headroom.png) | Review stair headroom, [door movement](docs/gallery/swing-study.png) and routes with doors in different positions. |
 | [Dimensioned plans](docs/gallery/dimensions.png) | Project outside faces and window or door jambs onto the four sides of an [A3 plan](docs/examples/Cabin-dimensions.svg). |
 | [Opening register](docs/gallery/register.png) | Locate and number openings and publish [illustrated A3 schedules](docs/gallery/opening-plate.png). |
@@ -51,7 +52,7 @@ Each project opens as a new copy. Choose **Projects → Import .habitat** to ope
 |---|---:|---:|---|
 | [Courtyard House](docs/examples/Courtyard-House.habitat) | 2 | 205.17 m² | Courtyard, screens, terrace and pool |
 | [Pine Cabin](docs/examples/Pine-Cabin.habitat) | 1 | 72.94 m² | Compact living under a pitched roof |
-| [Foundry Loft](docs/examples/Foundry-Loft.habitat) | 2 | 190.49 m² | Tall studio and mezzanine |
+| [Foundry Loft](docs/examples/Foundry-Loft.habitat) | 2 | 191.08 m² | Tall studio and mezzanine |
 | [Hillside Residence](docs/examples/Hillside.habitat) | 3 | 400.44 m² | Lower ground, double-height living and a bedroom gallery |
 | [Orchard Pavilion](docs/examples/Orchard-Pavilion.habitat) | 1 | 73.08 m² | Repeated structural bays and shade |
 | [Cedar Reading House](docs/examples/Cedar-Reading-House.habitat) | 1 | 155.90 m² | Three-way timber junction, angled partitions and a folded roof |

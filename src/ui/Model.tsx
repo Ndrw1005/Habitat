@@ -5,7 +5,7 @@ import { boundary } from '../model/site'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Scan, Focus, Building2, Footprints, Box, Layers3, Camera, House } from 'lucide-react'
 import { useStore, set, notify, startWalk } from '../store'
-import type { Project } from '../model/schema'
+import type { Project, P } from '../model/schema'
 import { Viewport } from '../scene/viewport'
 import { Drawing } from './Drawing'
 import { download } from '../io/download'
@@ -147,19 +147,26 @@ export function Model({ hero }: { hero?: Project }) {
 
 function WalkMap() {
   const { p, i, walkPath } = useStore()
+  const runs: P[][] = []
+  walkPath?.forEach((node, k) => {
+    if (node.i !== i) return
+    if (!k || walkPath[k - 1].i !== i) runs.push([])
+    runs.at(-1)!.push(node.p)
+  })
   const l = p.levels[i],
     b = bounds([...boundary(p.site), ...l.entities.flatMap((e) => footprint(e, l))])
   const f = Math.max(b.w, b.d) / 145
   return (
     <svg
       className="walkMap"
+      data-walk-level={i}
       aria-label={tr('Walking position')}
       viewBox={[b.x - 2 * f, b.y - 2 * f, b.w + 4 * f, b.d + 4 * f].join(' ')}
     >
       <Drawing p={p} l={l} labels={false} hidden={['Roofs', 'Notes']} site />
-      {walkPath && (
-        <polyline points={pointstr(walkPath)} stroke="#137a66" strokeWidth={2 * f} fill="none" />
-      )}
+      {runs.map((run, k) => (
+        <polyline key={k} points={pointstr(run)} stroke="#137a66" strokeWidth={2 * f} fill="none" />
+      ))}
       <g data-walk-pin="">
         <g transform={`scale(${f})`}>
           <path d="M0 -9L6 5L0 3L-6 5Z" fill="#ed5120" stroke="#fff" strokeWidth="1.4" />
