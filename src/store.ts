@@ -1,3 +1,4 @@
+import { savedQuality, type Quality } from './scene/quality'
 import { resolveLinks } from './model/links'
 import { turn } from './model/layout'
 import { create } from 'zustand'
@@ -78,6 +79,7 @@ export type State = {
   explode: boolean
   ortho: boolean
   cut: number | null
+  quality: Quality
   style: 'Materials' | 'Clay' | 'Wireframe'
   dark: boolean
   focus: boolean
@@ -123,6 +125,7 @@ export const useStore = create<State>(() => ({
   ortho: true,
   cut: null,
   style: 'Materials',
+  quality: savedQuality(),
   dark: false,
   focus: false,
   walkPath: undefined,
@@ -196,6 +199,7 @@ export async function start(p: Project, revision = 0, mode: Mode = 'Plan', asCop
     right: mode === '3D' ? 'view' : 'inspect',
     home: false,
     dark: get().dark,
+    quality: get().quality,
     fit: get().fit + 1,
     status: revision ? 'Saved' : 'Saving…',
     showLeft: window.innerWidth > 720,

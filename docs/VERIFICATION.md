@@ -49,3 +49,5 @@ By default, browser outputs go to test-results. Use `RECORD=1 BENCHMARK=1 npm ru
 ## Publication
 
 The [public repository](https://github.com/Ndrw1005/Habitat) is configured for Pages via GitHub Actions. The [workflow](../.github/workflows/pages.yml) builds from main and tests the actual static bundle under /Habitat/ before uploading only dist. Release verification includes a separate check of the live site in a clean browser profile. Personal projects remain in the local browser.
+
+Verify served content with `node scripts/check-pages.mjs` or supply the expected seven-to-forty-character Git revision after the script name. A local run of `node scripts/check-pages.mjs --local` expects the built site on port 4174. This script checks the page identity, offline entry point, linked files and hashes of the deployed bytes. Browser workflows separately exercise the running studio.

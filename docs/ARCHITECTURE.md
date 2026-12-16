@@ -66,6 +66,12 @@ Node 22.16 was used for development. Run npm ci, npm test, npm run build and npm
 
 The application, generated textures, procedural furniture, planting, sample designs and brand artwork are original to this workspace. The owner has not selected a redistribution license for the application. Third-party terms, including Inter, Manrope, Lucide, React and Three.js, are bundled in [notices.txt](../public/notices.txt). Run node scripts/credits.mjs after changing dependencies. Test tools and compilers remain development dependencies as recorded in package-lock.json.
 
+## Display, offline cache and build identity
+
+Scene framing computes world bounds for individual mesh instances and projects all eight corners along the current camera axes. Display quality is a local workspace preference. The default renderer check recognizes common software backends without storing or transmitting a device identifier. Draft uses at most one device pixel per CSS pixel and 1,024-pixel shadows. Interactive display settings do not change project geometry.
+
+Actions provides the commit SHA used in the HTML build stamp. Installation hashes the app shell and every offline asset with SHA-256. If any fetched file disagrees with the generated manifest, the service worker installation fails and an existing active cache stays usable. This detects inconsistent publication and does not authenticate third-party content. Existing tabs can request activation after saving. The waiting worker checks for other controlled and uncontrolled clients in the studio scope. The release verifier in scripts/check-pages.mjs independently fetches the home page, worker and listed assets without browser state.
+
 ## Presentation output
 
 The regular PNG action renders the active canvas once. The optional presentation renderer creates a separate snapshot, without selection highlights. A base-2/base-3 low-discrepancy sequence jitters the subpixel location, and a golden-angle disk sequence varies the directional light within a configured angular radius. Each sample updates the shadow map. The renderer adds each contribution in linear color to a half-float target, then tone maps and converts the composite for PNG encoding. Rendering in tiles no larger than 1,100 pixels per side bounds the GPU target sizes. The assembled canvas still needs memory for the full image. This is raster supersampling and shadow integration. It does not compute global illumination. The GPU must support floating-point render targets.

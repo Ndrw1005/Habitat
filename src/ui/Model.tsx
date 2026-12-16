@@ -13,7 +13,7 @@ export function Model({ hero }: { hero?: Project }) {
     canvas = useRef<HTMLCanvasElement>(null),
     view = useRef<Viewport>(undefined),
     [error, fail] = useState(false)
-  const options = hero ? { ...useStore.getInitialState(), p: hero } : s
+  const options = hero ? { ...useStore.getInitialState(), quality: s.quality, p: hero } : s
   useLayoutEffect(() => {
     try {
       view.current = new Viewport(canvas.current!, options, !!hero)

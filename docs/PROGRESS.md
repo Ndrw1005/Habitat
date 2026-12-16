@@ -121,3 +121,7 @@ Frame building fits visible geometry without plot terrain and landscaping. Frame
 ## Production cache test correction
 
 The three-shard run passed 25 of 26 checks. An environment lookup introduced during timeout tuning ran inside page.evaluate, where Node globals are unavailable. The readiness check now uses a fixed 35-second ceiling in the page. It still requires a real service worker, offline reload, reopened local design and GLB download.
+
+## Display quality and publication checks
+
+Scene offers Automatic, Full and Draft display quality. Browser preferences stay separate from project data. Draft reduces interactive buffer resolution and shadow size. Sheet and progressive views retain full detail. Chrome switched the setting, reloaded, downloaded a 3,000-pixel still and recovered the interactive resolution. The kernel and camera suite passed all 54 tests. Added an independent Pages content verifier, tested against 13 files served under the local /Habitat/ prefix.

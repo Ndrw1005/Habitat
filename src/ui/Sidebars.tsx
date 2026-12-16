@@ -1,3 +1,4 @@
+import { qualityOptions } from '../scene/quality'
 import { jointCount } from '../model/junctions'
 import { FinishChip } from './Finish'
 import { ceiling, maxCeilingHeight } from '../model/ceilings'
@@ -1370,6 +1371,19 @@ function Views() {
           values={['Materials', 'Clay', 'Wireframe']}
           value={s.style}
           onChange={(style) => set({ style })}
+        />
+        <Pick
+          name="Display quality"
+          values={qualityOptions}
+          value={s.quality}
+          onChange={(quality) => {
+            set({ quality })
+            try {
+              localStorage.setItem('habitatDisplay', quality)
+            } catch {
+              /* Private session */
+            }
+          }}
         />
         <Check name="Show roofs" value={s.roof} onChange={(roof) => set({ roof })} />
         <Check name="Isolate level" value={s.isolated} onChange={(isolated) => set({ isolated })} />

@@ -45,3 +45,11 @@ test('fit all eight model corners in portrait, wide and narrow-field perspective
           }
     }
 })
+
+import { displayBudget } from '../../src/scene/quality'
+test('manual display quality overrides software detection and caps high density screens', () => {
+  expect(displayBudget('Automatic', true, 2)).toEqual({ ratio: 1, shadow: 1024 })
+  expect(displayBudget('Automatic', false, 3)).toEqual({ ratio: 2, shadow: 2048 })
+  expect(displayBudget('Full', true, 1)).toEqual({ ratio: 1, shadow: 2048 })
+  expect(displayBudget('Draft', false, 1)).toEqual({ ratio: 0.75, shadow: 1024 })
+})

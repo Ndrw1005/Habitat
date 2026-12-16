@@ -1,3 +1,4 @@
+import { displayBudget, type Quality } from './quality'
 import { boundsOf, framing } from './framing'
 import { boundary, gradeAt } from '../model/site'
 import * as T from 'three'
@@ -31,6 +32,7 @@ export class Viewport {
   settings: State
   hero: boolean
   next = 0
+  software = false
   time = 0
   keys = new Set<string>()
   down?: { x: number; y: number; hit?: Ref; drag?: P }
@@ -52,13 +54,20 @@ export class Viewport {
       powerPreference: 'high-performance',
     })
     const r = this.renderer
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    const gl = r.getContext()
+    // Decide locally once per view. Do not retain renderer identifiers.
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    this.software =
+      !!info &&
+      /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
+        gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+      )
+    this.configureDisplay(s.quality)
     r.shadowMap.enabled = true
     r.shadowMap.autoUpdate = false
     r.shadowMap.type = T.PCFShadowMap
     r.toneMapping = T.ACESFilmicToneMapping
     this.sun.castShadow = true
-    this.sun.shadow.mapSize.setScalar(2048)
     this.sun.shadow.normalBias = 0.018
     this.sun.shadow.bias = -0.00018
     this.sun.shadow.radius = 2.4
@@ -95,6 +104,23 @@ export class Viewport {
     c.enableZoom = !this.hero
     c.addEventListener('change', this.request)
     return c
+  }
+  configureDisplay(mode: Quality) {
+    // Detached sheet and progressive export canvases always use full detail.
+    const { ratio, shadow } = displayBudget(
+      this.canvas.isConnected ? mode : 'Full',
+      this.software,
+      window.devicePixelRatio || 1,
+    )
+    const map = this.sun.shadow
+    if (map.mapSize.x !== shadow) {
+      map.dispose()
+      map.map = null
+      map.mapPass = null
+      map.mapSize.setScalar(shadow)
+      this.renderer.shadowMap.needsUpdate = true
+    }
+    this.renderer.setPixelRatio(ratio)
   }
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas
@@ -181,6 +207,7 @@ export class Viewport {
     const prev = this.settings
     this.settings = s
     const { p, walking } = s
+    if (prev.quality !== s.quality) this.configureDisplay(s.quality)
     if (
       first ||
       prev.p.levels !== p.levels ||
