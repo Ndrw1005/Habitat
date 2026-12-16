@@ -1604,6 +1604,10 @@ function Analysis() {
         <p>{tr('All levels and walls, including partitions. Concept estimates only.')}</p>
       </Section>
       <Section name="Circulation">
+        <button className="wide" onClick={() => set({ dialog: 'sight' })}>
+          {tr('Seat sightlines')}
+          <ArrowUpRight />
+        </button>
         <button className="wide" onClick={() => set({ dialog: 'routes' })}>
           {tr('Building routes')}
           <ArrowUpRight />

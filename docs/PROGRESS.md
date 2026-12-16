@@ -247,3 +247,9 @@ The default comparison in the fresh three-story Hillside project traverses two s
 [Alder Hall 05475fd](https://github.com/Ndrw1005/Habitat/actions/runs/49895663610) deployed. Clear and overcast lighting now uses a locally generated sky and reflections. Times for sunrise, golden hour, sunset and dusk follow the date and latitude. Progressive stills add depth-based contact shading with padded tiles and four adjustable color treatments. Compare an 800 px proof to the viewport with the divider. These effects are illustrative. See GUIDE.md for limitations and the four Lantern Studio views.
 
 Passed 152 unit cases and 61 production Chrome workflows. RECORD=1 npx playwright test lighting.spec.ts regenerates the comparisons. The browser tests measure color and brightness changes in actual frame data and check the preview slider, narrow layout, seasonal times and saved perspective. Next explore lines of sight across tiered seating.
+
+## Seat sightlines · 17 December 2026
+
+[Lighting 984f177](https://github.com/Ndrw1005/Habitat/actions/runs/49898729148) deployed. Checked 16 public assets and six workflows including actual image data and offline GLB. Study → Seat sightlines traces lines from individual chairs to one movable target. A worker handles solid intersections, person cylinders and a comparison across target heights. The project can retain the study settings on each level and save seat cameras. A3 SVG and PNG exports include a section and comparison graph. The CSV lists individual rays and the first obstruction. RECORD=1 npx playwright test sightlines.spec.ts refreshes the examples. Use a generated 1,000-seat hall to reproduce the guide. Nine unit cases and two browser tests exercise the new analysis. Limitations include single-level tests, furniture approximations and a single focus point.
+
+Release checks passed 161 unit cases and 63 production Chrome workflows. Next improve window arrays across matching walls.

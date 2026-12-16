@@ -155,6 +155,16 @@ const level = z.object({
   slab: positive.max(2),
   miter: z.boolean().optional(),
   fitBranches: z.boolean().optional(),
+  sightline: z
+    .object({
+      target: point,
+      height: number.min(0).max(100),
+      eye: number.min(0.75).max(1.6),
+      crown: number.min(0.05).max(0.25),
+      radius: number.min(0.06).max(0.18),
+      occupied: z.boolean(),
+    })
+    .optional(),
   entities: z.array(entity).max(5000),
 })
 const surface = z.object({

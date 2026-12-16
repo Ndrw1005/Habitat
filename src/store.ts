@@ -53,6 +53,7 @@ export type Dialog =
   | 'facade'
   | 'register'
   | 'routes'
+  | 'sight'
   | 'shading'
   | 'guides'
   | 'terrain'

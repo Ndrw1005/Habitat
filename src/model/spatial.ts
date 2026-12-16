@@ -63,3 +63,40 @@ export function nearWalls(l: Level, [x, y]: P, radius: number) {
   if (!query) indices.set(l, (query = centerlines(l)))
   return query({ left: x - radius, top: y - radius, right: x + radius, bottom: y + radius })
 }
+
+// Test the finite segment against both slabs of each rectangle, including
+// edges parallel to the query. Order is immaterial to the nearest hit.
+export function segmentIndex<T>(source: T[], extent: (item: T) => Bounds) {
+  const root = split(source.map((item, order) => ({ ...extent(item), item, order })))
+  return ([x, y]: P, [u, v]: P, visit: (item: T) => void) => {
+    const dx = u - x,
+      dy = v - y
+    function meets(b: Bounds) {
+      let start = 0,
+        end = 1
+      if (!dx) {
+        if (x < b.left || x > b.right) return false
+      } else {
+        start = Math.max(start, ((dx > 0 ? b.left : b.right) - x) / dx)
+        end = Math.min(end, ((dx > 0 ? b.right : b.left) - x) / dx)
+      }
+      if (!dy) {
+        if (y < b.top || y > b.bottom) return false
+      } else {
+        start = Math.max(start, ((dy > 0 ? b.top : b.bottom) - y) / dy)
+        end = Math.min(end, ((dy > 0 ? b.bottom : b.top) - y) / dy)
+      }
+      return start <= end
+    }
+    function search(node: Node<T>) {
+      if (!meets(node)) return
+      if ('items' in node) {
+        for (const e of node.items) if (meets(e)) visit(e.item)
+      } else {
+        search(node.a)
+        search(node.b)
+      }
+    }
+    if (source.length) search(root)
+  }
+}

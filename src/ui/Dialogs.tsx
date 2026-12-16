@@ -1,6 +1,7 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
 import { OpeningRegister } from './OpeningRegister'
+import { Sightlines } from './Sightlines'
 import { BuildingRoutes } from './BuildingRoutes'
 import { hall, smallHall } from '../model/hall'
 import { HallSettings } from './HallSettings'
@@ -860,6 +861,7 @@ function Command() {
         set({ right: 'analysis', showRight: true })
       },
     ],
+    ['Seat sightlines', () => set({ dialog: 'sight' })],
     ['Building routes', () => set({ dialog: 'routes' })],
     ['Compare orientations', () => set({ dialog: 'orientation' })],
     [
@@ -931,6 +933,7 @@ const dialogs = {
   register: ['Opening register', OpeningRegister],
   shading: ['Sunshade study', Shading],
   routes: ['Building routes', BuildingRoutes],
+  sight: ['Seat sightlines', Sightlines],
   guides: ['Layout grid', GridEditor],
   terrain: ['Terrain study', Terrain],
   program: ['Room program', Program],

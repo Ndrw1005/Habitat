@@ -27,6 +27,7 @@ Browser storage is local to a site, port and profile. Export **.habitat** for on
 |---|---|
 | [Plan](docs/gallery/plan.png) | Draw connected walls, add an arc or polygon, stretch a shared corner, assign wall finishes and edit openings. |
 | [Assembly hall](docs/gallery/assembly-hall.png) | Generate a numbered seating plan and compare the [stage](docs/gallery/hall-stage.png) and [audience](docs/gallery/hall-seats.png) views. |
+| [Seat sightlines](docs/gallery/sightlines.png) | Inspect the first obstruction, compare stage heights and issue a [seat report](docs/examples/Alder-sightlines.svg) with [1,000 sightlines](docs/examples/Alder-sightlines.csv). |
 | [Layout grid](docs/gallery/layout-grid.png) | Set out repeated or uneven bays, snap walls on rotated axes and place a floor of columns. |
 | [Room program](docs/gallery/program.png) | Set a brief for each room, trace [door links](docs/gallery/doors.png) and export the [area plan](docs/examples/Area-plan.svg). |
 | [Terrain study](docs/gallery/valley.png) | Import a [local survey](docs/examples/Valley-survey.csv), move points and estimate [cut and fill](docs/gallery/earthworks.png) in the [Valley model](docs/examples/Valley.habitat). |

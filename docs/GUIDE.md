@@ -75,6 +75,21 @@ Every chair has a row, block and seat identifier. For example, 06–C02 is the s
 
 This is a conceptual layout. The generator creates independent decks for a raised floor. Walking and route analysis assume a flat floor there. The seat count describes the chairs in the model. Check aisles, accessible routes, tier edges, headroom, sightlines, structure and exits separately. Larger options can take time to export and approach the 5,000-entity limit on a level.
 
+### Check the view from a seat
+
+Open [Alder Hall](examples/Alder-Hall.habitat) and choose **Study → Seat sightlines**. On a phone, use the command search. The study uses chairs on one level, including those on hidden layers. It starts 1.25 m above the largest raised deck. Without a deck the target starts 3 m in front of the first chair. Confirm the point in your project with **Set target on plan** or enter coordinates. Measure target height from the floor and seated eye height from the chair base.
+
+![Seat rays and the obstructions along a section](gallery/sightlines.png)
+
+- Select the nearest chair on the plan or enter **25-C01** in the seat field. Use **Next blocked seat** to review obstructions. If several chairs have the same name, typing the name selects the first match. The blue line ends at the first obstruction. Read the distance to the obstruction, the distance to the target and the upward or downward angle.
+- The [section](examples/Alder-sightlines.svg) shows a vertical slice through the selected view. Its height is exaggerated. Switch off **Include audience** to keep only modeled obstructions. Changing the cylinder above eye level or its radius applies to every other chair. The audience is hypothetical.
+- Drag across **Clear seats by target height** or focus it and use the arrow keys. The button tries the lowest sampled height that gives the most clear rays. The graph checks regularly spaced heights up to the story height. The current field accepts intermediate values. The stored target is fixed in local coordinates when you move the stage.
+- **Save study** keeps one set of inputs per level. Save a [seat camera](gallery/seat-camera.png) to add a normal editable perspective to the project using the current eye and target. The camera shows the modeled room without people. Export an A3 SVG or PNG for the selected seat and [CSV for all chairs](examples/Alder-sightlines.csv). CSV distances and coordinates are in metres. The first obstruction is measured from the eye along the ray.
+
+For the 1,000-seat layout, the target 2.03 m above the floor has 746 clear rays with the default audience and 1,000 without it. Moving this one point to 4.50 m gives 1,000 clear rays. A person, a screen and the stage floor are different targets. Test several points before drawing conclusions.
+
+The study tests a single ray per chair regardless of its facing direction. It includes wall solids, opaque opening parts, furniture, columns, decks, beams, railings, screen slats and stair treads on that level. Some objects use solid outer bounds. It omits roofs, ceilings, other floors, vegetation, lighting fixtures, pergolas, stair handrails and transparent panes. It cannot assess posture, field of view, comfort, accessibility or regulatory compliance.
+
 ### Coordinate walls across floors
 
 Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](gallery/layout-grid.png) over the active level. **Fit to wall axes** initializes an unrotated rectangle from the extreme wall endpoints. With no walls, the starting rectangle is 12 × 10 m. Set the A1 coordinates and rotation. Positive rotation turns clockwise on the plan.
