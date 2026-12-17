@@ -168,3 +168,14 @@ The pre-publication production run for the studio with fitted wall corners and 3
 The [public repository](https://github.com/Ndrw1005/Habitat) is configured for Pages via GitHub Actions. The [workflow](../.github/workflows/pages.yml) builds from main and tests the actual static bundle under /Habitat/ before uploading only dist. Release verification includes a separate check of the live site in a clean browser profile. Personal projects remain in the local browser.
 
 Verify served content with `node scripts/check-pages.mjs` or supply the expected seven-to-forty-character Git revision after the script name. A local run of `node scripts/check-pages.mjs --local` expects the built site on port 4174. This script checks the page identity, offline entry point, linked files and hashes of the deployed bytes. Browser workflows separately exercise the running studio.
+
+## Pass 5 coordination milestone · f891180
+
+[Pages deployment](https://github.com/Ndrw1005/Habitat/actions/runs/50033083301) passed all three build shards and publication. A fresh Chrome 159 session verified 18 public files totaling 2,534,624 bytes. Ten published workflows passed, covering unit expressions, an arc and a polygon, selecting a clerestory in a projected elevation, dragging a live section, resolving a wall crossing, native and portable type exchange, Traditional Chinese, project transfer, cold WebGL and offline reload with GLB. Production checks passed 179 unit cases and 69 browser cases. The separate scale test passed. Both local source and production ZIPs passed unzip integrity checks.
+
+| Synthetic objects | Baseline import ms | New import ms | Plan draw p95 ms before / after | Orbit p95 ms before / after |
+|---|---:|---:|---:|---:|
+| 1,216 | 100 | 83 | 17.2 / 17.6 | 18 / 18 |
+| 4,877 | 284 | 266 | 18.4 / 17.6 | 18 / 17.7 |
+
+[Baseline](pass5-before.json) and [coordination run](pass5-coordination.json) used the same local Chrome and M2 Pro. Single runs of the existing assembly hall workload detect large regressions. They do not benchmark simultaneous views or establish a repeatable speedup.

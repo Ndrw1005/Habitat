@@ -267,3 +267,7 @@ Next priorities include wall junction geometry at unequal heights, survey breakl
 ## Pass 5 baseline and precision editing · 17 December 2026
 
 See PASS5.md for priorities. Clean production baseline at f318939 passed 165 unit cases and 64 Chrome workflows. Recorded the isolated opt-in benchmark in pass5-before.json. The first update adds unit and arithmetic parsing, draft feedback, relative adjustments and precise arc and polygon entry. Six selected development browser workflows passed, including Traditional Chinese.
+
+### 17 December · Professional studio release, first two deployments
+
+See [the release plan and work ledger](PASS5.md) and [verification report](VERIFICATION.md). The public app at f891180 includes keyboard expressions, live split views with projected picking, opt-in overlap resolution and reusable opening types. Next prioritize the Civic Library brief and alternatives. Keep earlier samples editable and use the actual studio for all published imagery. Local recovery files are release/Habitat-source-f891180.zip and release/Habitat-studio-f891180.zip.
