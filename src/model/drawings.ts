@@ -49,10 +49,11 @@ export function groundSection(p: Project, direction: number, cut: number, window
 }
 export function projection(p: Project, direction = 0, cut?: number) {
   const result: Face[] = []
+  let entity: string | undefined
   const convert = (pt: P) => rot(pt, (-direction * Math.PI) / 2)
   function face(rings: Vertex[][], mat: string) {
     const f = surface(rings, mat)
-    if (f) result.push(f)
+    if (f) result.push({ ...f, entity })
   }
   function rect(
     a: number,
@@ -74,6 +75,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
         mat,
         depth,
         cut: section,
+        entity,
       })
   }
   function solid(rings: P[][], z: number, h: number, m: string, priority = 0) {
@@ -107,6 +109,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
     }
   }
   p.levels.forEach((l, i) => {
+    entity = undefined
     const z = elevation(p, i)
     for (const poly of geometry(l).slab) solid(poly, z - l.slab, l.slab, 'cement')
     if (cut !== undefined)
@@ -116,6 +119,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
           for (const panel of finish.panels) solid(panel, z + finish.height, lining, finish.mat)
       }
     for (const w of walls(l)) {
+      entity = w.id
       const a = angle(w.a, w.b)
       const mat =
         cut === undefined && w.back && Math.cos(a - (direction * Math.PI) / 2) > 0 ? w.back : w.mat
@@ -125,10 +129,12 @@ export function projection(p: Project, direction = 0, cut?: number) {
       if (hosted.length && cut === undefined) result.push(...joinWallFaces(result.splice(first)))
       for (const o of hosted)
         for (const part of openingSolids(o, w)) {
+          entity = o.id
           if (part.role !== 'handle') solid([part.ring], z + part.base, part.h, part.mat)
         }
     }
     for (const e of l.entities) {
+      entity = e.id
       if (e.type === 'item') {
         if (['void', 'tree', 'pine', 'plant', 'stone', 'rug', 'lamp'].includes(e.kind)) continue
         if (
@@ -195,6 +201,7 @@ export function projection(p: Project, direction = 0, cut?: number) {
                 depth: 24,
                 mat: panel.mat,
                 cut: true,
+                entity,
               })
             }
           }

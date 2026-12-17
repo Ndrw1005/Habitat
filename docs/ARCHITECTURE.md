@@ -165,3 +165,7 @@ The selected wall defines the bay order. Matching hosts have both endpoints with
 ## Length entry
 
 A bounded recursive descent parser handles operators and parentheses. Explicit lengths are in metres. Unsuffixed terms adopt the current unit at addition or final conversion and serve as scalar factors in products. Unit-bearing divisors and area-valued products fail. The input keeps a local draft until confirmation. Revisions store the resulting SI value only. Polygon and arc entry share the placement handlers with pointer editing.
+
+### Linked work surfaces
+
+The Split workspace shares the same Zustand selection, undo log, level and camera state as the full-screen surfaces. Plan drag previews feed a deferred project into the 3D renderer and the projection worker. The worker keeps a single project between cut requests. A serial check discards obsolete results and selection pauses while the drawing is stale. Clipping and face merging retain source identifiers. Slabs and ceiling panels generated from room boundaries are contextual geometry. Direction, section position, zoom and pan belong to this workspace. Only arrangement, axis and divider ratio are local preferences. The saved print cut remains independent.

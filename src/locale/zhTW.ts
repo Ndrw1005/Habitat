@@ -1443,4 +1443,18 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Check projections and opening travel after insertion. Windows stay individually editable.':
     '插入後請檢查突出方向及開啟範圍。每扇窗都可獨立編輯。',
   'Enter a distance such as 3m + 25cm or +=100mm.': '請輸入長度，例如 3m + 25cm 或 +=100mm。',
+  Split: '分割',
+  'Linked views (4)': '連動視圖 (4)',
+  'Companion view': '並列視圖',
+  'Model and section': '模型與剖面圖',
+  'Section position': '剖切位置',
+  'Viewing direction': '檢視方向',
+  'Resize views': '調整視圖大小',
+  'Stack views': '上下排列',
+  'Place side by side': '左右並列',
+  'Projected drawing': '投影圖',
+  'View unavailable for this cut.': '此剖切位置無法顯示圖面。',
+  'Simplified visibility': '簡化遮蔽顯示',
+  'Select a face to edit its source.': '選取表面即可編輯對應物件。',
+  'Computing drawing…': '正在計算圖面…',
 }

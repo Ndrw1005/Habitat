@@ -106,3 +106,18 @@ test('all example elevations and section backgrounds resolve without fallback or
   }
   expect(visible).toBeLessThan(raw)
 }, 20000)
+
+test('visible and cut faces resolve to the original selectable components', () => {
+  const p = samples.find((build) => build().name === 'Lantern Studio')!()
+  const items = new Map(p.levels.flatMap((l) => l.entities.map((e) => [e.id, e] as const)))
+  const faces = elevationView(p, 0).faces
+  for (const type of ['roof', 'wall', 'window']) {
+    expect(
+      faces.some((f) => f.entity && items.get(f.entity)?.type === type),
+      type,
+    ).toBe(true)
+  }
+  expect(
+    projection(p, 0, 0).some((f) => f.cut && f.entity && items.get(f.entity)?.type === 'wall'),
+  ).toBe(true)
+})

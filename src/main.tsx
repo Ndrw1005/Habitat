@@ -26,6 +26,7 @@ import {
   Box,
   SquareDashed,
   Newspaper,
+  Columns2,
   FolderOpen,
   History,
   Rotate3D,
@@ -36,7 +37,7 @@ import { readProject } from './io/storage'
 import { samples, titles } from './model/examples'
 import { metrics } from './model/analysis'
 import { Left, Right, hints } from './ui/Sidebars'
-import { Plan } from './ui/Plan'
+import { Workspace } from './ui/Workspace'
 import { Model } from './ui/Model'
 import { Sheets } from './ui/Sheets'
 import { Dialogs, ProjectPreview } from './ui/Dialogs'
@@ -178,6 +179,31 @@ function Studio() {
   const s = useStore(),
     { mode, tool, p } = s,
     show = mode !== 'Sheets' && !s.focus
+  useEffect(() => {
+    const mobile = matchMedia('screen and (max-width: 720px)')
+    const overlay = matchMedia('screen and (max-width: 980px)')
+    const layout = () => ({ showLeft: get().showLeft, showRight: get().showRight })
+    let desktop = overlay.matches ? { showLeft: true, showRight: true } : layout()
+    let compact = overlay.matches
+    const adapt = () => {
+      if (!matchMedia('screen').matches) return
+      if (!overlay.matches) {
+        if (compact) set(desktop)
+        compact = false
+        return
+      }
+      if (!compact) desktop = layout()
+      compact = true
+      if (mobile.matches) set({ showLeft: false, showRight: false })
+      else if (get().showLeft && get().showRight) set({ showRight: false })
+    }
+    mobile.addEventListener('change', adapt)
+    overlay.addEventListener('change', adapt)
+    return () => {
+      mobile.removeEventListener('change', adapt)
+      overlay.removeEventListener('change', adapt)
+    }
+  }, [])
   return (
     <main className="studio">
       <header>
@@ -208,10 +234,13 @@ function Studio() {
             [
               ['Plan', SquareDashed],
               ['3D', Box],
+              ['Split', Columns2],
               ['Sheets', Newspaper],
             ] as const
           ).map(([name, Icon]) => (
             <button
+              aria-pressed={mode === name}
+              title={name === 'Split' ? tr('Linked views (4)') : undefined}
               onClick={() => switchMode(name)}
               key={name}
               className={mode === name ? 'selected' : ''}
@@ -281,7 +310,7 @@ function Studio() {
             </div>
           ) : null}
           {s.guided && mode !== 'Sheets' && <Lesson />}
-          {mode === 'Plan' ? <Plan /> : mode === '3D' ? <Model /> : <Sheets key={p.id} />}
+          {mode === 'Sheets' ? <Sheets key={p.id} /> : <Workspace key={p.id} />}
         </div>
         {show && s.showRight && <Right />}
       </div>
@@ -292,7 +321,7 @@ function Studio() {
         </button>
         <i />
         <span>
-          {mode === 'Plan'
+          {mode === 'Plan' || mode === 'Split'
             ? tr(hints[tool] || 'Click to place · R rotates · Shift repeats')
             : mode === '3D'
               ? tr('Drag to orbit · Right-drag to pan · Select, then drag to move')

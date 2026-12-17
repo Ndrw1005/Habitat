@@ -9,13 +9,17 @@ import type { Project, P } from '../model/schema'
 import { Viewport } from '../scene/viewport'
 import { Drawing } from './Drawing'
 import { download } from '../io/download'
-export function Model({ hero }: { hero?: Project }) {
+export function Model({ hero, draft }: { hero?: Project; draft?: Project }) {
   const s = useStore(),
     canvas = useRef<HTMLCanvasElement>(null),
     view = useRef<Viewport>(undefined),
     [error, fail] = useState(false)
   const locale = language()
-  const options = hero ? { ...useStore.getInitialState(), quality: s.quality, p: hero } : s
+  const options = hero
+    ? { ...useStore.getInitialState(), quality: s.quality, p: hero }
+    : draft
+      ? { ...s, p: draft }
+      : s
   useLayoutEffect(() => {
     try {
       view.current = new Viewport(canvas.current!, options, !!hero)

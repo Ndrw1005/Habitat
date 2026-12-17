@@ -410,7 +410,7 @@ function Exports() {
       >
         <FileJson /> {tr('Habitat project')}
       </button>
-      {mode === '3D' && active && (
+      {(mode === '3D' || mode === 'Split') && active && (
         <button
           className="wide"
           onClick={async () => {
@@ -425,7 +425,7 @@ function Exports() {
           {tr('PNG · 3000 px')}
         </button>
       )}
-      {mode === '3D' && active && !get().walking && (
+      {(mode === '3D' || mode === 'Split') && active && !get().walking && (
         <button className="wide" onClick={() => set({ dialog: 'render' })}>
           <Image />
           {tr('Presentation image')}
@@ -818,6 +818,7 @@ function Command() {
     ['Export', () => set({ dialog: 'export' })],
     ['Versions', () => set({ dialog: 'versions' })],
     ['3D', () => switchMode('3D')],
+    ['Linked views (4)', () => switchMode('Split')],
     ['Plan', () => switchMode('Plan')],
     ['Sheets', () => switchMode('Sheets')],
     ['Toggle theme', () => set({ dark: !get().dark })],

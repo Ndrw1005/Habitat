@@ -13,3 +13,7 @@ The plan, model and drawing set share the same project. They compete for a singl
 3. **Stretch objectives.** Extend custom forms, contextual landscape, analysis and the family library. Add flagship projects that exercise independent workflows. Pursue file formats only with credible independent validation. Keep unresolved requirements in the roadmap.
 
 At each milestone run focused tests and inspect the relevant visual output. Release from a verified production build on the Pages subpath. Keep private projects out of the repository. Record measurements, limitations and handoff notes separately from the plan.
+
+### Linked workspace
+
+Verified the new expressions and typed profiles in isolation and with the previous release suite. Added source selection to projected drawings and live plan sections. A real browser drag revealed a non-interactive parent group on the cutting line. Resizing exposed overlapping phone panels and an unwanted jump from whole-project framing to a selected object. Fixed each and added a bilingual regression. A print test also triggered the sidebar breakpoint during PDF production. Scoped it to screen media and restored pre-resize panel preferences.

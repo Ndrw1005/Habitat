@@ -57,7 +57,13 @@ const PlanDrawing = memo(function PlanDrawing({
   return <Drawing {...props} />
 })
 const draw = ['wall', 'room', 'dimension', 'roof', 'mass', 'arc']
-export function Plan() {
+export function Plan({
+  onPreview,
+  section,
+}: {
+  onPreview?: (l: Level | undefined) => void
+  section?: { cut: number; dir: number; move: (z: number) => void }
+} = {}) {
   const s = useStore(),
     { p, i, sel, tool, grid, snap } = s,
     l = p.levels[i],
@@ -74,6 +80,9 @@ export function Plan() {
   const [drag, hold] = useState<Drag>(),
     [preview, show] = useState<Level>(),
     [typed, type] = useState('')
+  useLayoutEffect(() => {
+    onPreview?.(preview)
+  }, [preview, onPreview])
   const [vertices, plot] = useState<P[]>([])
   const [menu, context] = useState<{ x: number; y: number; p: P }>()
   const [placed, ghost] = useState<Item>()
@@ -103,6 +112,8 @@ export function Plan() {
   const [space, grab] = useState(false)
   const origin = sub(center, [width / scale / 2, height / scale / 2]),
     ws = walls(l)
+  // A resize should refit the last requested extent, never jump to a new selection.
+  const fitted = useRef<P[] | undefined>(undefined)
   const view = (ps: P[]) => {
     const b = bounds(ps)
     look(b.c)
@@ -117,7 +128,10 @@ export function Plan() {
     const es = l.entities.filter((e) => !sel.length || sel.includes(e.id))
     const pts = es.length ? es.flatMap((e) => footprint(e, l)) : boundary(p.site)
     if (guides && !sel.length) pts.push(...gridLines(guides).lines.flatMap((g) => [g.a, g.b]))
-    view(pts)
+    fitted.current = pts
+  }, [s.fit, i, p.id])
+  useEffect(() => {
+    if (fitted.current && width && height) view(fitted.current)
   }, [s.fit, i, p.id, width, height])
   useEffect(() => {
     begin(undefined)
@@ -133,6 +147,7 @@ export function Plan() {
       e.preventDefault()
       const q = local(e),
         k = clamp(scale * Math.exp(-e.deltaY * 0.0018), 3, 650)
+      fitted.current = undefined
       look(add(center, mul(sub(q, center), 1 - scale / k)))
       zoom(k)
     }
@@ -439,6 +454,7 @@ export function Plan() {
   function move(e: React.PointerEvent<SVGSVGElement>) {
     const raw = local(e)
     if (drag?.kind === 'pan') {
+      fitted.current = undefined
       look(add(center, sub(drag.p, raw)))
       return
     }
@@ -682,6 +698,42 @@ export function Plan() {
                 />
               </>
             ))}
+          {section && (
+            <g transform={'rotate(' + section.dir * 90 + ')'} data-testid="section-line">
+              <line
+                x1={-25000}
+                x2={25000}
+                y1={section.cut}
+                y2={section.cut}
+                stroke="#325fba"
+                strokeWidth={1.5 / scale}
+                strokeDasharray={9 / scale + ' ' + 4 / scale}
+                pointerEvents="none"
+              />
+              {tool === 'select' && (
+                <line
+                  x1={-25000}
+                  x2={25000}
+                  y1={section.cut}
+                  y2={section.cut}
+                  stroke="transparent"
+                  pointerEvents="stroke"
+                  strokeWidth={10 / scale}
+                  style={{ cursor: section.dir % 2 ? 'ew-resize' : 'ns-resize' }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation()
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                  }}
+                  onPointerUp={(e) => e.stopPropagation()}
+                  onPointerMove={(e) => {
+                    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+                    e.stopPropagation()
+                    section.move(round(rot(local(e), (-section.dir * Math.PI) / 2)[1], 2))
+                  }}
+                />
+              )}
+            </g>
+          )}
           {target && (
             <circle
               data-testid="point-preview"
@@ -879,13 +931,25 @@ export function Plan() {
           <Grid2x2 />
         </button>
         <i />
-        <button title={tr('Zoom out')} onClick={() => zoom(clamp(scale / 1.25, 3, 650))}>
+        <button
+          title={tr('Zoom out')}
+          onClick={() => {
+            fitted.current = undefined
+            zoom(clamp(scale / 1.25, 3, 650))
+          }}
+        >
           <Minus />
         </button>
         <button title={tr('Fit selection or project (F)')} onClick={() => set({ fit: s.fit + 1 })}>
           <Scan />
         </button>
-        <button title={tr('Zoom in')} onClick={() => zoom(clamp(scale * 1.25, 3, 650))}>
+        <button
+          title={tr('Zoom in')}
+          onClick={() => {
+            fitted.current = undefined
+            zoom(clamp(scale * 1.25, 3, 650))
+          }}
+        >
           <Plus />
         </button>
       </div>

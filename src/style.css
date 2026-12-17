@@ -3968,3 +3968,172 @@ dialog.facade {
   z-index: 6;
   pointer-events: none;
 }
+
+/* Linked work surfaces */
+.workViews,
+.paneBody,
+.planPane,
+.companionPane,
+.modelPane,
+.verticalPane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.workViews,
+.paneBody {
+  width: 100%;
+  height: 100%;
+}
+.workViews.divided {
+  display: grid;
+  grid-template-rows: 94px minmax(0, 1fr);
+}
+.paneBody,
+.companionPane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.triple .companionPane {
+  grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
+}
+.divided .paneBody {
+  border-top: 1px solid var(--line);
+}
+.viewOptions,
+.planeSlider,
+.projectionInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.viewOptions {
+  padding: 51px 12px 3px;
+  min-width: 0;
+  overflow: auto;
+  white-space: nowrap;
+}
+.viewOptions select,
+.viewOptions button {
+  font-size: 12px;
+  width: auto;
+  height: 30px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+.viewOptions select:first-child {
+  max-width: 155px;
+}
+.planeSlider {
+  min-width: 116px;
+  flex: 1;
+  max-width: 290px;
+  font-variant-numeric: tabular-nums;
+}
+.planeSlider input {
+  min-width: 60px;
+  flex: 1;
+  cursor: ew-resize;
+  padding: 0;
+  accent-color: #db5624;
+}
+.planeSlider span {
+  min-width: 5em;
+}
+.paneGrip {
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--line);
+}
+.paneGrip:before {
+  content: '';
+  width: 3px;
+  height: 42px;
+  border-radius: 2px;
+  background: var(--dim);
+}
+.stacked .paneGrip {
+  cursor: row-resize;
+}
+.stacked .paneGrip:before {
+  height: 3px;
+  width: 42px;
+}
+.paneGrip:hover,
+.paneGrip:focus-visible {
+  background: #ff9568;
+}
+.verticalPane {
+  background: #fcfbf7;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  border-top: 1px solid var(--line);
+}
+.verticalPane svg {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  cursor: grab;
+}
+.verticalPane svg:active {
+  cursor: grabbing;
+}
+.verticalPane [data-entity]:hover {
+  stroke: #d14317;
+  stroke-width: 2;
+  cursor: pointer;
+}
+.projectionInfo {
+  padding: 3px 8px 3px 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  justify-content: space-between;
+}
+.projectionInfo button {
+  padding: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.divided .planPane,
+.divided .modelPane {
+  container-type: inline-size;
+}
+@container (max-width:620px) {
+  .divided .compass,
+  .divided .scale {
+    display: none;
+  }
+  .divided .viewbar {
+    bottom: 8px;
+  }
+  .divided .viewbar button {
+    height: 28px;
+    padding: 4px 6px;
+  }
+  .divided .precision {
+    bottom: 54px;
+  }
+}
+@media (max-width: 510px) {
+  .modes button {
+    padding-inline: 5px;
+  }
+  .viewOptions {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .viewOptions select {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  .viewOptions select:first-child {
+    max-width: 107px;
+  }
+}

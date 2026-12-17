@@ -1836,7 +1836,14 @@ export function Right() {
             key={id}
             aria-pressed={right === id}
             className={right === id ? 'on' : ''}
-            onClick={() => set({ right: id, ...(id === 'view' ? { mode: '3D', tool: 'select' } : {}) })}
+            onClick={() =>
+              set({
+                right: id,
+                ...(id === 'view'
+                  ? { mode: get().mode === 'Split' ? 'Split' : '3D', tool: 'select' }
+                  : {}),
+              })
+            }
           >
             <Icon />
             {tr(label)}

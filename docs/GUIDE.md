@@ -8,6 +8,16 @@ Use **EN** or **繁中** at the top right of the home page or the bottom right o
 
 Habitat is for sketching buildings and comparing early design options. Draw in Plan, orbit or walk in 3D, then prepare a printable drawing in Sheets. The same project drives every view.
 
+## Linked views
+
+Press **4** for **Split**. Put the plan beside a 3D view, an elevation or a section. **Model and section** keeps all three visible. The row icon stacks the panes. Drag the divider or focus it and use the arrow keys. Double-click it to restore equal sizes. The arrangement is saved on this device. Phones stack automatically.
+
+Try Lantern Studio. Choose **Elevation → South**, select a pane of glass and raise its sill by typing `+=50mm`. The window stays selected through undo and redo. Switch to **Model and section**. With Select active, drag the blue line across the plan or use the slider. The direction is the side you look from. Zoom the drawing with the wheel and pan from a blank area or with the middle button. Double-click to refit. Use **1** for the plan and **2** for the model.
+
+These vertical drawings use the full building, independently of the scene camera, roof switch, isolation and layer visibility. The projection includes simplified context. A hidden or locked object cannot be selected there. A section position here is temporary. Set a cut in Sheets to save it for publication.
+
+![Window inspection in plan, 3D and section](gallery/linked.png)
+
 ## Learn by doing
 
 Open **Guide → Start a guided project** for an eight-step studio exercise. Each new lesson is an independent local file. Draw a garden studio, frame the view, place a desk, add shelter, check the sunlight and compose a portfolio page. The card tracks your actual edits. Collapse its heading to see more of the plan or use × to finish early. The project remains editable.

@@ -5,6 +5,7 @@ import type { P } from './schema'
 type Plane = [number, number, number]
 export type Vertex = [number, number, number] // sheet x, negative world height, depth
 export type Face = {
+  entity?: string
   points: P[]
   holes?: P[][]
   mat: string
