@@ -161,3 +161,7 @@ For a cut between fractions a and b of the plan ray and vertical limits L and U,
 ## Window patterns
 
 The selected wall defines the bay order. Matching hosts have both endpoints within 1 mm of the reference. A reversed host uses the complementary center fraction and mirrors both the opening hand and normal. Intersections of wall and column footprints with the host provide projected horizontal intervals and vertical extents. The proposal checks sill, head, frame, end clearance, spacing and existing hosted openings. It reserves half the pier at a bay edge and the entire pier at an existing opening. It skips widths below 250 mm. Accepted openings enter the standard commit validator together and retain individual IDs and host links. The preview uses closed panel geometry and a common highlight for new glass.
+
+## Length entry
+
+A bounded recursive descent parser handles operators and parentheses. Explicit lengths are in metres. Unsuffixed terms adopt the current unit at addition or final conversion and serve as scalar factors in products. Unit-bearing divisors and area-valued products fail. The input keeps a local draft until confirmation. Revisions store the resulting SI value only. Polygon and arc entry share the placement handlers with pointer editing.

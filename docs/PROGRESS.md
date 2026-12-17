@@ -263,3 +263,7 @@ Seat sightlines c603415 entered the [Pages pipeline](https://github.com/Ndrw1005
 Both c603415 and [f318939](https://github.com/Ndrw1005/Habitat/actions/runs/49902555990) deployed successfully. The latter is the current app release. The subsequent commit records verification only. Ten public workflows and all 17 asset checks passed. See VERIFICATION.md for commands. Local source and studio ZIP files for f318939 passed integrity checks in release/. Run npm ci and npm run verify before continuing. The scale benchmark runs separately with npm run benchmark after a build.
 
 Next priorities include wall junction geometry at unequal heights, survey breaklines and grading pads, and physical sheet calibration. For sightlines, investigate multi-point targets and overhead obstructions. For window patterns, retain existing host IDs and opening marks when exploring partially overlapping spans. Document limits alongside each study and keep both language guides in sync.
+
+## Pass 5 baseline and precision editing · 17 December 2026
+
+See PASS5.md for priorities. Clean production baseline at f318939 passed 165 unit cases and 64 Chrome workflows. Recorded the isolated opt-in benchmark in pass5-before.json. The first update adds unit and arithmetic parsing, draft feedback, relative adjustments and precise arc and polygon entry. Six selected development browser workflows passed, including Traditional Chinese.

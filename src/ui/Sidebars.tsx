@@ -97,6 +97,7 @@ import { RoofProfile } from './RoofProfile'
 import { HeadroomProfile } from './StairStudy'
 import { TravelReadout } from './TravelStudy'
 import { doorModes } from '../model/motion'
+import { MeasureInput } from './MeasureInput'
 import { OpeningDetail } from './OpeningDetail'
 import { angle, rad, length, add, rot, sub, geometry, footprint } from '../model/geometry'
 import { metrics, issues, solar, interior, sunHours } from '../model/analysis'
@@ -207,6 +208,8 @@ export function Input({
   min?: number
   max?: number
 }) {
+  if (typeof value === 'number' && (unit === 'm' || unit === 'ft'))
+    return <MeasureInput key={name + unit + value} {...{ name, unit, value, step, onChange }} />
   const factor = unit === 'ft' ? 1 / 0.3048 : 1
   const display = typeof value === 'string' ? value : round(value * factor)
   return (

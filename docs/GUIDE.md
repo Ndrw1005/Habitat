@@ -111,9 +111,9 @@ Open **Layout grid** in the plan toolbar or **Layers**. [Preview the grid](galle
 
 ### Precision and shape
 
-The inspector accepts signed numbers. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.
+The inspector accepts signed numbers. For lengths in metres or feet, try `3.5m + 150mm`, `(3m + 90cm) / 2` or `5ft 6in`. A number without a suffix uses the project unit. Use `+=5cm` to add to the existing distance or `/=2` to halve it. Up and Down step the draft, Shift multiplies the step by ten and Alt divides it by ten. Read the result beneath the field. Escape discards the draft. An invalid expression leaves the model unchanged. Press Enter or leave a field to commit. Set metres or decimal feet under Project. The grid is configured independently. Snap tracks endpoints, midpoints, intersections and wall projections. Hold Alt to bypass it. Hold Shift while drafting a wall to constrain its direction in 45° increments. A single number gives length along the pointer direction. Two numbers give signed X and Y offsets from the previous point.
 
-For keyboard drafting choose Wall, Room, Roof or Measure. Enter a point and press Enter, or use the return button on the coordinate bar. The dot previews the exact target. Start with `=` or `@` to keep the 1, 2 and 3 view shortcuts available. You can also click the field and enter the first pair directly.
+For keyboard drafting choose Wall, Room, Roof, Measure, Polygon or Arc wall. Lengths in coordinate pairs and polar distances also accept expressions. Use * for multiplication because x separates coordinates. For polygons, press Enter again after the last point to close the profile. For arcs, enter the start, a point on the curve and the end. Enter a point and press Enter, or use the return button on the coordinate bar. The dot previews the exact target. Start with `=` or `@` to keep the 1, 2 and 3 view shortcuts available. You can also click the field and enter the first pair directly.
 
 | Input | Result |
 |---|---|

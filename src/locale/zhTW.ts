@@ -1442,4 +1442,5 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'A level would exceed 5,000 objects.': '某樓層的物件數將超過 5,000 個。',
   'Check projections and opening travel after insertion. Windows stay individually editable.':
     '插入後請檢查突出方向及開啟範圍。每扇窗都可獨立編輯。',
+  'Enter a distance such as 3m + 25cm or +=100mm.': '請輸入長度，例如 3m + 25cm 或 +=100mm。',
 }

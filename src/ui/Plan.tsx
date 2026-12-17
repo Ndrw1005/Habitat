@@ -56,7 +56,7 @@ const PlanDrawing = memo(function PlanDrawing({
 }: ComponentProps<typeof Drawing> & { locale: string }) {
   return <Drawing {...props} />
 })
-const draw = ['wall', 'room', 'dimension', 'roof']
+const draw = ['wall', 'room', 'dimension', 'roof', 'mass', 'arc']
 export function Plan() {
   const s = useStore(),
     { p, i, sel, tool, grid, snap } = s,
@@ -209,7 +209,8 @@ export function Plan() {
     }
   }
   const coordinates = useRef<HTMLInputElement>(null)
-  const target = typed ? enteredPoint(typed, p.units, anchor, cursor, guides) : undefined
+  const previous = vertices.at(-1) ?? anchor
+  const target = typed ? enteredPoint(typed, p.units, previous, cursor, guides) : undefined
   function submitPoint() {
     if (typed && !target) {
       notify('Enter a valid point or visible grid intersection.')
@@ -218,10 +219,36 @@ export function Plan() {
     }
     coordinates.current?.blur()
     type('')
-    if (target) finish(target)
+    if (target) finish(target, true)
     else begin(undefined)
   }
-  function finish(q: P) {
+  function finish(q: P, exact = false) {
+    if (tool === 'arc') {
+      if (vertices.length < 2) {
+        plot([...vertices, q])
+        return
+      }
+      const pts = arcPoints(vertices[0], vertices[1], q)
+      if (!pts.length || pts.some((pt, j) => j > 0 && dist(pts[j - 1], pt) < 0.05)) {
+        notify('Choose three distinct points on a wider arc.')
+        plot([])
+        return
+      }
+      if (addEntities(pts.slice(1).map((v, j) => makeWall(pts[j], v)))) {
+        plot([])
+        set({ tool: 'select' })
+      }
+      return
+    }
+    if (tool === 'mass') {
+      if (vertices.length > 2 && dist(q, vertices[0]) < (exact ? 0.000001 : 10 / scale)) {
+        polygon(vertices)
+        return
+      }
+      if (!vertices.length || dist(q, vertices.at(-1)!) > 0.025) plot([...vertices, q])
+      return
+    }
+
     if (!anchor) {
       begin(q)
       return
@@ -289,7 +316,7 @@ export function Plan() {
         e.preventDefault()
         e.stopImmediatePropagation()
         submitPoint()
-      } else if (['=', '@'].includes(e.key) || (anchor && /^[0-9.,+-]$/.test(e.key))) {
+      } else if (['=', '@'].includes(e.key) || (previous && /^[0-9.,+(-]$/.test(e.key))) {
         e.stopImmediatePropagation()
         e.preventDefault()
         type(e.key)
@@ -347,31 +374,6 @@ export function Plan() {
     }
     if (tool === 'route') {
       set({ waypoints: s.waypoints.length === 1 && route?.reachable ? [s.waypoints[0], raw] : [raw] })
-      return
-    }
-    if (tool === 'arc') {
-      if (vertices.length < 2) {
-        plot([...vertices, q])
-        return
-      }
-      const pts = arcPoints(vertices[0], vertices[1], q)
-      if (!pts.length || pts.some((pt, j) => j > 0 && dist(pts[j - 1], pt) < 0.05)) {
-        notify('Choose three distinct points on a wider arc.')
-        plot([])
-        return
-      }
-      if (addEntities(pts.slice(1).map((v, j) => makeWall(pts[j], v)))) {
-        plot([])
-        set({ tool: 'select' })
-      }
-      return
-    }
-    if (tool === 'mass') {
-      if (vertices.length > 2 && dist(q, vertices[0]) * scale < 10) {
-        polygon(vertices)
-        return
-      }
-      if (!vertices.length || dist(q, vertices.at(-1)!) > 0.025) plot([...vertices, q])
       return
     }
     if (draw.includes(tool)) {
@@ -611,8 +613,8 @@ export function Plan() {
               <polyline
                 points={pointstr(
                   tool === 'arc' && vertices.length === 2
-                    ? arcPoints(vertices[0], vertices[1], cursor)
-                    : [...vertices, cursor],
+                    ? arcPoints(vertices[0], vertices[1], endpoint)
+                    : [...vertices, endpoint],
                 )}
                 stroke={accent}
                 strokeWidth={tool === 'arc' ? 0.19 : 2 / scale}
@@ -823,7 +825,7 @@ export function Plan() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck="false"
-            placeholder={anchor ? tr('Length · Δx,Δy · length<°') : tr('Start at =X,Y')}
+            placeholder={previous ? tr('Length · Δx,Δy · length<°') : tr('Start at =X,Y')}
             onChange={(e) => type(e.target.value)}
             onKeyDown={(e) => {
               if (isComposing(e.nativeEvent)) return
