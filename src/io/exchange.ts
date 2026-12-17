@@ -127,6 +127,7 @@ export function dxf(p: Project, i: number) {
 }
 export function schedules(p: Project, filter?: Set<string>) {
   const marks = openingMarks(p)
+  const types = new Map(p.openingTypes?.map((t) => [t.id, t.name]))
   const rows = [
     [
       'Level',
@@ -150,6 +151,7 @@ export function schedules(p: Project, filter?: Set<string>) {
       'Open (%)',
       'Glass finish',
       'Bay projection (m)',
+      ...(types.size ? ['Opening type'] : []),
     ].map((v) => tr(v)),
   ]
   for (const l of p.levels) {
@@ -199,6 +201,7 @@ export function schedules(p: Project, filter?: Set<string>) {
             ? materialName(o.glazing ?? 'glass', p.materials[o.glazing ?? 'glass'])
             : '',
           o.style === 'bay' ? String(o.bayDepth ?? 0.6) : '',
+          ...(types.size ? [types.get(o.typeId ?? '') ?? ''] : []),
         ])
   }
   if (!filter)

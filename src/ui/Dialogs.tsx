@@ -1,5 +1,6 @@
 import { tr, language, isComposing, matchesLabel } from '../locale'
 import { localTemplate, materialName } from '../locale/names'
+import { TypeLibrary } from './TypeLibrary'
 import { OpeningRegister } from './OpeningRegister'
 import { Sightlines } from './Sightlines'
 import { BuildingRoutes } from './BuildingRoutes'
@@ -811,6 +812,7 @@ function Command() {
   const list: [string, () => unknown][] = [
     ...tools.map(([id, name]) => [name, () => choose(id)] as [string, () => void]),
     ['Projects', () => set({ dialog: 'projects' })],
+    ['Opening types', () => set({ dialog: 'types' })],
     ['Opening register', () => set({ dialog: 'register' })],
     ['Terrain study', () => set({ dialog: 'terrain' })],
     ['Room program', () => set({ dialog: 'program' })],
@@ -900,6 +902,7 @@ const dialogs = {
   pattern: ['Repeat objects', PatternDialog],
   orientation: ['Orientation study', Orientation],
   render: ['Presentation image', Render],
+  types: ['Opening types', TypeLibrary],
   register: ['Opening register', OpeningRegister],
   shading: ['Sunshade study', Shading],
   routes: ['Building routes', BuildingRoutes],

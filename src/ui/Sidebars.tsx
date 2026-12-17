@@ -520,6 +520,15 @@ export function Left() {
     </aside>
   )
 }
+function TypesLink({ name }: { name?: string }) {
+  return (
+    <button className="wide" onClick={() => set({ dialog: 'types' })}>
+      {tr('Opening types')}
+      {name && <b className="typeName">{name}</b>}
+      <ArrowUpRight />
+    </button>
+  )
+}
 function RegisterLink({ mark }: { mark?: string }) {
   return (
     <button className="wide" onClick={() => set({ dialog: 'register' })}>
@@ -697,6 +706,7 @@ function Properties() {
         <Section name="Rooms">
           <ProgramLink />
           <RegisterLink />
+          <TypesLink />
           {unplacedRooms(l).map((r) => (
             <button
               key={r.id}
@@ -865,6 +875,7 @@ function Properties() {
                     )
                   }
                 />
+                <TypesLink name={p.openingTypes?.find((t) => t.id === e.typeId)?.name} />
                 <RegisterLink mark={openingMarks(p).get(e.id)} />
                 <OpeningDetail o={e} p={p} t={walls(l).find((w) => w.id === e.host)!.t} />
                 {operable(e) && (

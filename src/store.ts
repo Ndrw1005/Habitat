@@ -52,6 +52,7 @@ export type Dialog =
   | 'new'
   | 'facade'
   | 'register'
+  | 'types'
   | 'routes'
   | 'sight'
   | 'shading'
@@ -67,6 +68,7 @@ export type State = {
   p: Project
   i: number
   sel: string[]
+  placingType?: string
   tool: Tool
   mode: Mode
   left: Panel
@@ -215,6 +217,7 @@ export async function start(p: Project, revision = 0, mode: Mode = 'Plan', asCop
   stored = revision ? p : undefined
   set({
     ...s,
+    placingType: undefined,
     p,
     mode,
     right: mode === '3D' ? 'view' : 'inspect',
@@ -349,8 +352,9 @@ export function duplicate() {
   copy()
   paste()
 }
-export function choose(tool: Tool) {
+export function choose(tool: Tool, placingType?: string) {
   set({
+    placingType,
     tool,
     sel: [],
     rotate: 0,

@@ -16,3 +16,8 @@ The [development ledger](PROGRESS.md) records the original editor, Traditional C
 
 - [Resolve crossing walls](GUIDE.md#crossing-walls) at different heights, review net volume and check openings before committing.
 - [消除交叉牆體重疊](GUIDE.zh-TW.md#交叉牆體)，依不同牆高計算淨體積並在修改前檢查門窗。
+
+## Reusable openings · 門窗類型庫
+
+- [Save a window or door type](GUIDE.md#opening-types), place it repeatedly, fill a façade and update linked instances across floors. Exchange definitions and finishes as .habtype files.
+- [建立門窗類型](GUIDE.zh-TW.md#門窗類型庫)，重複放置、排列立面窗戶並跨樓層更新。可用 .habtype 檔案交換類型及材質。

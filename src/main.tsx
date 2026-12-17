@@ -322,7 +322,11 @@ function Studio() {
         <i />
         <span>
           {mode === 'Plan' || mode === 'Split'
-            ? tr(hints[tool] || 'Click to place · R rotates · Shift repeats')
+            ? s.placingType && (tool === 'window' || tool === 'door')
+              ? tr('Place {name} on a wall · Shift repeats', {
+                  name: p.openingTypes?.find((t) => t.id === s.placingType)?.name ?? tr(tool),
+                })
+              : tr(hints[tool] || 'Click to place · R rotates · Shift repeats')
             : mode === '3D'
               ? tr('Drag to orbit · Right-drag to pan · Select, then drag to move')
               : tr('Drawings generated from current project')}

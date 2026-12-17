@@ -161,6 +161,7 @@ export function Facade() {
 function ArrayPanel({ p, i, wall }: { p: Project; i: number; wall: Wall }) {
   const { locked, hidden } = useStore()
   const [s, configure] = useState(() => initialArray(p, i, wall))
+  const definitions = p.openingTypes?.filter((t) => t.type === 'window') ?? []
   const [excluded, exclude] = useState(new Set<string>())
   const update = (patch: Partial<ArraySettings>) => configure({ ...s, ...patch })
   const hosts = useMemo(() => facadeHosts(p, i, wall), [p, i, wall])
@@ -234,6 +235,22 @@ function ArrayPanel({ p, i, wall }: { p: Project; i: number; wall: Wall }) {
         </p>
       </div>
       <div>
+        {definitions.length > 0 && (
+          <label className="field">
+            <span>{tr('Opening type')}</span>
+            <select
+              value={s.definition?.id ?? ''}
+              onChange={(e) => update({ definition: definitions.find((t) => t.id === e.target.value) })}
+            >
+              <option value="">{tr('Independent')}</option>
+              {definitions.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <Pick
           name="Bay pattern"
           value={s.rhythm}
@@ -250,14 +267,16 @@ function ArrayPanel({ p, i, wall }: { p: Project; i: number; wall: Wall }) {
             update({ count })
           }}
         />
-        <Range
-          name="Bay glazing fraction"
-          value={s.ratio}
-          min={0.15}
-          max={0.92}
-          step={0.01}
-          onChange={(ratio) => update({ ratio })}
-        />
+        {!s.definition && (
+          <Range
+            name="Bay glazing fraction"
+            value={s.ratio}
+            min={0.15}
+            max={0.92}
+            step={0.01}
+            onChange={(ratio) => update({ ratio })}
+          />
+        )}
         <Range
           name="Minimum pier"
           value={s.gap}
@@ -267,36 +286,45 @@ function ArrayPanel({ p, i, wall }: { p: Project; i: number; wall: Wall }) {
           unit=" m"
           onChange={(gap) => update({ gap })}
         />
-        <Pick name="Window style" value={s.style} values={windowStyles} onChange={style} />
-        <Input
-          name="Sill height"
-          value={s.sill}
-          unit={u}
-          onChange={(sill) => Number.isFinite(sill) && update({ sill })}
-        />
-        <Input
-          name="Window height"
-          value={s.height}
-          unit={u}
-          onChange={(height) => Number.isFinite(height) && update({ height })}
-        />
-        <label className="field">
-          <span>{tr('Frame finish')}</span>
-          <select value={s.mat} onChange={(e) => update({ mat: e.target.value })}>
-            {materials}
-          </select>
-        </label>
-        <label className="field">
-          <span>{tr('Glazing')}</span>
-          <select
-            value={s.glazing ?? ''}
-            onChange={(e) => update({ glazing: e.target.value || undefined })}
-          >
-            <option value="">{tr('Default')}</option>
-            {materials}
-          </select>
-        </label>
-        {['bay', 'casement'].includes(s.style) && (
+        {s.definition ? (
+          <p>
+            {tr(s.definition.style)} · {fmt(s.definition.w, u)} × {fmt(s.definition.h, u)} · {tr('Sill')}{' '}
+            {fmt(s.definition.z, u)}
+          </p>
+        ) : (
+          <>
+            <Pick name="Window style" value={s.style} values={windowStyles} onChange={style} />
+            <Input
+              name="Sill height"
+              value={s.sill}
+              unit={u}
+              onChange={(sill) => Number.isFinite(sill) && update({ sill })}
+            />
+            <Input
+              name="Window height"
+              value={s.height}
+              unit={u}
+              onChange={(height) => Number.isFinite(height) && update({ height })}
+            />
+            <label className="field">
+              <span>{tr('Frame finish')}</span>
+              <select value={s.mat} onChange={(e) => update({ mat: e.target.value })}>
+                {materials}
+              </select>
+            </label>
+            <label className="field">
+              <span>{tr('Glazing')}</span>
+              <select
+                value={s.glazing ?? ''}
+                onChange={(e) => update({ glazing: e.target.value || undefined })}
+              >
+                <option value="">{tr('Default')}</option>
+                {materials}
+              </select>
+            </label>
+          </>
+        )}
+        {['bay', 'casement'].includes(s.definition?.style ?? s.style) && (
           <Check name="Flip projection" value={s.flip} onChange={(flip) => update({ flip })} />
         )}
         {hosts.length > 1 ? (

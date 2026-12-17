@@ -70,3 +70,24 @@ test('exclude unrelated levels and reject excessive heights or narrow bays', () 
   expect(facadeProposal(hosts, { ...settings, height: 4 })[0].added).toHaveLength(0)
   expect(facadeProposal(hosts, { ...settings, count: 20, gap: 1 })[0].added).toHaveLength(0)
 })
+
+test('typed bays retain fixed width across reversed hosts and update as one library type', async () => {
+  const { makeType, addType, instances, reviseType } = await import('../../src/model/openingTypes')
+  const { p, w, settings } = setup()
+  const definition = makeType(
+    makeOpening(w.id, 0.5, 'window', { w: 2, style: 'casement', frame: 0.08 }),
+    'South',
+  )
+  const project = addType(p, definition)
+  const hosts = facadeHosts(project, 0, w)
+  const rows = facadeProposal(hosts, { ...settings, definition })
+  const created = decode(insertRows(project, rows))
+  const linked = instances(created, definition.id)
+  expect(linked).toHaveLength(6)
+  expect(linked.every((o) => o.w === 2 && o.frame === 0.08)).toBe(true)
+  const next = decode(reviseType(created, { ...definition, w: 2.4 }))
+  expect(instances(next, definition.id).every((o) => o.w === 2.4)).toBe(true)
+  expect(
+    facadeProposal(hosts, { ...settings, count: 7, definition }).flatMap((r) => r.added),
+  ).toHaveLength(0)
+})

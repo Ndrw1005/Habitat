@@ -82,6 +82,7 @@ const opening = z.object({
   ...base,
   type: z.enum(['door', 'window']),
   host: id,
+  typeId: id.optional(),
   u: number.min(0).max(1),
   w: positive,
   h: positive,
@@ -96,6 +97,21 @@ const opening = z.object({
   reverse: z.boolean().default(false),
   frame: positive.max(0.3).default(0.055),
 })
+export const openingType = opening
+  .pick({
+    type: true,
+    style: true,
+    w: true,
+    h: true,
+    z: true,
+    frame: true,
+    mat: true,
+    glazing: true,
+    panels: true,
+    bayDepth: true,
+  })
+  .extend({ id, name: name.trim().min(1) })
+export type OpeningType = z.infer<typeof openingType>
 const volume = { ...base, p: point, r: number, w: positive, d: positive, h: positive, z: number }
 const item = z.object({
   ...volume,
@@ -168,7 +184,7 @@ const level = z.object({
     .optional(),
   entities: z.array(entity).max(5000),
 })
-const surface = z.object({
+export const surface = z.object({
   name,
   color,
   texture: z.enum([
@@ -300,6 +316,7 @@ const referenceGrid = z.object({
 export type ReferenceGrid = z.infer<typeof referenceGrid>
 export const schema = z.object({
   guides: referenceGrid.optional(),
+  openingTypes: z.array(openingType).max(500).optional(),
   version: z.literal(1),
   id,
   name,

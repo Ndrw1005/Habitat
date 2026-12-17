@@ -1,3 +1,4 @@
+import { validateTypes } from './openingTypes'
 import { tr } from '../locale'
 import { maxCeilingHeight } from './ceilings'
 import { validateLinks } from './links'
@@ -40,6 +41,7 @@ export function validate(p: Project) {
     throw Error('Invalid site polygon.')
   if (p.site.spots?.length) checkSpots(p.site.spots)
   validateLinks(p)
+  validateTypes(p)
   const ids = new Set<string>()
   for (const sheet of p.sheets ?? []) {
     if (ids.has(sheet.id)) throw Error('Duplicate object identifier.')

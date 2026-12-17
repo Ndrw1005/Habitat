@@ -427,3 +427,12 @@ With no object selected, open **Inspect → Current level → Resolve wall overl
 Measure a simple crossing with two perpendicular walls, 400 and 200 mm thick. If the lower wall is 2 m tall, the shared volume is 0.160 m³. Raise one wall and review the return in Split. The two finish quantities account for contact over only the shared height. They include extended face lengths and omit end caps and reveals. The headline wall and glazing ratio still uses nominal axis area.
 
 An operation that puts a second wall through a hosted aperture is refused with this option on. Move the obstruction or adjust the sill first. A temperature, energy or structure check cannot be inferred from the calculated volume. Each floor is resolved separately.
+
+## Opening types
+
+1. Select a window or door in Plan or Split. Open **Inspect → Opening types**, give it a name such as East light and choose **Create type from selection**. The original is now linked. Use **Place on wall** and hold Shift between clicks to repeat. For a row, select the wall and choose **Window array → Opening type**. A typed window keeps its width. Orange bays are too narrow or obstructed. Use matching levels for stacked windows.
+2. Change one sill in Inspect. Reopen **Opening types**. Overrides lists the fields that differ from the type. Edit the type dimensions, style or finishes and press **Update type**. All floors update together. A collision or invalid window stops the whole transaction. Override fields keep their individual values unless you check the replacement box. Editing a field back to its shared value makes it follow the next update.
+3. Use **Reset instance** for the selected opening, **Detach instance** to keep its dimensions independently, or pick another compatible definition and choose **Apply to selection**. Location, name, mark, operating position, handedness and shade stay with each instance. A style change can alter which parameters are applicable.
+4. Use **Duplicate type** for a variation. **Export type** creates a .habtype file with the referenced finishes. **Import type** copies the definition into another project with a fresh identifier. It will not overwrite an existing finish. Use **Opening register** to search by type and export a filtered schedule. Projects with a type library append the type name to the CSV columns.
+
+![Editing the East light type](gallery/types.png)

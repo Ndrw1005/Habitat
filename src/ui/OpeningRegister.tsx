@@ -26,6 +26,7 @@ function members(p: Project) {
         t,
         i,
         l,
+        family: p.openingTypes?.find((t) => t.id === o.typeId)?.name ?? '',
         finish: materialName(o.mat, p.materials[o.mat]),
         serial: entry.serial,
       }
@@ -85,7 +86,7 @@ export function OpeningRegister() {
     (v) =>
       (!story || v.l.id === story) &&
       (!kind || v.o.type === kind) &&
-      [v.mark, v.l.name, v.o.name, v.finish, tr(v.o.style), tr(v.o.type)].some((s) =>
+      [v.mark, v.l.name, v.o.name, v.family, v.finish, tr(v.o.style), tr(v.o.type)].some((s) =>
         s.toLowerCase().includes(q.toLowerCase().trim()),
       ),
   )
@@ -218,7 +219,7 @@ export function OpeningRegister() {
                 </span>
                 <span>
                   {v.o.name}
-                  <small>{v.l.name}</small>
+                  <small>{v.family ? v.l.name + ' · ' + v.family : v.l.name}</small>
                 </span>
                 <span>
                   {tr(v.o.style)}
@@ -241,6 +242,12 @@ export function OpeningRegister() {
                   {tr('Locate in plan')}
                 </button>
               </div>
+              {current.family && (
+                <div className="field">
+                  <span>{tr('Opening type')}</span>
+                  <b>{current.family}</b>
+                </div>
+              )}
               <OpeningDetail o={o} p={p} t={current.t} />
               <div className="field">
                 <span>{tr('Sill')}</span>

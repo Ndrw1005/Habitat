@@ -38,6 +38,7 @@ import {
   rot,
   rad,
 } from '../model/geometry'
+import { applyType, typeIn } from '../model/openingTypes'
 import { catalog, makeItem, makeWall, makeOpening, makeRoof } from '../model/catalog'
 import { shift, changed, outlineProperties, newSpans } from '../model/operations'
 import { Drawing, Dim, Symbol2D, accent, pointstr } from './Drawing'
@@ -400,7 +401,10 @@ export function Plan({
       const near = nearest(raw, ws)
       if (!near || near.d > Math.max(0.38, 14 / scale)) return notify('Click directly on a wall.')
       const o = makeOpening(near.w.id, near.u, tool)
-      if (addEntities([o])) set({ tool: 'select' })
+      const t = typeIn(p, s.placingType)
+      if (s.placingType && !t) return notify('Invalid opening type.')
+      if (addEntities([t ? applyType(o, t) : o]) && !e.shiftKey)
+        set({ tool: 'select', placingType: undefined })
       return
     }
     if (tool === 'note') {

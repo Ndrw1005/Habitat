@@ -1,3 +1,5 @@
+import { applyType } from './openingTypes'
+import type { OpeningType } from './schema'
 import pc from 'polygon-clipping'
 import { type Project, type Wall, type P, windowStyles, walls, openings, wallHeight } from './schema'
 import { length, footprint, wallRing, dist, unit, dot, sub, openingIssue, eps } from './geometry'
@@ -5,6 +7,7 @@ import { makeOpening } from './catalog'
 
 export const rhythms = ['Equal bays', 'Alternate widths', 'Narrow ends'] as const
 export type ArraySettings = {
+  definition?: OpeningType
   count: number
   ratio: number
   sill: number
@@ -91,7 +94,9 @@ export function facadeProposal(
   settings: ArraySettings,
   excluded: ReadonlySet<string> = new Set(),
 ) {
-  const { count, ratio, sill, height, gap, rhythm, style, stack, flip, mat, glazing } = settings
+  const { count, ratio, gap, rhythm, style, stack, flip, mat, glazing, definition } = settings
+  const sill = definition?.z ?? settings.sill,
+    height = definition?.h ?? settings.height
   const weights = Array.from({ length: count }, (_, j) => {
     if (rhythm === 'Alternate widths' && j % 2) return 0.62
     if (rhythm === 'Narrow ends' && (j === 0 || j === count - 1)) return 0.58
@@ -109,10 +114,10 @@ export function facadeProposal(
           x = offset + space / 2
         offset += space
         const center = reverse ? span - x : x
-        const width = Math.min(space * ratio, space - gap)
+        const width = definition?.w ?? Math.min(space * ratio, space - gap)
         const lower = center - width / 2,
           upper = center + width / 2
-        const o = makeOpening(wall.id, center / span, 'window', {
+        const raw = makeOpening(wall.id, center / span, 'window', {
           w: width,
           h: height,
           z: sill,
@@ -122,8 +127,9 @@ export function facadeProposal(
           flip: reverse !== flip,
           reverse,
         })
+        const o = definition ? applyType(raw, definition) : raw
         let problem =
-          width < 0.25
+          width < 0.25 || width > space - gap + eps
             ? 'Bay too narrow'
             : height < 0.2 || sill < 0
               ? 'Check sill and height'

@@ -17,3 +17,15 @@ At each milestone run focused tests and inspect the relevant visual output. Rele
 ### Linked workspace
 
 Verified the new expressions and typed profiles in isolation and with the previous release suite. Added source selection to projected drawings and live plan sections. A real browser drag revealed a non-interactive parent group on the cutting line. Resizing exposed overlapping phone panels and an unwanted jump from whole-project framing to a selected object. Fixed each and added a bilingual regression. A print test also triggered the sidebar breakpoint during PDF production. Scoped it to screen media and restored pre-resize panel preferences.
+
+### First deployment and coordination
+
+The linked workspace (7a3b06a) passed 169 unit tests and 67 production Chrome workflows. All three GitHub verification jobs passed. The public build returned that revision and 18 matching assets totaling 2,468,421 bytes. Four public Chrome checks exercised mixed units, keyboard drafting, linked selection and a clean offline reload with GLB export.
+
+39df242 introduced independent wall ownership. The new optional setting avoids changing existing projects on import. The test corpus includes 1,000 deterministic arrangements with between two and six intersecting walls. Comparing horizontal volume integrals exposed the disappearance of a return when a multi-mask sweep changed order. Independent convex clipping now keeps that leg. The test compares each pair of overlapping height ranges by intersecting triangles. An exported 400 × 200 mm junction with a 2 m common height removed 0.160 m³ and yielded twelve wall edges in DXF. The GLB validator reported no warnings or errors.
+
+### Opening library
+
+Type definitions are embedded in projects and portable .habtype files. Linked windows work in the multilevel array editor. A copied floor keeps the definition and gets new instance IDs. Five focused browser cases passed in development in each of WebKit and Firefox. Further refinements to the editor and a phone-width Traditional Chinese check passed in Chrome. The production suite now passes 179 unit and 69 browser cases. Scale remains separately opt-in.
+
+Next build the Civic Library brief, alternatives and developed project. Exercise type changes in a reimported building and record what happens to the room program, cut, schedule and published board. Include an independent scale test. The original progression and the studio release plan above remain active.
