@@ -1,3 +1,6 @@
+import { planBoolean } from './planBoolean'
+import { solveWallSolids } from './wallSolids'
+import { nearWalls } from './spatial'
 import { joints, type Joint } from './junctions'
 import pc, { type Polygon, type MultiPolygon } from 'polygon-clipping'
 import polylabel from 'polylabel'
@@ -82,9 +85,22 @@ function toPlan(w: Wall, profile: P[]) {
     a = angle(w.a, w.b)
   return profile.map((pt) => precise(add(mid, rot(pt, a))))
 }
+function endCap(l: Level, w: Wall, point: P) {
+  return nearWalls(l, point, eps).some((host) => {
+    if (host.id === w.id || wallHeight(l, host) < wallHeight(l, w)) return false
+    const u = project(point, host)
+    return u > eps && u < 1 - eps && dist(point, lerp(host.a, host.b, u)) < eps
+  })
+    ? 0
+    : w.t / 2
+}
 export function wallRing(w: Wall, l?: Level) {
-  const x = (length(w) + w.t) / 2
-  return toPlan(w, wallProfile(w, -x, x, l?.miter ? joints(l).get(w.id) : undefined))
+  const half = length(w) / 2
+  const cap = (p: P) => (l?.resolveOverlaps ? endCap(l, w, p) : w.t / 2)
+  return toPlan(
+    w,
+    wallProfile(w, -half - cap(w.a), half + cap(w.b), l?.miter ? joints(l).get(w.id) : undefined),
+  )
 }
 export function footprint(e: Entity, l: Level): P[] {
   if (e.type === 'wall') return wallRing(e, l)
@@ -127,7 +143,7 @@ export const contains = (p: P, poly: Polygon) =>
 export const polyArea = (poly: Polygon) => poly.reduce((v, r, i) => v + area(r) * (i ? -1 : 1), 0)
 export const totalArea = (a: MultiPolygon) => a.reduce((v, p) => v + polyArea(p), 0)
 export const union = (polys: Polygon[]): MultiPolygon =>
-  polys.length ? pc.union(polys[0], ...polys.slice(1)) : []
+  polys.length ? planBoolean('union', polys[0], ...polys.slice(1)) : []
 export type Room = {
   tag?: RoomTag
   p: P
@@ -155,7 +171,7 @@ export function geometry(l: Level) {
     for (const ring of group.slice(1)) {
       // Subtract isolated columns, interior wall islands, nested enclosures and slab cuts.
       const islands = solid.filter((s) => s !== group && inside(s[0][0], ring)).map((s) => [s[0]])
-      for (const poly of pc.difference([ring], ...islands, ...holes)) {
+      for (const poly of planBoolean('difference', [ring], ...islands, ...holes)) {
         const size = polyArea(poly)
         if (size < 0.02) continue
         const tag = tags.find((t) => contains(t.p, poly)),
@@ -198,15 +214,7 @@ export function wallPieces(l: Level, w: Wall) {
     out: { x: number; z: number; w: number; h: number }[] = []
   // End intersecting T branches at the host centerline to avoid coplanar
   // end caps showing through a continuous exterior finish.
-  const endCap = (point: P) =>
-    walls(l).some((host) => {
-      if (host.id === w.id || wallHeight(l, host) < h) return false
-      const u = project(point, host)
-      return u > eps && u < 1 - eps && dist(point, lerp(host.a, host.b, u)) < eps
-    })
-      ? 0
-      : w.t / 2
-  let cursor = -endCap(w.a)
+  let cursor = -endCap(l, w, w.a)
   function part(x: number, y: number, z: number, top: number) {
     if (y - x > eps && top - z > eps)
       out.push({ x: (x + y) / 2 - len / 2, z: (top + z) / 2, w: y - x, h: top - z })
@@ -219,10 +227,10 @@ export function wallPieces(l: Level, w: Wall) {
     part(a, b, o.z + o.h, h)
     cursor = b
   }
-  part(cursor, len + endCap(w.b), 0, h)
+  part(cursor, len + endCap(l, w, w.b), 0, h)
   return out
 }
-export function wallPrisms(l: Level, w: Wall) {
+function rawPrisms(l: Level, w: Wall) {
   const len = length(w),
     joint = l.miter ? joints(l).get(w.id) : undefined
   return wallPieces(l, w).map((v) => {
@@ -233,6 +241,25 @@ export function wallPrisms(l: Level, w: Wall) {
     const profile = wallProfile(w, left, right, { start, end })
     return { ...v, profile, ring: toPlan(w, profile), custom: start !== undefined || end !== undefined }
   })
+}
+const coordinated = new WeakMap<Level, ReturnType<typeof solveWallSolids>>()
+export function wallSolids(l: Level) {
+  const prior = coordinated.get(l)
+  if (prior) return prior
+  const result = solveWallSolids(
+    walls(l).map((w) => ({
+      w,
+      h: wallHeight(l, w),
+      ring: wallRing(w, l),
+      pieces: rawPrisms(l, w),
+      holes: openings(l, w.id).map((o) => ({ id: o.id, z: o.z, ring: footprint(o, l) })),
+    })),
+  )
+  coordinated.set(l, result)
+  return result
+}
+export function wallPrisms(l: Level, w: Wall) {
+  return l.resolveOverlaps ? (wallSolids(l).pieces.get(w.id) ?? []) : rawPrisms(l, w)
 }
 export const dualPitch = (r: Roof) => r.shape === 'mansard' || r.shape === 'gambrel'
 export const breakRun = (e: Roof) =>

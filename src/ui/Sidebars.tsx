@@ -2,6 +2,7 @@ import { tr, isComposing, matchesLabel, isChinese } from '../locale'
 import { unplacedRooms } from '../model/roomLinks'
 import { roomName, materialName } from '../locale/names'
 import { qualityOptions } from '../scene/quality'
+import { wallSolids } from '../model/geometry'
 import { jointCount, branchCount } from '../model/junctions'
 import { FinishChip } from './Finish'
 import { ceiling, maxCeilingHeight } from '../model/ceilings'
@@ -618,6 +619,21 @@ function Properties() {
               {tr(
                 'fitted wall joints. Short returns, nearby openings and changes in height can keep square ends.',
               )}
+            </p>
+          )}
+          <Check
+            name="Resolve wall overlaps"
+            value={!!l.resolveOverlaps}
+            onChange={(resolveOverlaps) => update({ ...l, resolveOverlaps })}
+          />
+          {l.resolveOverlaps && (
+            <p className="jointHint" data-testid="resolved-walls">
+              {tr('Net wall solids · {total} · overlap removed · {removed}', {
+                total: fmt(wallSolids(l).volume, u, 3, 3),
+                removed: fmt(wallSolids(l).saved, u, 3, 3),
+              })}
+              <br />
+              {tr('Taller walls take priority, then thicker walls. Check fully covered walls in Study.')}
             </p>
           )}
           <Input name="Base datum" value={p.base} unit={u} onChange={(v) => commit({ ...p, base: v })} />

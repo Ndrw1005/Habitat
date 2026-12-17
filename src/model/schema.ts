@@ -155,6 +155,7 @@ const level = z.object({
   slab: positive.max(2),
   miter: z.boolean().optional(),
   fitBranches: z.boolean().optional(),
+  resolveOverlaps: z.boolean().optional(),
   sightline: z
     .object({
       target: point,

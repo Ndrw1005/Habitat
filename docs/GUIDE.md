@@ -419,3 +419,11 @@ Drag the inner edge of a desktop side panel to resize. Double-click to reset it.
 | Backslash, ? | Focus, guide |
 
 Habitat does not determine building-code compliance, structural adequacy, accessibility, egress or energy performance. Engage qualified professionals before using design work for construction.
+
+## Crossing walls
+
+With no object selected, open **Inspect → Current level → Resolve wall overlaps**. This is a per-floor choice. Miter and branch fitting shape the ends first. Where walls still overlap, the taller wall owns the common volume. Thickness breaks ties, followed by the order walls were added. Compare the net solid volume and removed volume. Check Study for completely buried walls. Their editable axes remain in Layers.
+
+Measure a simple crossing with two perpendicular walls, 400 and 200 mm thick. If the lower wall is 2 m tall, the shared volume is 0.160 m³. Raise one wall and review the return in Split. The two finish quantities account for contact over only the shared height. They include extended face lengths and omit end caps and reveals. The headline wall and glazing ratio still uses nominal axis area.
+
+An operation that puts a second wall through a hosted aperture is refused with this option on. Move the obstruction or adjust the sill first. A temperature, energy or structure check cannot be inferred from the calculated volume. Each floor is resolved separately.

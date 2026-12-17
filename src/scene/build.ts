@@ -182,7 +182,7 @@ export function build(p: Project, s: Options) {
         coords = side ? reverseUV : uv
       const u = (k: number) =>
         longitudinal
-          ? (i === 0 ? 1 : -1) * profile[k][0]
+          ? (profile[i][1] > 0 ? -1 : 1) * profile[k][0]
           : Math.hypot(profile[i][0] - profile[k][0], profile[i][1] - profile[k][1])
       for (const v of [bottom[i], top[i], top[j], bottom[i], top[j], bottom[j]]) {
         vertices.push(...v)

@@ -29,7 +29,8 @@ export function placeRoom(l: Level, label: RoomTag, target: Room): Level {
 
 function structureChanged(a: Level, b: Level) {
   if (a === b) return false
-  if (a.miter !== b.miter || a.fitBranches !== b.fitBranches) return true
+  if (a.miter !== b.miter || a.fitBranches !== b.fitBranches || a.resolveOverlaps !== b.resolveOverlaps)
+    return true
   const structural = (e: Entity) => e.type === 'wall' || (e.type === 'item' && e.kind === 'void')
   const prior = a.entities.filter(structural)
   const next = b.entities.filter(structural)

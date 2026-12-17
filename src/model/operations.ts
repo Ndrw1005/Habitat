@@ -14,6 +14,7 @@ import {
   type Wall,
 } from './schema'
 import {
+  wallSolids,
   itemRing,
   simple,
   bounds,
@@ -92,6 +93,12 @@ export function validate(p: Project) {
     for (const o of openings(l)) {
       const err = openingIssue(l, o)
       if (err) throw Error(err)
+    }
+    if (l.resolveOverlaps) {
+      const solids = wallSolids(l)
+      if (solids.failed) throw Error('Wall clipping failed. Check the nearby wall ends.')
+      if (solids.conflicts.size)
+        throw Error('Another wall would block an opening. Move the wall or opening first.')
     }
   }
   if (!Object.hasOwn(p.materials, p.site.mat)) throw Error('Missing site material.')

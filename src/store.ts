@@ -401,7 +401,12 @@ export function keyboard(e: KeyboardEvent) {
     s.home ||
     s.dialog ||
     s.walking ||
-    e.target instanceof HTMLInputElement ||
+    (e.target instanceof HTMLInputElement &&
+      !(
+        mod &&
+        (key === 'z' || key === 'y') &&
+        ['checkbox', 'radio', 'range'].includes(e.target.type)
+      )) ||
     e.target instanceof HTMLTextAreaElement ||
     e.target instanceof HTMLSelectElement ||
     e.altKey

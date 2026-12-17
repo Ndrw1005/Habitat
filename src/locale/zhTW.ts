@@ -1457,4 +1457,13 @@ export const traditionalChinese: Readonly<Record<string, string>> = {
   'Simplified visibility': '簡化遮蔽顯示',
   'Select a face to edit its source.': '選取表面即可編輯對應物件。',
   'Computing drawing…': '正在計算圖面…',
+  'Resolve wall overlaps': '消除牆體重疊',
+  'Net wall solids · {total} · overlap removed · {removed}':
+    '牆體淨體積 · {total} · 已扣除重疊 · {removed}',
+  'Taller walls take priority, then thicker walls. Check fully covered walls in Study.':
+    '較高的牆優先，同高時以較厚的牆優先。可在分析面板檢查完全被覆蓋的牆。',
+  'Wall fully covered by another wall': '牆體完全被其他牆體覆蓋',
+  'Wall clipping failed. Check the nearby wall ends.': '無法裁切牆體，請檢查附近的牆端。',
+  'Another wall would block an opening. Move the wall or opening first.':
+    '其他牆體會阻擋門窗洞口，請先移動牆體或門窗。',
 }

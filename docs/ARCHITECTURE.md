@@ -169,3 +169,9 @@ A bounded recursive descent parser handles operators and parentheses. Explicit l
 ### Linked work surfaces
 
 The Split workspace shares the same Zustand selection, undo log, level and camera state as the full-screen surfaces. Plan drag previews feed a deferred project into the 3D renderer and the projection worker. The worker keeps a single project between cut requests. A serial check discards obsolete results and selection pauses while the drawing is stale. Clipping and face merging retain source identifiers. Slabs and ceiling panels generated from room boundaries are contextual geometry. Direction, section position, zoom and pan belong to this workspace. Only arrangement, axis and divider ratio are local preferences. The saved print cut remains independent.
+
+### Per-level wall solids
+
+Optional resolveOverlaps preserves the source walls. wallSolids indexes the fitted footprints in a bounding volume hierarchy, assigns descending height and thickness priority and clips each raw aperture prism against the higher-priority footprints. This ordering only works with a common wall base and the corresponding aperture obstruction check. A lower wall can pass below a sill. Unsupported intersections reject the transaction. Concave hub profiles use Earcut. Successive convex half-planes produce disjoint simple rings for the existing mesh, shadow, circulation, sightline, projection and DXF consumers. Coplanar internal interfaces between contacting pieces can remain in the mesh. This is a partition of solid volume, not a welded manifold.
+
+A 5 μm outward sample line per side intersects neighboring footprints. The maximum occupied height over each interval hides the matching portion of the finish. This measures exposed longitudinal surfaces only. The original plan union still drives the slab and rooms. An open-ring error during the plan sweep retries orthogonal and rotated axes without moving an editable point.

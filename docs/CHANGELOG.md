@@ -11,3 +11,8 @@
 ## Earlier releases
 
 The [development ledger](PROGRESS.md) records the original editor, Traditional Chinese release, design studies, editable drawings and presentation tools.
+
+## Wall coordination · 牆體協調
+
+- [Resolve crossing walls](GUIDE.md#crossing-walls) at different heights, review net volume and check openings before committing.
+- [消除交叉牆體重疊](GUIDE.zh-TW.md#交叉牆體)，依不同牆高計算淨體積並在修改前檢查門窗。

@@ -10,6 +10,7 @@ import { boundary } from './site'
 import { area } from './geometry'
 import { walls, wallHeight, openings, type Project, type Level, type P, type Item } from './schema'
 import {
+  wallSolids,
   length,
   geometry,
   totalArea,
@@ -75,6 +76,12 @@ export function metrics(p: Project) {
         holes += o.h * o.w
         if (o.type === 'window') glazing += o.h * o.w
       }
+      if (l.resolveOverlaps) {
+        const [front, back] = wallSolids(l).faces.get(w.id)!
+        count(w.mat, front)
+        count(w.back || w.mat, back)
+        continue
+      }
       const cut = l.miter ? joints(l).get(w.id) : undefined
       const skew = (cut?.start?.skew ?? 0) - (cut?.end?.skew ?? 0)
       const trim = (cut?.start?.inset ?? 0) + (cut?.end?.inset ?? 0)
@@ -111,6 +118,8 @@ export function issues(p: Project) {
     }
     for (const tag of unplacedRooms(l)) warn(tag.id, tr('Place room label · {name}', { name: tag.name }))
     const ws = walls(l)
+    if (l.resolveOverlaps)
+      for (const id of wallSolids(l).buried) warn(id, 'Wall fully covered by another wall')
     for (const w of ws) {
       if (
         [w.a, w.b].some(
@@ -124,7 +133,7 @@ export function issues(p: Project) {
       for (const o of openings(l, w.id)) {
         if (
           nearWalls(l, lerp(w.a, w.b, o.u), o.w / 2 + 2.5).some((b) => {
-            const hit = b !== w && intersect(w.a, w.b, b.a, b.b)
+            const hit = b !== w && wallHeight(l, b) > o.z + 1e-6 && intersect(w.a, w.b, b.a, b.b)
             return hit && dist(hit, lerp(w.a, w.b, o.u)) < o.w / 2 + b.t / 2 - 0.001
           })
         )
